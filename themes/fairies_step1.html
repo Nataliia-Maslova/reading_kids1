@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Феї — Крок 1 «Слухай і повторюй»</title>
+<!-- INTEGRATION VARS: srcs_js, items_js, uid, pause_ms -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#1A0033; }}
+
+  .fae {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: linear-gradient(#1A0033 0%, #2D0060 50%, #1A0033 100%);
+  }}
+  /* stars */
+  .fae-stars {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+  .fae-star {{ position:absolute; width:2px; height:2px; border-radius:50%; background:#E1BEE7; }}
+  .fae-star.b {{ width:3px; height:3px; background:#CE93D8; }}
+  .fae-star.tw {{ animation: fae-tw 2.6s ease-in-out infinite; }}
+  @keyframes fae-tw {{ 0%,100%{{opacity:.25;}} 50%{{opacity:1;}} }}
+
+  /* tree silhouettes */
+  .fae-tree {{ position:absolute; bottom:0; z-index:1; }}
+  .fae-tree .crown {{ width:0; height:0; border-left:38px solid transparent; border-right:38px solid transparent; border-bottom:78px solid #2D0060; margin:0 auto; filter: drop-shadow(0 0 1px #0006); }}
+  .fae-tree .crown.s2 {{ border-bottom-color:#26004f; margin-top:-44px; border-left-width:30px; border-right-width:30px; }}
+  .fae-tree .trunk {{ width:16px; height:46px; background:#26004f; margin:-4px auto 0; }}
+
+  /* sparkles */
+  .fae-spark {{ position:absolute; border-radius:50%; z-index:2; pointer-events:none; animation: fae-float 3s ease-in-out infinite; }}
+  @keyframes fae-float {{ 0%,100%{{ transform:translateY(0); opacity:.7;}} 50%{{ transform:translateY(-8px); opacity:1;}} }}
+
+  /* HUD */
+  .fae-hud {{
+    position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:14px;
+    background:#2d0060cc; padding:8px 18px; border-radius:30px; border:1px solid #7B1FA2;
+    box-shadow:0 4px 16px #0007, 0 0 18px #9C27B033;
+  }}
+  .fae-btn {{
+    width:56px; height:56px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:#7B1FA2; color:#F3E5F5; font-size:1.5rem; line-height:1;
+    box-shadow: 0 0 0 2px #CE93D8, 0 4px 10px #0006; transition: background .12s, box-shadow .12s, transform .06s;
+  }}
+  .fae-btn:hover {{ background:#6A1B9A; box-shadow: 0 0 14px #CE93D8, 0 0 0 2px #CE93D8; }}
+  .fae-btn:active {{ transform: translateY(2px); }}
+  .fae-status {{ min-width:72px; text-align:center; color:#CE93D8; font-weight:800; font-size:1.5rem; letter-spacing:2px; }}
+  .fae-status.done {{ color:#FFD54F; font-size:1.9rem; }}
+
+  /* crystal cards */
+  .fae-grid {{
+    position:absolute; left:0; right:0; z-index:4;
+    top:96px; bottom:150px;
+    display:flex; flex-wrap:wrap; gap:18px 20px; align-content:center; justify-content:center; padding:0 40px;
+  }}
+  .fae-crystal {{
+    position:relative; min-width:124px; padding:26px 24px;
+    display:flex; align-items:center; justify-content:center;
+    color:#F3E5F5; font-weight:800; font-size:2.2rem; line-height:1; letter-spacing:1px;
+    background:#7B1FA2;
+    clip-path: polygon(50% 0%, 100% 30%, 84% 100%, 16% 100%, 0% 30%);
+    box-shadow: inset 0 2px 8px #ffffff22;
+    transition: background .15s, color .15s, filter .15s;
+  }}
+  /* border via filter drop-shadow stack since clip-path hides borders */
+  .fae-crystal {{ filter: drop-shadow(0 0 0 #CE93D8); }}
+  .fae-crystal .tick {{ position:absolute; top:26px; right:22px; color:#FFD54F; font-size:1.1rem; opacity:0; }}
+  .fae-crystal.active {{
+    background:#E040FB; color:#fff;
+    box-shadow: inset 0 2px 8px #ffffff44, 0 0 20px #E040FB88;
+    animation: fae-pulse .9s ease-in-out infinite;
+  }}
+  @keyframes fae-pulse {{ 0%,100%{{ transform:scale(1);}} 50%{{ transform:scale(1.06);}} }}
+  .fae-crystal.done {{ background:#4A148C; color:#CE93D8; }}
+  .fae-crystal.done .tick {{ opacity:1; }}
+
+  /* fairy Lumi */
+  .fae-fairy {{ position:absolute; bottom:20px; left:50%; transform:translateX(-50%); z-index:5;
+    width:120px; height:120px; animation: fae-hover 2s ease-in-out infinite; }}
+  @keyframes fae-hover {{ 0%,100%{{ transform:translateX(-50%) translateY(0);}} 50%{{ transform:translateX(-50%) translateY(-10px);}} }}
+  .fae-fairy .glow {{ position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); width:120px; height:120px; border-radius:50%;
+    background: radial-gradient(circle, #9C27B088, transparent 68%); }}
+  .fae-fairy .wing {{ position:absolute; top:38px; width:34px; height:54px; border-radius:50% 50% 50% 50% / 64% 64% 36% 36%;
+    background:#CE93D8; opacity:.7; }}
+  .fae-fairy .wing.l {{ left:18px; transform-origin:right center; animation: fae-wingl 1.2s ease-in-out infinite; }}
+  .fae-fairy .wing.r {{ right:18px; transform-origin:left center; animation: fae-wingr 1.2s ease-in-out infinite; }}
+  @keyframes fae-wingl {{ 0%,100%{{ transform:rotate(-12deg) scaleX(1);}} 50%{{ transform:rotate(-26deg) scaleX(.8);}} }}
+  @keyframes fae-wingr {{ 0%,100%{{ transform:rotate(12deg) scaleX(1);}} 50%{{ transform:rotate(26deg) scaleX(.8);}} }}
+  .fae-fairy .body {{ position:absolute; left:50%; top:52px; transform:translateX(-50%); width:30px; height:42px; border-radius:50% 50% 50% 50% / 42% 42% 58% 58%; background:#F8BBD0; box-shadow: inset -3px -3px 0 #00000018, 0 0 12px #F8BBD066; }}
+  .fae-fairy .hair {{ position:absolute; left:50%; top:46px; transform:translateX(-50%); width:24px; height:18px; border-radius:50% 50% 0 0; background:#FFD54F; box-shadow:0 0 8px #FFD54F88; z-index:2; }}
+  .fae-fairy .head {{ position:absolute; left:50%; top:50px; transform:translateX(-50%); width:18px; height:18px; border-radius:50%; background:#FCE4EC; z-index:1; }}
+
+  /* finish star */
+  .fae-fin {{ position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); z-index:8; font-size:3rem; opacity:0; visibility:hidden; filter: drop-shadow(0 0 14px #FFD54F88); }}
+  .fae-fin.show {{ visibility:visible; animation: fae-fin .9s cubic-bezier(.2,1.5,.4,1) forwards, fae-twinkle 1.8s ease-in-out .9s infinite; }}
+  @keyframes fae-fin {{ 0%{{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-40deg);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+  @keyframes fae-twinkle {{ 0%,100%{{ filter: drop-shadow(0 0 10px #FFD54F88);}} 50%{{ filter: drop-shadow(0 0 24px #FFD54Fdd);}} }}
+
+  .fae-touch {{ position:absolute; width:7px; height:7px; border-radius:50%; background:#FFD54F; box-shadow:0 0 6px #FFD54F; z-index:6; pointer-events:none; }}
+</style>
+</head>
+<body>
+
+<div id="fae_{uid}" class="fae">
+  <div class="fae-stars"></div>
+
+  <div class="fae-hud">
+    <button type="button" class="fae-btn fae-play" aria-label="play">&#9654;</button>
+    <button type="button" class="fae-btn fae-stop" aria-label="stop">&#9632;</button>
+    <div class="fae-status">0 / 0</div>
+  </div>
+
+  <div class="fae-grid"></div>
+
+  <div class="fae-fairy">
+    <div class="glow"></div>
+    <div class="wing l"></div>
+    <div class="wing r"></div>
+    <div class="hair"></div>
+    <div class="head"></div>
+    <div class="body"></div>
+  </div>
+
+  <div class="fae-fin">&#10024;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const srcs = {srcs_js};
+  const items = {items_js};
+  const uid = '{uid}';
+  const ms = {pause_ms};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('fae_' + uid);
+  if(!root) return;
+
+  /* stars */
+  const starLayer = root.querySelector('.fae-stars');
+  for(let i=0;i<70;i++){{
+    const s = document.createElement('div');
+    s.className = 'fae-star' + (Math.random()<0.3?' b':'') + (Math.random()<0.55?' tw':'');
+    s.style.left = (Math.random()*100) + '%';
+    s.style.top  = (Math.random()*88) + '%';
+    s.style.animationDelay = (Math.random()*2.6) + 's';
+    starLayer.appendChild(s);
+  }}
+  /* trees */
+  [['2%',1],['11%',0],['86%',0],['93%',1]].forEach(function(t){{
+    const tr = document.createElement('div'); tr.className = 'fae-tree'; tr.style.left = t[0];
+    tr.innerHTML = '<div class="crown"></div><div class="crown s2"></div><div class="trunk"></div>';
+    if(!t[1]) tr.style.transform = 'scale(.8)';
+    root.appendChild(tr);
+  }});
+  /* sparkles */
+  const scol = ['#FFD54F','#F8BBD0'];
+  for(let i=0;i<10;i++){{
+    const sp = document.createElement('div'); sp.className = 'fae-spark';
+    const sz = 2 + Math.random()*2;
+    sp.style.width = sz + 'px'; sp.style.height = sz + 'px';
+    sp.style.background = scol[i % 2];
+    sp.style.boxShadow = '0 0 6px ' + scol[i % 2];
+    sp.style.left = (8 + Math.random()*84) + '%';
+    sp.style.top  = (16 + Math.random()*66) + '%';
+    sp.style.animationDelay = (Math.random()*3) + 's';
+    root.appendChild(sp);
+  }}
+
+  /* crystals */
+  const grid = root.querySelector('.fae-grid');
+  const cards = items.map(function(w){{
+    const c = document.createElement('div');
+    c.className = 'fae-crystal';
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10022;</span>';
+    grid.appendChild(c);
+    return c;
+  }});
+
+  const statusEl = root.querySelector('.fae-status');
+  const playBtn  = root.querySelector('.fae-play');
+  const stopBtn  = root.querySelector('.fae-stop');
+  const fin      = root.querySelector('.fae-fin');
+  const audio    = new Audio();
+
+  let playing = false, timer = null;
+
+  function doneCount(){{ let n=0; cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }}); return n; }}
+  function refreshStatus(){{ statusEl.classList.remove('done'); statusEl.textContent = doneCount() + ' / ' + items.length; }}
+  function reset(){{ cards.forEach(function(c){{ c.classList.remove('active','done'); }}); fin.classList.remove('show'); refreshStatus(); }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer=null; }} }}
+
+  function sparkleAt(card){{
+    const r = card.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const cx = r.left - s.left + r.width/2, cy = r.top - s.top + r.height/2;
+    for(let i=0;i<4;i++){{
+      const p = document.createElement('div'); p.className = 'fae-touch';
+      p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      root.appendChild(p);
+      const ang = Math.PI*2*i/4 + Math.random()*0.6, dist = 30 + Math.random()*26;
+      p.animate([
+        {{ transform:'translate(-50%,-50%) scale(1)', opacity:1 }},
+        {{ transform:'translate('+(Math.cos(ang)*dist-50)+'%,'+(Math.sin(ang)*dist)+'px) scale(.3)', opacity:0 }}
+      ], {{ duration:600, easing:'cubic-bezier(.3,.6,.4,1)' }});
+      setTimeout(function(){{ p.remove(); }}, 700);
+    }}
+  }}
+
+  function stop(){{
+    playing = false; clearTimer(); audio.onended = null;
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function finishAll(){{
+    playing = false; clearTimer();
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '\u2713'; statusEl.classList.add('done');
+    fin.classList.add('show');
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function playIdx(i){{
+    if(!playing) return;
+    if(i >= items.length){{ finishAll(); return; }}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    cards[i].classList.add('active');
+    const afterWord = function(){{
+      if(!playing) return;
+      cards[i].classList.remove('active');
+      cards[i].classList.add('done');
+      sparkleAt(cards[i]);
+      refreshStatus();
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
+    const src = srcs[i];
+    audio.onended = null;
+    if(src){{ audio.src = src; audio.onended = afterWord; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }} }}
+    else {{ timer = setTimeout(afterWord, 850); }}
+  }}
+  function start(){{ playing = true; reset(); playBtn.innerHTML = '&#9632;'; playIdx(0); }}
+  function toggle(){{ playing ? stop() : start(); }}
+
+  playBtn.addEventListener('click', toggle);
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
+  window['toggle_' + uid] = toggle;
+
+  refreshStatus();
+}})();
+</script>
+</body>
+</html>

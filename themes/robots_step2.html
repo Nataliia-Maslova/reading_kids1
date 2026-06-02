@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роботи — Крок 2 «Послухай і знайди»</title>
+<!-- INTEGRATION VARS: audio_b64_src, choices_js, target -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .rob2 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 28px 26px 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Courier New', ui-monospace, monospace;
+    user-select: none;
+    background:#0D1B2A;
+    background-image:
+      repeating-linear-gradient(0deg, #1A2A3A 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, #1A2A3A 0 1px, transparent 1px 40px);
+  }}
+
+  /* ===== monitor ===== */
+  .rob2-mon {{
+    position:relative; z-index:3;
+    width:min(420px, 86%); height:170px;
+    background:#0A1628; border:3px solid #1565C0; border-radius:10px;
+    box-shadow: 0 0 0 4px #0d1b2a, 0 10px 30px #0008, inset 0 0 40px #1565c022;
+    display:flex; align-items:center; justify-content:center; gap:9px;
+  }}
+  .rob2-mon::before, .rob2-mon::after {{
+    content:""; position:absolute; width:12px; height:12px; border-radius:50%;
+    background:#263238; box-shadow: inset 0 0 0 2px #455A64;
+  }}
+  .rob2-mon::before {{ left:10px; top:10px; box-shadow: inset 0 0 0 2px #455A64, 64px 0 0 -1px #263238, 0 132px 0 0 #263238, 64px 132px 0 -1px #263238; }}
+  .rob2-mon::after  {{ right:10px; top:10px; box-shadow: inset 0 0 0 2px #455A64, 0 132px 0 0 #263238; }}
+  /* equalizer */
+  .rob2-bar {{ width:18px; height:70%; background: linear-gradient(#90CAF9, #42A5F5 60%, #1565C0);
+    border-radius:4px; transform-origin:center; transform: scaleY(.2);
+    animation: rob2-eq 0.9s ease-in-out infinite; animation-play-state: paused; box-shadow:0 0 10px #42A5F566; }}
+  .rob2.playing .rob2-bar {{ animation-play-state: running; }}
+  @keyframes rob2-eq {{ 0%,100%{{ transform:scaleY(.2);}} 50%{{ transform:scaleY(1);}} }}
+  .rob2-side {{ position:absolute; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; z-index:3; }}
+  .rob2-side.l {{ left:14px; }} .rob2-side.r {{ right:14px; }}
+  .rob2-led {{ width:12px; height:12px; border-radius:50%; box-shadow:0 0 8px currentColor; animation: rob2-blink 1.3s ease-in-out infinite; }}
+  @keyframes rob2-blink {{ 0%,100%{{ opacity:.4;}} 50%{{ opacity:1;}} }}
+
+  /* dispatcher robot under monitor */
+  .rob2-bot {{ position:relative; z-index:3; margin-top:-4px; display:flex; flex-direction:column; align-items:center; }}
+  .rob2-bot .ant {{ width:3px; height:12px; background:#90A4AE; }}
+  .rob2-bot .ant::after {{ content:""; display:block; width:7px; height:7px; margin:-3px 0 0 -2px; border-radius:50%; background:#F44336; box-shadow:0 0 6px #F44336; animation: rob2-blink .9s ease-in-out infinite; }}
+  .rob2-bot .rhead {{ width:60px; height:42px; background:#78909C; border-radius:8px; position:relative;
+    box-shadow: inset -4px -4px 0 #00000022, inset 4px 4px 0 #ffffff22; transform-origin:bottom center; }}
+  .rob2.playing .rob2-bot .rhead {{ animation: rob2-listen 1.4s ease-in-out infinite; }}
+  @keyframes rob2-listen {{ 0%,100%{{ transform:rotate(-5deg);}} 50%{{ transform:rotate(5deg);}} }}
+  .rob2-bot .reyes {{ position:absolute; top:13px; left:0; right:0; display:flex; justify-content:center; gap:9px; }}
+  .rob2-bot .reye {{ width:15px; height:12px; background:#4FC3F7; border-radius:2px; box-shadow:0 0 8px #4FC3F7; }}
+  .rob2-bot .rbody {{ width:74px; height:30px; background:#546E7A; border-radius:6px; margin-top:3px;
+    box-shadow: inset 0 -4px 0 #00000022; }}
+
+  /* ===== audio button ===== */
+  .rob2-audio {{
+    position:relative; z-index:3; width:72px; height:72px; border:none; cursor:pointer; padding:0;
+    background:#1565C0; color:#E3F2FD; font-size:1.8rem; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 5px 0 #0D47A1; transition: background .12s, transform .1s, box-shadow .12s;
+  }}
+  .rob2-audio::before {{ content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:5px; height:14px; background:#90A4AE; border-radius:2px; }}
+  .rob2-audio::after  {{ content:""; position:absolute; top:-18px; left:50%; transform:translateX(-50%); width:9px; height:9px; border-radius:50%; background:#4FC3F7; box-shadow:0 0 8px #4FC3F7; }}
+  .rob2-audio:hover {{ background:#0D47A1; box-shadow: 0 0 14px #42A5F5, 0 5px 0 #0a3a85; }}
+  .rob2-audio:active {{ transform: translateY(3px); box-shadow:0 2px 0 #0D47A1; }}
+
+  /* ===== terminal choices ===== */
+  .rob2-choices {{
+    position:relative; z-index:3;
+    display:grid; grid-template-columns: 1fr 1fr; gap:16px; width:min(420px, 86%);
+  }}
+  .rob2-choice {{
+    position:relative; height:84px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:#1C2B3A; color:#B0BEC5; font-weight:bold; font-size:2.5rem; line-height:1;
+    clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0% calc(100% - 10px), 0% 10px);
+    box-shadow: inset 0 0 0 2px #546E7A;
+    transition: background .12s, color .12s, transform .12s, box-shadow .12s;
+  }}
+  .rob2-choice:hover:not(.locked) {{ background:#1565C0; color:#E3F2FD; transform: translateY(-3px); box-shadow: inset 0 0 0 2px #42A5F5, 0 6px 16px #1565c055; }}
+  .rob2-choice.correct {{
+    background:#1B5E20; color:#C8E6C9;
+    box-shadow: inset 0 0 0 2px #4CAF50, 0 0 22px #4CAF5088;
+    animation: rob2-good .5s ease;
+  }}
+  @keyframes rob2-good {{ 0%{{ transform:scale(1);}} 45%{{ transform:scale(1.12);}} 100%{{ transform:scale(1);}} }}
+  .rob2-choice.wrong {{
+    background:#5b1717; color:#FFCDD2;
+    box-shadow: inset 0 0 0 2px #EF5350, 0 0 18px #ef535088;
+    animation: rob2-shake .42s ease;
+  }}
+  @keyframes rob2-shake {{ 0%,100%{{ transform:translateX(0);}} 20%{{ transform:translateX(-8px);}} 40%{{ transform:translateX(8px);}} 60%{{ transform:translateX(-6px);}} 80%{{ transform:translateX(6px);}} }}
+  .rob2-choice.locked {{ cursor:default; }}
+
+  .rob2-star {{ position:absolute; z-index:7; font-size:1.9rem; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+</style>
+</head>
+<body>
+
+<div id="rob2" class="rob2">
+  <div class="rob2-mon">
+    <div class="rob2-side l"></div>
+    <div class="rob2-side r"></div>
+  </div>
+
+  <div class="rob2-bot">
+    <div class="ant"></div>
+    <div class="rhead"><div class="reyes"><div class="reye"></div><div class="reye"></div></div></div>
+    <div class="rbody"></div>
+  </div>
+
+  <button type="button" class="rob2-audio" aria-label="play audio">&#128266;</button>
+
+  <div class="rob2-choices"></div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const audioSrc = '{audio_b64_src}';
+  const choices = {choices_js};
+  const target = '{target}';
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('rob2');
+  if(!root) return;
+
+  /* equalizer bars */
+  const mon = root.querySelector('.rob2-mon');
+  for(let i=0;i<7;i++){{
+    const b = document.createElement('div'); b.className = 'rob2-bar';
+    b.style.animationDelay = (i*0.11) + 's';
+    b.style.height = (46 + (i%3)*16) + '%';
+    mon.insertBefore(b, mon.querySelector('.rob2-side.r'));
+  }}
+  /* side LEDs */
+  [['l',['#F44336','#4CAF50','#F44336']],['r',['#4CAF50','#F44336','#4CAF50']]].forEach(function(s){{
+    const side = root.querySelector('.rob2-side.' + s[0]);
+    s[1].forEach(function(col, i){{
+      const led = document.createElement('div'); led.className = 'rob2-led';
+      led.style.color = col; led.style.animationDelay = (i*0.4) + 's';
+      side.appendChild(led);
+    }});
+  }});
+
+  /* audio + waveform */
+  const audio = new Audio();
+  if(audioSrc){{ audio.src = audioSrc; }}
+  function playAudio(){{
+    root.classList.add('playing');
+    try {{ audio.currentTime = 0; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{}}); }} }} catch(e){{}}
+  }}
+  function stopWave(){{ root.classList.remove('playing'); }}
+  audio.addEventListener('ended', stopWave);
+  audio.addEventListener('pause', stopWave);
+  root.querySelector('.rob2-audio').addEventListener('click', playAudio);
+
+  /* star burst from correct */
+  function starFrom(btn){{
+    const r = btn.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const st = document.createElement('div'); st.className = 'rob2-star'; st.textContent = '\u2B50';
+    st.style.left = (r.left - s.left + r.width/2) + 'px';
+    st.style.top  = (r.top  - s.top  + r.height/2) + 'px';
+    root.appendChild(st);
+    st.animate([
+      {{ transform:'translate(-50%,-50%) scale(.4) rotate(-20deg)', opacity:0 }},
+      {{ transform:'translate(-50%,-150%) scale(1.2) rotate(10deg)', opacity:1, offset:.5 }},
+      {{ transform:'translate(-50%,-280%) scale(1) rotate(-8deg)',   opacity:0 }}
+    ], {{ duration:1050, easing:'cubic-bezier(.3,.6,.4,1)' }});
+    setTimeout(function(){{ st.remove(); }}, 1150);
+  }}
+
+  /* choices */
+  const wrap = root.querySelector('.rob2-choices');
+  let answered = false;
+  choices.forEach(function(choice){{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rob2-choice'; b.textContent = choice;
+    b.addEventListener('click', function(){{
+      if(answered) return;
+      if(choice === target){{
+        answered = true;
+        Array.prototype.forEach.call(wrap.children, function(c){{ c.classList.add('locked'); }});
+        b.classList.add('correct');
+        starFrom(b);
+        try {{ window.parent.postMessage({{ correct:true, answer:choice }}, '*'); }} catch(e){{}}
+      }} else {{
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(function(){{ b.classList.remove('wrong'); }}, 460);
+        try {{ window.parent.postMessage({{ correct:false, answer:choice }}, '*'); }} catch(e){{}}
+      }}
+    }});
+    wrap.appendChild(b);
+  }});
+
+  /* first listen automatic */
+  setTimeout(playAudio, 400);
+}})();
+</script>
+</body>
+</html>

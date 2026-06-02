@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космос — Крок 3Б «Прочитай сам»</title>
+<!-- INTEGRATION VARS: items_js, srcs_js -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0A0118; }}
+
+  .sb3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: radial-gradient(circle at 50% 42%, #1A0533 0%, #0D0221 60%, #0A0118 100%);
+  }}
+  .sb3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+
+  /* HUD */
+  .sb3-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:8px;
+    background:#1a237e88; padding:8px 18px; border-radius:30px; border:1px solid #3949AB;
+    color:#90CAF9; font-weight:800; font-size:1.35rem; letter-spacing:1px; box-shadow:0 4px 16px #0008; }}
+
+  /* star field */
+  .sb3-field {{ position:absolute; left:0; right:0; top:70px; bottom:150px; z-index:3;
+    display:flex; flex-wrap:wrap; gap:18px 22px; align-content:center; justify-content:center; padding:0 50px; }}
+  .sb3-star {{
+    position:relative; width:104px; height:104px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition: transform .15s, filter .15s;
+  }}
+  .sb3-star svg {{ position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 0 6px currentColor); }}
+  .sb3-star .lt {{ position:relative; z-index:2; font-weight:800; font-size:1.8rem; line-height:1; }}
+  .sb3-star.c0 {{ color:#FDD835; }} .sb3-star.c0 .lt {{ color:#5D4037; }}
+  .sb3-star.c1 {{ color:#42A5F5; }} .sb3-star.c1 .lt {{ color:#06243f; }}
+  .sb3-star.c2 {{ color:#AB47BC; }} .sb3-star.c2 .lt {{ color:#fff; }}
+  .sb3-star:hover:not(.done) {{ transform: scale(1.1); filter: brightness(1.15); }}
+  .sb3-star.active svg {{ animation: sb3-pulse .7s ease-in-out infinite; }}
+  @keyframes sb3-pulse {{ 0%,100%{{ filter: drop-shadow(0 0 6px currentColor);}} 50%{{ filter: drop-shadow(0 0 16px #fff);}} }}
+  .sb3-star.done {{ cursor:default; }}
+  .sb3-star.done .starshape {{ animation: sb3-collapse .4s ease forwards; }}
+  @keyframes sb3-collapse {{ 0%{{ transform:scale(1);}} 100%{{ transform:scale(0);}} }}
+  .sb3-star.done .lt {{ animation: sb3-fadetext .25s ease forwards; }}
+  @keyframes sb3-fadetext {{ to {{ opacity:0; }} }}
+  .sb3-star .crystal {{ position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%) scale(0); }}
+  .sb3-star.done .crystal {{ animation: sb3-crystal .4s ease .35s forwards; }}
+  @keyframes sb3-crystal {{ 0%{{ transform:translate(-50%,-50%) scale(0) rotate(-40deg);}} 100%{{ transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+
+  /* tether */
+  .sb3-tether {{ position:absolute; inset:0; z-index:4; pointer-events:none; }}
+
+  /* astronaut */
+  .sb3-astro {{ position:absolute; left:0; top:0; z-index:6; width:96px; height:116px;
+    transition: transform .6s ease-in-out; will-change:transform; }}
+  .sb3-astro.flip .sb3-astroin {{ transform: scaleX(-1); }}
+  .sb3-astroin {{ width:100%; height:100%; }}
+
+  /* station (finish) */
+  .sb3-station {{ position:absolute; right:14px; bottom:64px; z-index:5; width:120px; height:90px; opacity:0; visibility:hidden; transition: opacity .5s; }}
+  .sb3-station.show {{ visibility:visible; opacity:.95; }}
+
+  .sb3-flash {{ position:absolute; width:40px; height:40px; border-radius:50%; background:radial-gradient(circle,#42A5F5,#42A5F500); z-index:7; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+
+  .sb3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .sb3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
+  .sb3-banner {{
+    position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#E8EAF6; font-weight:800; font-size:1.6rem; letter-spacing:.5px; text-align:center;
+    background:#0d1240ee; padding:16px 28px; border-radius:14px; border:2px solid #42A5F5; white-space:nowrap;
+    box-shadow:0 0 30px #1565c088, 0 8px 24px #0009;
+  }}
+  .sb3-banner.show {{ animation: sb3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes sb3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="sb3" class="sb3">
+  <svg class="sb3-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><filter id="sb3blur"><feGaussianBlur stdDeviation="20"/></filter></defs>
+    <ellipse cx="250" cy="180" rx="170" ry="100" fill="#6633cc18" filter="url(#sb3blur)"/>
+    <ellipse cx="650" cy="430" rx="190" ry="110" fill="#003db318" filter="url(#sb3blur)"/>
+    <g class="sb3-stars"></g>
+  </svg>
+
+  <div class="sb3-hud"><span class="sb3-prog">&#127775; 0 / 0</span></div>
+
+  <svg class="sb3-tether" preserveAspectRatio="none">
+    <line class="sb3-tline" stroke="#5C6BC0" stroke-width="2" stroke-dasharray="5 5" opacity="0.6"/>
+  </svg>
+
+  <div class="sb3-field"></div>
+
+  <div class="sb3-astro">
+    <div class="sb3-astroin">
+      <svg viewBox="0 0 96 116" aria-hidden="true">
+        <defs>
+          <linearGradient id="sb3suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ECEFF1"/><stop offset="100%" stop-color="#B0BEC5"/></linearGradient>
+          <radialGradient id="sb3helm" cx="36%" cy="32%" r="72%"><stop offset="0%" stop-color="#5C6BC0"/><stop offset="60%" stop-color="#1A237E"/><stop offset="100%" stop-color="#0D1240"/></radialGradient>
+        </defs>
+        <rect x="24" y="96" width="16" height="18" rx="7" fill="url(#sb3suit)"/>
+        <rect x="56" y="96" width="16" height="18" rx="7" fill="url(#sb3suit)"/>
+        <rect x="24" y="36" width="48" height="28" rx="10" fill="#455A64"/>
+        <rect x="32" y="46" width="32" height="52" rx="16" fill="url(#sb3suit)"/>
+        <rect x="10" y="52" width="16" height="38" rx="8" fill="url(#sb3suit)"/>
+        <rect x="70" y="52" width="16" height="38" rx="8" fill="url(#sb3suit)"/>
+        <circle cx="48" cy="36" r="25" fill="#CFD8DC"/>
+        <circle cx="48" cy="36" r="20" fill="url(#sb3helm)"/>
+        <ellipse cx="40" cy="28" rx="7" ry="9" fill="#ffffff44"/>
+        <circle cx="48" cy="76" r="3.5" fill="#FF5252"/><circle cx="48" cy="88" r="3.5" fill="#69F0AE"/>
+      </svg>
+    </div>
+  </div>
+
+  <svg class="sb3-station" viewBox="0 0 120 90" aria-hidden="true">
+    <defs><linearGradient id="sb3stn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#546E7A"/><stop offset="100%" stop-color="#37474F"/></linearGradient></defs>
+    <rect x="4" y="38" width="22" height="16" rx="2" fill="#1565C0" stroke="#0D47A1"/>
+    <rect x="94" y="38" width="22" height="16" rx="2" fill="#1565C0" stroke="#0D47A1"/>
+    <line x1="26" y1="46" x2="42" y2="46" stroke="#90A4AE" stroke-width="3"/>
+    <line x1="78" y1="46" x2="94" y2="46" stroke="#90A4AE" stroke-width="3"/>
+    <rect x="42" y="26" width="36" height="40" rx="10" fill="url(#sb3stn)" stroke="#90A4AE"/>
+    <circle cx="60" cy="46" r="7" fill="#B3E5FC"/>
+  </svg>
+
+  <div class="sb3-fw"></div>
+  <div class="sb3-banner">&#127775; Місію виконано!<br>Всі зорі зібрані!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const items = {items_js};
+  const srcs = {srcs_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('sb3');
+  if(!root) return;
+  const field = root.querySelector('.sb3-field');
+  const astro = root.querySelector('.sb3-astro');
+  const astroin = root.querySelector('.sb3-astroin');
+  const station = root.querySelector('.sb3-station');
+  const prog  = root.querySelector('.sb3-prog');
+  const banner= root.querySelector('.sb3-banner');
+  const fwLayer = root.querySelector('.sb3-fw');
+  const tline = root.querySelector('.sb3-tline');
+  const audio = new Audio();
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* stars bg */
+  const starG = root.querySelector('.sb3-stars'); const scol=['#ffffff','#ffffee','#aaddff'];
+  for(let i=0;i<80;i++){{ const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',(Math.random()*900).toFixed(1)); c.setAttribute('cy',(Math.random()*620).toFixed(1));
+    c.setAttribute('r',(0.5+Math.random()*2).toFixed(1)); c.setAttribute('fill',scol[i%3]);
+    c.setAttribute('opacity',(0.4+Math.random()*0.6).toFixed(2)); starG.appendChild(c); }}
+
+  const STAR_PATH = 'M52 6 L64 40 L100 40 L71 62 L82 98 L52 76 L22 98 L33 62 L4 40 L40 40 Z';
+  function starSVG(){{ return '<svg viewBox="0 0 104 104" preserveAspectRatio="xMidYMid meet"><path class="starshape" d="'+STAR_PATH+'" fill="currentColor" stroke="#ffffff55" stroke-width="2" style="transform-origin:center"/></svg>'; }}
+  function crystalSVG(){{ return '<svg class="crystal" viewBox="0 0 18 18"><polygon points="9,0 18,7 14,18 4,18 0,7" fill="#E1F5FE" stroke="#4FC3F7"/></svg>'; }}
+
+  /* stars */
+  const stars = items.map(function(w,i){{
+    const el = document.createElement('div');
+    el.className = 'sb3-star c' + (i % 3); el.dataset.idx = i;
+    el.innerHTML = starSVG() + '<span class="lt">' + w + '</span>' + crystalSVG();
+    field.appendChild(el);
+    return el;
+  }});
+
+  let doneCount = 0, busy = false;
+  const AW = 96, AH = 116;
+  let basePos = {{ x: 20, y: 0 }};
+
+  function setProg(){{ prog.innerHTML = '\uD83C\uDF1F ' + doneCount + ' / ' + items.length; }}
+  function rootRect(){{ return root.getBoundingClientRect(); }}
+
+  function place(x, y){{ astro.style.transform = 'translate(' + x + 'px,' + y + 'px)'; updateTether(x, y); }}
+  function curXY(){{
+    const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(astro.style.transform || '');
+    return m ? {{ x:parseFloat(m[1]), y:parseFloat(m[2]) }} : {{ x: basePos.x, y: basePos.y }};
+  }}
+  function updateTether(x, y){{
+    const s = rootRect();
+    tline.setAttribute('x1', 8); tline.setAttribute('y1', s.height - 8);
+    tline.setAttribute('x2', x + AW/2); tline.setAttribute('y2', y + AH/2);
+  }}
+  function sizeTether(){{ const t = root.querySelector('.sb3-tether'); t.setAttribute('width', root.clientWidth); t.setAttribute('height', root.clientHeight); }}
+
+  function centerXY(el){{ const r=el.getBoundingClientRect(), s=rootRect(); return {{ x:(r.left-s.left)+r.width/2 - AW/2, y:(r.top-s.top)+r.height/2 - AH/2 }}; }}
+
+  function flyTo(el, cb){{
+    const t = centerXY(el);
+    const cur = curXY();
+    astro.classList.toggle('flip', t.x < cur.x);
+    place(t.x, t.y);
+    setTimeout(cb, 620);
+  }}
+
+  function confetti(){{
+    const glyphs=['\u2B50','\uD83D\uDE80','\uD83D\uDEF8','\uD83C\uDF1F','\uD83E\uDE90'];
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='sb3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function dockFlash(){{
+    const s = rootRect();
+    const f = document.createElement('div'); f.className = 'sb3-flash';
+    f.style.left = (s.width - 60) + 'px'; f.style.top = (s.height - 110) + 'px';
+    root.appendChild(f);
+    f.animate([{{opacity:0,transform:'translate(-50%,-50%) scale(.4)'}},{{opacity:1,transform:'translate(-50%,-50%) scale(1.8)',offset:.5}},{{opacity:0,transform:'translate(-50%,-50%) scale(2.6)'}}],{{duration:600,easing:'ease-out'}});
+    setTimeout(function(){{ f.remove(); }}, 650);
+  }}
+
+  function mission(){{
+    station.classList.add('show');
+    const s = rootRect();
+    astro.classList.toggle('flip', false);
+    place(s.width - 150, s.height - 200);
+    setTimeout(function(){{ dockFlash(); }}, 640);
+    setTimeout(function(){{ banner.classList.add('show'); confetti(); }}, 1000);
+  }}
+
+  stars.forEach(function(el){{
+    el.addEventListener('click', function(){{
+      if(busy || el.classList.contains('done')) return;
+      busy = true;
+      const i = +el.dataset.idx;
+      el.classList.add('active');
+      flyTo(el, function(){{
+        const src = srcs[i];
+        if(src){{ try {{ audio.src = src; audio.currentTime = 0; const p = audio.play(); if(p&&p.catch)p.catch(function(){{}}); }} catch(e){{}} }}
+        el.classList.remove('active');
+        el.classList.add('done');
+        doneCount++; setProg();
+        busy = false;
+        if(doneCount === items.length){{ busy = true; setTimeout(mission, 500); }}
+      }});
+    }});
+  }});
+
+  function init(){{
+    sizeTether();
+    const s = rootRect();
+    basePos = {{ x: 20, y: s.height - 260 }};
+    place(basePos.x, basePos.y);
+    setProg();
+  }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(function(){{ sizeTether(); updateTether(curXY().x, curXY().y); }},120); }});
+}})();
+</script>
+</body>
+</html>

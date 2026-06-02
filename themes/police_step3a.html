@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поліція — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, badges_js -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#2c1d18; }}
+
+  .pa3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 30px 26px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background:#3E2723;
+    background-image: repeating-linear-gradient(45deg, #00000008 0 2px, transparent 2px 9px),
+                      repeating-linear-gradient(-45deg, #00000008 0 2px, transparent 2px 9px);
+    box-shadow: inset 0 0 0 6px #2c1d18, inset 0 0 0 9px #5d4037;
+  }}
+  .pa3-pin {{ position:absolute; z-index:1; width:12px; height:12px; border-radius:50%; box-shadow:0 2px 3px #0006, inset 0 -2px 2px #0004; }}
+  .pa3-pin.tl {{ left:24px; top:22px; }} .pa3-pin.tr {{ right:24px; top:22px; }}
+  .pa3-pin.bl {{ left:24px; bottom:22px; }} .pa3-pin.br {{ right:24px; bottom:22px; }}
+
+  .pa3-title {{ position:relative; z-index:3; text-align:center; color:#FFD54F; font-weight:800;
+    font-size:1.1rem; letter-spacing:1px; margin-bottom:18px; text-transform:uppercase; }}
+
+  .pa3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .pa3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .pa3-col {{ display:flex; flex-direction:column; gap:16px; }}
+  .pa3-colhd {{ text-align:center; font-size:.74rem; letter-spacing:2px; font-weight:800; color:#BCAAA4; margin-bottom:2px; text-transform:uppercase; }}
+
+  /* ---- case file photo ---- */
+  .pa3-file {{
+    position:relative; width:108px; height:96px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; color:#FFD54F; font-weight:800; font-size:2.5rem; line-height:1;
+    background:#263238; border:2px solid #FFD54F; border-radius:3px;
+    box-shadow: 0 4px 10px #0006;
+    transition: transform .12s, box-shadow .12s, filter .2s, opacity .2s;
+  }}
+  .pa3-file .num {{ position:absolute; bottom:0; left:0; right:0; height:20px; background:#FFD54F; color:#263238; font-size:.7rem; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:1px; }}
+  .pa3-file .lt {{ margin-bottom:14px; }}
+  .pa3-file:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .pa3-file.selected {{ box-shadow: 0 0 18px #FFD54Faa, 0 4px 10px #0006; transform: scale(1.05); }}
+  .pa3-file.shake {{ animation: pa3-shake .42s ease; }}
+  @keyframes pa3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-9px)}} 40%{{transform:translateX(9px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .pa3-file.matched {{ cursor:default; }}
+  .pa3-stamp {{
+    position:absolute; top:30%; left:50%; transform:translate(-50%,-50%) rotate(-15deg) scale(.5);
+    color:#F44336; font-weight:900; font-size:.95rem; letter-spacing:1px; border:3px solid #F44336; border-radius:4px;
+    padding:2px 6px; opacity:0; pointer-events:none; z-index:3; white-space:nowrap; text-transform:uppercase;
+  }}
+  .pa3-file.matched .pa3-stamp {{ animation: pa3-stamp .5s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes pa3-stamp {{ 0%{{ opacity:0; transform:translate(-50%,-50%) rotate(-15deg) scale(.5);}} 60%{{ opacity:1; transform:translate(-50%,-50%) rotate(-15deg) scale(1.2);}} 100%{{ opacity:1; transform:translate(-50%,-50%) rotate(-15deg) scale(1);}} }}
+
+  /* ---- suspect card ---- */
+  .pa3-sus {{
+    position:relative; width:132px; height:94px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; color:#1A237E; font-weight:800; font-size:2.5rem; line-height:1;
+    background:#ECEFF1; border:2px solid #1565C0; border-radius:3px;
+    box-shadow: 0 4px 10px #0005;
+    transition: transform .12s, box-shadow .12s, background .15s;
+  }}
+  .pa3-sus .ico {{ position:absolute; top:5px; right:8px; font-size:1.3rem; }}
+  .pa3-sus .num {{ position:absolute; bottom:0; left:0; right:0; height:18px; background:#1565C0; color:#fff; font-size:.66rem; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:1px; }}
+  .pa3-sus .lt {{ margin-bottom:12px; }}
+  .pa3-sus:hover:not(.matched) {{ transform: translateY(-3px); }}
+  .pa3-sus.flee {{ animation: pa3-flee .32s ease; }}
+  @keyframes pa3-flee {{ 0%{{transform:translateX(0)}} 40%{{transform:translateX(15px)}} 100%{{transform:translateX(0)}} }}
+  .pa3-sus.found {{ background:#E8F5E9; box-shadow: 0 0 0 3px #4CAF50, 0 0 18px #4CAF5066; animation: pa3-pop .5s cubic-bezier(.2,1.4,.4,1); }}
+  @keyframes pa3-pop {{ 0%{{transform:scale(.7)}} 55%{{transform:scale(1.1)}} 100%{{transform:scale(1)}} }}
+  .pa3-sus .tick {{ position:absolute; top:-9px; left:-8px; width:25px; height:25px; border-radius:50%;
+    background:#4CAF50; color:#fff; font-size:.9rem; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 2px 0 #2e7d32; }}
+  .pa3-sus.matched {{ cursor:default; }}
+  .pa3-sus.matched .tick {{ display:flex; }}
+
+  /* confetti + banner */
+  .pa3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .pa3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
+  .pa3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#263238; font-weight:800; font-size:1.85rem; letter-spacing:.5px;
+    background:#FFF9C4; padding:16px 30px; border-radius:8px; border:3px solid #FFD54F; white-space:nowrap;
+    box-shadow:0 8px 0 #0003, 0 4px 24px #0007;
+  }}
+  .pa3-banner.show {{ animation: pa3-pin .7s cubic-bezier(.2,1.4,.4,1) forwards; }}
+  @keyframes pa3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="pa3" class="pa3">
+  <div class="pa3-pin tl" style="background:radial-gradient(circle at 38% 34%, #ff8a80, #F44336)"></div>
+  <div class="pa3-pin tr" style="background:radial-gradient(circle at 38% 34%, #fff59d, #FFD54F)"></div>
+  <div class="pa3-pin bl" style="background:radial-gradient(circle at 38% 34%, #fff59d, #FFD54F)"></div>
+  <div class="pa3-pin br" style="background:radial-gradient(circle at 38% 34%, #ff8a80, #F44336)"></div>
+
+  <div class="pa3-title">&#128203; Впізнай: фото &#8594; підозрюваний</div>
+
+  <svg class="pa3-lines" preserveAspectRatio="none">
+    <line class="pa3-drag" stroke="#90A4AE" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="pa3-cols">
+    <div class="pa3-col pa3-files"><div class="pa3-colhd">&#128203; Картотека</div></div>
+    <div class="pa3-col pa3-sus-col"><div class="pa3-colhd">&#128694; Підозрювані</div></div>
+  </div>
+
+  <div class="pa3-fw"></div>
+  <div class="pa3-banner">&#127941; Всі впізнані! Справу закрито!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  const badges = {badges_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('pa3');
+  if(!root) return;
+  const filesCol = root.querySelector('.pa3-files');
+  const susCol   = root.querySelector('.pa3-sus-col');
+  const svg      = root.querySelector('.pa3-lines');
+  const dragLn   = root.querySelector('.pa3-drag');
+  const fwLayer  = root.querySelector('.pa3-fw');
+  const banner   = root.querySelector('.pa3-banner');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  function pad(n){{ return ('00' + n).slice(-3); }}
+
+  const fileEls = {{}};
+  pairs.forEach(function(p, i){{
+    const e = document.createElement('div');
+    e.className = 'pa3-file'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="lt">' + p[0] + '</span><span class="pa3-stamp">Впізнано</span><span class="num">№ ' + pad((i+1)*47) + '</span>';
+    filesCol.appendChild(e); fileEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const emoji = (badges && badges[idx]) ? badges[idx] : '';
+    const m = document.createElement('div');
+    m.className = 'pa3-sus'; m.dataset.low = low;
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="ico">' + emoji + '</span>' : '') +
+                  '<span class="num">СПРАВА ' + pad((idx+1)*31) + '</span><span class="tick">&#10003;</span>';
+    susCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(file, sus){{
+    const a=centerOf(file), b=centerOf(sus);
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#4CAF50'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','pa3-solid'); ln.dataset.low=file.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:420,easing:'ease-out',fill:'forwards'}});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 440);
+  }}
+
+  function confetti(){{
+    const glyphs=['\uD83D\uDE94','\uD83C\uDFC5','\u2B50','\uD83D\uDEA8','\uD83D\uDC6E'].concat(badges||[]);
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='pa3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{ banner.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  filesCol.addEventListener('click', function(ev){{
+    const file = ev.target.closest('.pa3-file');
+    if(!file || file.classList.contains('matched')) return;
+    if(selected === file){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = file; file.classList.add('selected');
+    const a=centerOf(file);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display='';
+  }});
+
+  susCol.addEventListener('click', function(ev){{
+    const sus = ev.target.closest('.pa3-sus');
+    if(!sus || sus.classList.contains('matched')) return;
+    if(!selected){{ sus.classList.remove('flee'); void sus.offsetWidth; sus.classList.add('flee'); return; }}
+    if(sus.dataset.low === selected.dataset.low){{
+      const file = selected;
+      file.classList.add('matched');
+      sus.classList.add('matched','found');
+      drawSolid(file, sus);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 520); }}
+    }} else {{
+      selected.classList.remove('shake'); void selected.offsetWidth; selected.classList.add('shake');
+      sus.classList.remove('flee'); void sus.offsetWidth; sus.classList.add('flee');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.pa3-solid').forEach(function(ln){{
+      const file=fileEls[ln.dataset.low];
+      const sus=susCol.querySelector('.pa3-sus[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(file && sus){{ const a=centerOf(file), b=centerOf(sus); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

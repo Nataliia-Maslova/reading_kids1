@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комахи — Крок 1 «Слухай і повторюй»</title>
+<!-- INTEGRATION VARS: srcs_js, items_js, uid, pause_ms -->
+<style>
+  :root {{ color-scheme: light; }}
+  html,body {{ margin:0; padding:0; background:#3E2723; }}
+
+  .bug {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+  }}
+
+  /* sky + meadow (top) */
+  .bug-sky {{
+    position:absolute; left:0; right:0; top:0; height:44%;
+    background: linear-gradient(#87CEEB 0%, #B3E5A7 64%, #4CAF50 100%);
+  }}
+  /* underground burrow (bottom) */
+  .bug-ground {{
+    position:absolute; left:0; right:0; bottom:0; height:60%;
+    background-color:#3E2723;
+    background-image:
+      radial-gradient(#4E342E 2px, transparent 2.5px),
+      radial-gradient(#2c1c16 2px, transparent 2.5px);
+    background-size: 26px 26px, 34px 34px;
+    background-position: 0 0, 13px 17px;
+    box-shadow: inset 0 18px 30px #00000055;
+  }}
+  /* wavy dirt seam */
+  .bug-wave {{ position:absolute; left:0; right:0; top:calc(44% - 34px); width:100%; height:70px; z-index:2; display:block; }}
+
+  /* decorative flowers + grass */
+  .bug-decor {{ position:absolute; left:0; right:0; top:0; height:44%; z-index:1; pointer-events:none; }}
+  .bug-flower {{ position:absolute; width:22px; height:22px; }}
+  .bug-flower .petal {{
+    position:absolute; inset:0; border-radius:50%;
+    background: radial-gradient(circle at 50% 50%, #FFF59D 0 28%, transparent 30%),
+                conic-gradient(var(--fc) 0 20%, transparent 0 25%, var(--fc) 0 45%, transparent 0 50%,
+                               var(--fc) 0 70%, transparent 0 75%, var(--fc) 0 95%, transparent 0);
+  }}
+  .bug-flower .stem {{ position:absolute; left:50%; top:18px; width:3px; height:26px; background:#2E7D32; transform:translateX(-50%); }}
+  .bug-grass {{ position:absolute; bottom:0; width:7px; height:24px; background:#43A047;
+               border-radius:50% 50% 0 0 / 80% 80% 0 0; }}
+
+  /* HUD */
+  .bug-hud {{
+    position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:6;
+    display:flex; align-items:center; gap:16px;
+    background:#ffffffcc; padding:8px 16px; border-radius:30px;
+    box-shadow: 0 4px 0 #2e7d3233, 0 2px 10px #0002;
+  }}
+  .bug-btn {{
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#2E7D32; color:#A5D6A7; border:none; cursor:pointer;
+    font-size:1.5rem; line-height:1;
+    box-shadow: 0 4px 0 #1b5e20, inset 0 2px 6px #ffffff33;
+    transition: background .12s, box-shadow .12s, transform .06s;
+  }}
+  .bug-btn:hover {{ background:#1B5E20; box-shadow:0 0 12px #00C853, 0 4px 0 #144a18; }}
+  .bug-btn:active {{ transform: translateY(3px); box-shadow:0 1px 0 #1b5e20; }}
+  .bug-status {{ min-width:74px; text-align:center; color:#1B5E20; font-weight:800; font-size:1.5rem; letter-spacing:1px; }}
+  .bug-status.done {{ color:#00C853; font-size:1.9rem; }}
+
+  /* leaf cards */
+  .bug-grid {{
+    position:absolute; left:0; right:0; z-index:4;
+    top:46%; bottom:96px;
+    display:flex; flex-wrap:wrap; gap:18px 20px;
+    align-content:center; justify-content:center;
+    padding: 0 38px;
+  }}
+  .bug-leaf {{
+    position:relative;
+    min-width:120px; padding:20px 26px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:2.4rem; line-height:1; color:#1B5E20;
+    background:#A5D6A7;
+    background-image: linear-gradient(135deg, transparent 48.5%, #2E7D3233 49%, #2E7D3233 51%, transparent 51.5%);
+    border:2px solid #2E7D32;
+    border-radius: 50% 18% 50% 18% / 18% 50% 18% 50%;
+    box-shadow: 0 4px 0 #2e7d3255;
+    transition: background .15s, border-color .15s, color .15s;
+  }}
+  .bug-leaf .tick {{ position:absolute; top:6px; right:10px; color:#00C853; font-size:1.1rem; font-weight:900; opacity:0; }}
+  .bug-leaf.active {{
+    background:#CCFF90; border:3px solid #64DD17; color:#1B5E20;
+    box-shadow: 0 0 16px #76FF0388, 0 4px 0 #64dd1755;
+    animation: bug-sway 1s ease-in-out infinite;
+  }}
+  @keyframes bug-sway {{ 0%,100%{{ transform:rotate(-3deg);}} 50%{{ transform:rotate(3deg);}} }}
+  .bug-leaf.done {{
+    background:#B9F6CA; border:2px solid #00C853; color:#1B5E20;
+    animation: bug-eat .34s ease;
+  }}
+  .bug-leaf.done .tick {{ opacity:1; }}
+  @keyframes bug-eat {{
+    0%{{ transform:scale(1);}} 40%{{ transform:scale(.12);}} 70%{{ transform:scale(1.08);}} 100%{{ transform:scale(1);}}
+  }}
+
+  /* caterpillar Max */
+  .bug-cat {{ position:absolute; bottom:14px; left:-14%; z-index:5; animation: bug-crawl 11s linear infinite; }}
+  @keyframes bug-crawl {{ 0%{{ left:-14%; }} 100%{{ left:108%; }} }}
+  .bug-catrow {{ display:flex; align-items:flex-end; }}
+  .bug-seg {{ width:30px; height:30px; border-radius:50%; margin-left:-8px;
+             background:#66BB6A; box-shadow: inset -3px -4px 0 #00000022, inset 3px 3px 0 #ffffff33;
+             animation: bug-inch .8s ease-in-out infinite; }}
+  .bug-seg.head {{ width:38px; height:38px; background:#33691E; margin-left:0; position:relative; z-index:2; }}
+  .bug-seg.head .eye {{ position:absolute; top:11px; width:8px; height:8px; border-radius:50%; background:#FFF9C4;
+                       box-shadow: inset 0 0 0 2px #1b1b1b; }}
+  .bug-seg.head .eye.l {{ left:9px; }} .bug-seg.head .eye.r {{ right:9px; }}
+  .bug-seg.head .ant {{ position:absolute; top:-9px; width:3px; height:10px; background:#33691E; }}
+  .bug-seg.head .ant.l {{ left:10px; transform:rotate(-18deg);}} .bug-seg.head .ant.r {{ right:10px; transform:rotate(18deg);}}
+  @keyframes bug-inch {{ 0%,100%{{ transform:translateY(0);}} 50%{{ transform:translateY(-7px);}} }}
+
+  /* butterfly on finish */
+  .bug-bfly {{
+    position:absolute; left:50%; top:30%; transform:translate(-50%,-50%);
+    z-index:7; font-size:3.4rem; opacity:0; visibility:hidden; pointer-events:none;
+    filter: drop-shadow(0 6px 8px #0003);
+  }}
+  .bug-bfly.show {{ visibility:visible; animation: bug-fly 1s ease both, bug-flutter 2.2s ease-in-out .9s infinite; }}
+  @keyframes bug-fly {{ 0%{{ opacity:0; transform:translate(-50%,10px) scale(.4);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1);}} }}
+  @keyframes bug-flutter {{ 0%,100%{{ transform:translate(-50%,-50%) rotate(-6deg);}} 50%{{ transform:translate(-50%,-62%) rotate(6deg);}} }}
+</style>
+</head>
+<body>
+
+<div id="bug_{uid}" class="bug">
+  <div class="bug-sky"></div>
+  <div class="bug-decor"></div>
+  <svg class="bug-wave" viewBox="0 0 1200 70" preserveAspectRatio="none">
+    <path d="M0,34 Q60,4 120,34 T240,34 T360,34 T480,34 T600,34 T720,34 T840,34 T960,34 T1080,34 T1200,34 L1200,70 L0,70 Z" fill="#3E2723"/>
+    <path d="M0,34 Q60,4 120,34 T240,34 T360,34 T480,34 T600,34 T720,34 T840,34 T960,34 T1080,34 T1200,34" fill="none" stroke="#5d4037" stroke-width="3"/>
+  </svg>
+  <div class="bug-ground"></div>
+
+  <div class="bug-hud">
+    <button type="button" class="bug-btn bug-play" aria-label="play">&#9654;</button>
+    <button type="button" class="bug-btn bug-stop" aria-label="stop">&#9632;</button>
+    <div class="bug-status">0 / 0</div>
+  </div>
+
+  <div class="bug-grid"></div>
+
+  <div class="bug-cat"></div>
+
+  <div class="bug-bfly">&#129419;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const srcs = {srcs_js};
+  const items = {items_js};
+  const uid = '{uid}';
+  const ms = {pause_ms};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('bug_' + uid);
+  if(!root) return;
+
+  /* decorations: flowers + grass blades */
+  const decor = root.querySelector('.bug-decor');
+  const fcolors = ['#E91E63','#FF9800','#9C27B0','#FFEB3B','#F44336'];
+  for(let i=0;i<6;i++){{
+    const f = document.createElement('div');
+    f.className = 'bug-flower';
+    f.style.left = (6 + i*16 + Math.random()*4) + '%';
+    f.style.bottom = (4 + Math.random()*18) + '%';
+    f.style.setProperty('--fc', fcolors[i % fcolors.length]);
+    f.innerHTML = '<div class="stem"></div><div class="petal"></div>';
+    decor.appendChild(f);
+  }}
+  for(let i=0;i<22;i++){{
+    const g = document.createElement('div');
+    g.className = 'bug-grass';
+    g.style.left = (i*4.7 + Math.random()*2) + '%';
+    g.style.height = (16 + Math.random()*12) + 'px';
+    decor.appendChild(g);
+  }}
+
+  /* caterpillar Max */
+  const cat = root.querySelector('.bug-cat');
+  const row = document.createElement('div'); row.className = 'bug-catrow';
+  const head = document.createElement('div'); head.className = 'bug-seg head';
+  head.innerHTML = '<div class="ant l"></div><div class="ant r"></div><div class="eye l"></div><div class="eye r"></div>';
+  row.appendChild(head);
+  for(let i=0;i<6;i++){{
+    const s = document.createElement('div'); s.className = 'bug-seg';
+    s.style.animationDelay = (i*0.09) + 's';
+    s.style.background = (i % 2 ? '#66BB6A' : '#7CCB7F');
+    row.appendChild(s);
+  }}
+  head.style.animation = 'bug-inch .8s ease-in-out infinite';
+  cat.appendChild(row);
+
+  /* leaf cards */
+  const grid = root.querySelector('.bug-grid');
+  const cards = items.map(function(w){{
+    const c = document.createElement('div');
+    c.className = 'bug-leaf';
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10003;</span>';
+    grid.appendChild(c);
+    return c;
+  }});
+
+  const statusEl = root.querySelector('.bug-status');
+  const playBtn  = root.querySelector('.bug-play');
+  const stopBtn  = root.querySelector('.bug-stop');
+  const bfly     = root.querySelector('.bug-bfly');
+  const audio    = new Audio();
+
+  let playing = false, timer = null;
+
+  function doneCount(){{ let n=0; cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }}); return n; }}
+  function refreshStatus(){{ statusEl.classList.remove('done'); statusEl.textContent = doneCount() + ' / ' + items.length; }}
+  function reset(){{ cards.forEach(function(c){{ c.classList.remove('active','done'); }}); bfly.classList.remove('show'); refreshStatus(); }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer=null; }} }}
+
+  function stop(){{
+    playing = false; clearTimer(); audio.onended = null;
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function finishAll(){{
+    playing = false; clearTimer();
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '\u2713'; statusEl.classList.add('done');
+    bfly.classList.add('show');
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function playIdx(i){{
+    if(!playing) return;
+    if(i >= items.length){{ finishAll(); return; }}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    cards[i].classList.add('active');
+    const afterWord = function(){{
+      if(!playing) return;
+      cards[i].classList.remove('active');
+      cards[i].classList.add('done');     // caterpillar "eats" -> done
+      refreshStatus();
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
+    const src = srcs[i];
+    audio.onended = null;
+    if(src){{ audio.src = src; audio.onended = afterWord; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }} }}
+    else {{ timer = setTimeout(afterWord, 850); }}
+  }}
+  function start(){{ playing = true; reset(); playBtn.innerHTML = '&#9632;'; playIdx(0); }}
+  function toggle(){{ playing ? stop() : start(); }}
+
+  playBtn.addEventListener('click', toggle);
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
+  window['toggle_' + uid] = toggle;
+
+  refreshStatus();
+}})();
+</script>
+</body>
+</html>

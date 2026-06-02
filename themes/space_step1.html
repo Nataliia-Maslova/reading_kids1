@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космос — Крок 1 «Слухай і повторюй»</title>
+<!-- INTEGRATION VARS: srcs_js, items_js, uid, pause_ms -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D0221; }}
+
+  .spc {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: radial-gradient(circle at 50% 38%, #1A0533 0%, #0D0221 78%);
+  }}
+  .spc-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+  .spc-planet {{ position:absolute; right:-30px; top:40px; z-index:1; width:170px; height:170px; pointer-events:none; }}
+
+  /* HUD */
+  .spc-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:14px;
+    background:#1a237e88; padding:8px 18px; border-radius:30px; border:1px solid #3949AB; box-shadow:0 4px 16px #0008, 0 0 20px #3949AB44; }}
+  .spc-btn {{
+    width:56px; height:56px; border-radius:50%; border:2px solid #5C6BC0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 40% 35%, #3949AB, #1A237E 75%); color:#E8EAF6; font-size:1.4rem; line-height:1;
+    box-shadow: inset 0 2px 6px #ffffff22, 0 4px 10px #0006; transition: box-shadow .12s, transform .06s;
+  }}
+  .spc-btn:hover {{ box-shadow: 0 0 14px #7986CB, inset 0 2px 6px #ffffff22; }}
+  .spc-btn:active {{ transform: translateY(2px); }}
+  .spc-status {{ min-width:72px; text-align:center; color:#90CAF9; font-weight:800; font-size:1.5rem; letter-spacing:2px; }}
+  .spc-status.done {{ color:#66BB6A; font-size:1.9rem; }}
+
+  /* meteorite cards */
+  .spc-grid {{ position:absolute; left:0; right:0; z-index:4; top:96px; bottom:160px;
+    display:flex; flex-wrap:wrap; gap:16px 18px; align-content:center; justify-content:center; padding:0 40px; }}
+  .spc-card {{
+    position:relative; min-width:128px; padding:20px 26px;
+    display:flex; align-items:center; justify-content:center;
+    color:#E8EAF6; font-weight:800; font-size:2.2rem; line-height:1; letter-spacing:1px;
+    background-color:#1A237E;
+    clip-path: polygon(15% 0%, 85% 5%, 100% 30%, 95% 75%, 80% 100%, 20% 98%, 5% 70%, 0% 25%);
+    box-shadow: inset 0 1px 4px #7986CB44;
+    transition: background-color .15s, color .15s, box-shadow .15s;
+  }}
+  .spc-card .tick {{ position:absolute; top:20px; right:24px; color:#FFD54F; font-size:1rem; opacity:0; }}
+  .spc-card.active {{
+    background-color:#283593; color:#fff;
+    box-shadow: 0 0 20px #3F51B588, inset 0 1px 4px #7986CB66;
+    animation: spc-pulse 1s ease-in-out infinite;
+  }}
+  @keyframes spc-pulse {{ 0%,100%{{ transform:scale(1);}} 50%{{ transform:scale(1.04);}} }}
+  .spc-card.done {{ background-color:#1B5E20; color:#C8E6C9; box-shadow: inset 0 1px 4px #66BB6A44; }}
+  .spc-card.done .tick {{ opacity:1; }}
+
+  /* astronaut */
+  .spc-astro {{ position:absolute; bottom:18px; left:50%; transform:translateX(-50%); z-index:6; width:118px; height:140px;
+    animation: spc-float 3s ease-in-out infinite; }}
+  @keyframes spc-float {{ 0%,100%{{ transform:translateX(-50%) translateY(0);}} 50%{{ transform:translateX(-50%) translateY(-8px);}} }}
+
+  /* station */
+  .spc-station {{ position:absolute; bottom:6px; left:50%; transform:translateX(-50%); z-index:3; width:230px; height:90px; pointer-events:none; opacity:.92; }}
+
+  /* finish star */
+  .spc-fin {{ position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); z-index:8; font-size:3rem; opacity:0; visibility:hidden; filter: drop-shadow(0 0 14px #FFD54F88); }}
+  .spc-fin.show {{ visibility:visible; animation: spc-fin .9s cubic-bezier(.2,1.5,.4,1) forwards, spc-twinkle 1.8s ease-in-out .9s infinite; }}
+  @keyframes spc-fin {{ 0%{{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-40deg);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+  @keyframes spc-twinkle {{ 0%,100%{{ filter: drop-shadow(0 0 10px #FFD54F88);}} 50%{{ filter: drop-shadow(0 0 24px #FFD54Fdd);}} }}
+</style>
+</head>
+<body>
+
+<div id="spc_{uid}" class="spc">
+  <svg class="spc-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="spcblur"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <ellipse cx="240" cy="180" rx="160" ry="90" fill="#6633cc22" filter="url(#spcblur)"/>
+    <ellipse cx="640" cy="420" rx="180" ry="100" fill="#00339922" filter="url(#spcblur)"/>
+    <g class="spc-stars"></g>
+  </svg>
+
+  <svg class="spc-planet" viewBox="0 0 170 170" aria-hidden="true">
+    <defs>
+      <radialGradient id="spcMars" cx="38%" cy="34%" r="70%">
+        <stop offset="0%" stop-color="#c84b11"/><stop offset="100%" stop-color="#7a2d0a"/>
+      </radialGradient>
+      <filter id="spccrat"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <circle cx="92" cy="80" r="62" fill="url(#spcMars)"/>
+    <ellipse cx="74" cy="60" rx="14" ry="9" fill="#5e220799" filter="url(#spccrat)"/>
+    <ellipse cx="110" cy="98" rx="11" ry="7" fill="#5e220799" filter="url(#spccrat)"/>
+    <ellipse cx="84" cy="104" rx="8" ry="5" fill="#5e220799" filter="url(#spccrat)"/>
+    <ellipse cx="92" cy="80" rx="62" ry="62" fill="none" stroke="#ffffff10" stroke-width="2"/>
+  </svg>
+
+  <div class="spc-hud">
+    <button type="button" class="spc-btn spc-play" aria-label="play">&#9654;</button>
+    <button type="button" class="spc-btn spc-stop" aria-label="stop">&#9632;</button>
+    <div class="spc-status">0 / 0</div>
+  </div>
+
+  <div class="spc-grid"></div>
+
+  <svg class="spc-station" viewBox="0 0 230 90" aria-hidden="true">
+    <defs>
+      <linearGradient id="spcMetal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#607D8B"/><stop offset="100%" stop-color="#37474F"/>
+      </linearGradient>
+      <linearGradient id="spcPanel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1565C0"/><stop offset="100%" stop-color="#0D47A1"/>
+      </linearGradient>
+      <radialGradient id="spcPort" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#B3E5FC"/><stop offset="100%" stop-color="#0277BD"/>
+      </radialGradient>
+    </defs>
+    <rect x="10" y="40" width="46" height="26" rx="3" fill="url(#spcPanel)" stroke="#0D47A1"/>
+    <rect x="174" y="40" width="46" height="26" rx="3" fill="url(#spcPanel)" stroke="#0D47A1"/>
+    <line x1="56" y1="53" x2="78" y2="53" stroke="#90A4AE" stroke-width="3"/>
+    <line x1="152" y1="53" x2="174" y2="53" stroke="#90A4AE" stroke-width="3"/>
+    <rect x="78" y="34" width="74" height="46" rx="10" fill="url(#spcMetal)" stroke="#90A4AE"/>
+    <circle cx="100" cy="57" r="9" fill="url(#spcPort)"/>
+    <circle cx="130" cy="57" r="9" fill="url(#spcPort)"/>
+    <line x1="100" y1="34" x2="96" y2="14" stroke="#90A4AE" stroke-width="2"/><circle cx="96" cy="12" r="3" fill="#FF5252"/>
+    <line x1="130" y1="34" x2="134" y2="16" stroke="#90A4AE" stroke-width="2"/><circle cx="134" cy="14" r="3" fill="#69F0AE"/>
+  </svg>
+
+  <svg class="spc-astro" viewBox="0 0 118 140" aria-hidden="true">
+    <defs>
+      <linearGradient id="spcSuit" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ECEFF1"/><stop offset="100%" stop-color="#B0BEC5"/>
+      </linearGradient>
+      <radialGradient id="spcHelm" cx="36%" cy="32%" r="72%">
+        <stop offset="0%" stop-color="#5C6BC0"/><stop offset="60%" stop-color="#1A237E"/><stop offset="100%" stop-color="#0D1240"/>
+      </radialGradient>
+    </defs>
+    <rect x="30" y="116" width="20" height="22" rx="9" fill="url(#spcSuit)"/>
+    <rect x="68" y="116" width="20" height="22" rx="9" fill="url(#spcSuit)"/>
+    <rect x="30" y="44" width="58" height="34" rx="12" fill="#455A64"/>
+    <rect x="40" y="56" width="38" height="62" rx="20" fill="url(#spcSuit)"/>
+    <rect x="14" y="64" width="20" height="44" rx="10" fill="url(#spcSuit)"/>
+    <rect x="84" y="64" width="20" height="44" rx="10" fill="url(#spcSuit)"/>
+    <circle cx="59" cy="44" r="30" fill="#CFD8DC"/>
+    <circle cx="59" cy="44" r="25" fill="url(#spcHelm)"/>
+    <ellipse cx="50" cy="35" rx="8" ry="11" fill="#ffffff44"/>
+    <circle cx="59" cy="92" r="4" fill="#FF5252"/><circle cx="59" cy="104" r="4" fill="#69F0AE"/>
+    <rect x="48" y="84" width="22" height="3" rx="1.5" fill="#90A4AE"/>
+  </svg>
+
+  <div class="spc-fin">&#127775;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const srcs = {srcs_js};
+  const items = {items_js};
+  const uid = '{uid}';
+  const ms = {pause_ms};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('spc_' + uid);
+  if(!root) return;
+
+  /* stars */
+  const starG = root.querySelector('.spc-stars');
+  const ns = 'http://www.w3.org/2000/svg';
+  const scol = ['#ffffff','#ffffee','#aaddff'];
+  for(let i=0;i<64;i++){{
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', (Math.random()*900).toFixed(1));
+    c.setAttribute('cy', (Math.random()*620).toFixed(1));
+    c.setAttribute('r', (0.5 + Math.random()*2).toFixed(1));
+    c.setAttribute('fill', scol[i % 3]);
+    c.setAttribute('opacity', (0.4 + Math.random()*0.6).toFixed(2));
+    starG.appendChild(c);
+  }}
+
+  /* cards */
+  const grid = root.querySelector('.spc-grid');
+  const cards = items.map(function(w){{
+    const c = document.createElement('div');
+    c.className = 'spc-card';
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#11088;</span>';
+    grid.appendChild(c);
+    return c;
+  }});
+
+  const statusEl = root.querySelector('.spc-status');
+  const playBtn  = root.querySelector('.spc-play');
+  const stopBtn  = root.querySelector('.spc-stop');
+  const fin      = root.querySelector('.spc-fin');
+  const audio    = new Audio();
+
+  let playing = false, timer = null;
+
+  function doneCount(){{ let n=0; cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }}); return n; }}
+  function refreshStatus(){{ statusEl.classList.remove('done'); statusEl.textContent = doneCount() + ' / ' + items.length; }}
+  function reset(){{ cards.forEach(function(c){{ c.classList.remove('active','done'); }}); fin.classList.remove('show'); refreshStatus(); }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer=null; }} }}
+
+  function stop(){{
+    playing = false; clearTimer(); audio.onended = null;
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function finishAll(){{
+    playing = false; clearTimer();
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '\u2713'; statusEl.classList.add('done');
+    fin.classList.add('show');
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function playIdx(i){{
+    if(!playing) return;
+    if(i >= items.length){{ finishAll(); return; }}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    cards[i].classList.add('active');
+    const afterWord = function(){{
+      if(!playing) return;
+      cards[i].classList.remove('active');
+      cards[i].classList.add('done');
+      refreshStatus();
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
+    const src = srcs[i];
+    audio.onended = null;
+    if(src){{ audio.src = src; audio.onended = afterWord; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }} }}
+    else {{ timer = setTimeout(afterWord, 850); }}
+  }}
+  function start(){{ playing = true; reset(); playBtn.innerHTML = '&#9632;'; playIdx(0); }}
+  function toggle(){{ playing ? stop() : start(); }}
+
+  playBtn.addEventListener('click', toggle);
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
+  window['toggle_' + uid] = toggle;
+
+  refreshStatus();
+}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космос — Крок 2 «Послухай і знайди»</title>
+<!-- INTEGRATION VARS: audio_b64_src, choices_js, target -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D0221; }}
+
+  .sp2 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 26px 26px 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: radial-gradient(circle at 50% 36%, #1A0533 0%, #0D0221 78%);
+  }}
+  .sp2-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+
+  /* top: telescope + astronaut */
+  .sp2-top {{ position:relative; z-index:3; display:flex; align-items:flex-end; justify-content:center; gap:14px; width:min(440px,92%); min-height:210px; }}
+  .sp2-q {{ position:absolute; left:42%; top:-2px; transform:translateX(-50%); z-index:5; font-size:2.2rem; line-height:1;
+    filter: drop-shadow(0 0 10px #42A5F5aa); animation: sp2-qb 1.5s ease-in-out infinite; }}
+  @keyframes sp2-qb {{ 0%,100%{{ transform:translateX(-50%) translateY(0) rotate(-5deg);}} 50%{{ transform:translateX(-50%) translateY(-10px) rotate(5deg);}} }}
+  .sp2-scope {{ width:180px; height:190px; }}
+  .sp2-wave {{ transform-origin:center; animation: sp2-wave 2.4s ease-out infinite; }}
+  .sp2-wave.w2 {{ animation-delay:.8s; }} .sp2-wave.w3 {{ animation-delay:1.6s; }}
+  @keyframes sp2-wave {{ 0%{{ transform:scale(.5); opacity:.8;}} 100%{{ transform:scale(2.4); opacity:0;}} }}
+  .sp2-astro {{ width:72px; height:96px; margin-bottom:8px; }}
+
+  /* audio planet button */
+  .sp2-audio {{ position:relative; z-index:3; width:84px; height:84px; border:none; cursor:pointer; padding:0; background:none;
+    display:flex; align-items:center; justify-content:center; transition: transform .1s, filter .12s; }}
+  .sp2-audio:hover {{ filter: drop-shadow(0 0 16px #42A5F5); }}
+  .sp2-audio:active {{ transform: scale(.92); }}
+  .sp2-audio .ic {{ position:absolute; font-size:1.5rem; color:#E3F2FD; }}
+
+  /* planet choices */
+  .sp2-choices {{ position:relative; z-index:3; display:grid; grid-template-columns:1fr 1fr; gap:16px; width:min(440px,92%); }}
+  .sp2-choice {{
+    position:relative; height:90px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background-color:#1A237E; color:#E8EAF6; font-weight:800; font-size:2.5rem; line-height:1;
+    border-radius:14px; box-shadow: inset 0 0 0 2px #3949AB, inset 0 1px 5px #7986CB44;
+    transition: background-color .12s, transform .12s, box-shadow .12s, color .12s;
+  }}
+  .sp2-choice:hover:not(.locked) {{ background-color:#283593; transform: translateY(-3px); box-shadow: inset 0 0 0 2px #5C6BC0, 0 6px 16px #1a237e88; }}
+  .sp2-choice.correct {{ background-color:#1B5E20; color:#C8E6C9; box-shadow: inset 0 0 0 2px #66BB6A, 0 0 22px #4CAF5088; animation: sp2-good .5s ease; }}
+  @keyframes sp2-good {{ 0%{{ transform:scale(1);}} 45%{{ transform:scale(1.1);}} 100%{{ transform:scale(1);}} }}
+  .sp2-choice.wrong {{ background-color:#B71C1C; color:#fff; box-shadow: inset 0 0 0 2px #EF5350, 0 0 18px #ff5252aa; animation: sp2-shake .42s ease; }}
+  @keyframes sp2-shake {{ 0%,100%{{ transform:translateX(0);}} 20%{{ transform:translateX(-8px);}} 40%{{ transform:translateX(8px);}} 60%{{ transform:translateX(-6px);}} 80%{{ transform:translateX(6px);}} }}
+  .sp2-choice.locked {{ cursor:default; }}
+
+  .sp2-star {{ position:absolute; z-index:7; font-size:1.9rem; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+</style>
+</head>
+<body>
+
+<div id="sp2" class="sp2">
+  <svg class="sp2-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="sp2-stars"></g>
+  </svg>
+
+  <div class="sp2-top">
+    <div class="sp2-q">&#10067;</div>
+    <svg class="sp2-scope" viewBox="0 0 180 190" aria-hidden="true">
+      <defs>
+        <linearGradient id="sp2dish" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#90A4AE"/><stop offset="100%" stop-color="#607D8B"/>
+        </linearGradient>
+      </defs>
+      <!-- signal waves -->
+      <g transform="translate(78 56)">
+        <circle class="sp2-wave"  r="20" fill="none" stroke="#42A5F5" stroke-width="3" opacity="0.6"/>
+        <circle class="sp2-wave w2" r="20" fill="none" stroke="#42A5F5" stroke-width="3" opacity="0.5"/>
+        <circle class="sp2-wave w3" r="20" fill="none" stroke="#42A5F5" stroke-width="3" opacity="0.4"/>
+      </g>
+      <!-- tower -->
+      <line x1="78" y1="150" x2="60" y2="188" stroke="#546E7A" stroke-width="4"/>
+      <line x1="78" y1="150" x2="96" y2="188" stroke="#546E7A" stroke-width="4"/>
+      <line x1="68" y1="168" x2="88" y2="168" stroke="#546E7A" stroke-width="3"/>
+      <line x1="63" y1="180" x2="93" y2="180" stroke="#546E7A" stroke-width="3"/>
+      <!-- dish -->
+      <ellipse cx="78" cy="86" rx="56" ry="30" fill="url(#sp2dish)" stroke="#455A64" stroke-width="2" transform="rotate(-24 78 86)"/>
+      <ellipse cx="78" cy="86" rx="40" ry="20" fill="#37474F" transform="rotate(-24 78 86)"/>
+      <line x1="78" y1="86" x2="78" y2="60" stroke="#90A4AE" stroke-width="3"/>
+      <circle cx="78" cy="58" r="5" fill="#FF5252"/>
+    </svg>
+
+    <svg class="sp2-astro" viewBox="0 0 72 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="sp2suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ECEFF1"/><stop offset="100%" stop-color="#B0BEC5"/></linearGradient>
+        <radialGradient id="sp2helm" cx="36%" cy="32%" r="72%"><stop offset="0%" stop-color="#5C6BC0"/><stop offset="60%" stop-color="#1A237E"/><stop offset="100%" stop-color="#0D1240"/></radialGradient>
+      </defs>
+      <rect x="22" y="78" width="13" height="16" rx="6" fill="url(#sp2suit)"/>
+      <rect x="40" y="78" width="13" height="16" rx="6" fill="url(#sp2suit)"/>
+      <rect x="24" y="40" width="28" height="44" rx="13" fill="url(#sp2suit)"/>
+      <circle cx="38" cy="30" r="22" fill="#CFD8DC"/>
+      <circle cx="38" cy="30" r="18" fill="url(#sp2helm)"/>
+      <ellipse cx="31" cy="23" rx="6" ry="8" fill="#ffffff44"/>
+      <!-- headphones highlight -->
+      <circle cx="18" cy="30" r="6" fill="#42A5F5" stroke="#90CAF9" stroke-width="1.5"/>
+      <circle cx="58" cy="30" r="6" fill="#42A5F5" stroke="#90CAF9" stroke-width="1.5"/>
+      <circle cx="38" cy="56" r="3.5" fill="#FF5252"/>
+    </svg>
+  </div>
+
+  <button type="button" class="sp2-audio" aria-label="play audio">
+    <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
+      <defs>
+        <radialGradient id="sp2planet" cx="38%" cy="34%" r="70%"><stop offset="0%" stop-color="#64B5F6"/><stop offset="100%" stop-color="#1565C0"/></radialGradient>
+      </defs>
+      <ellipse cx="42" cy="42" rx="40" ry="13" fill="none" stroke="#90CAF9" stroke-width="3" opacity="0.7" transform="rotate(-18 42 42)"/>
+      <circle cx="42" cy="42" r="26" fill="url(#sp2planet)" stroke="#0D47A1" stroke-width="1.5"/>
+      <ellipse cx="42" cy="42" rx="40" ry="13" fill="none" stroke="#42A5F5" stroke-width="3" opacity="0.5" transform="rotate(-18 42 42)" stroke-dasharray="60 120"/>
+    </svg>
+    <span class="ic">&#128266;</span>
+  </button>
+
+  <div class="sp2-choices"></div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const audioSrc = '{audio_b64_src}';
+  const choices = {choices_js};
+  const target = '{target}';
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('sp2');
+  if(!root) return;
+
+  /* stars */
+  const starG = root.querySelector('.sp2-stars');
+  const ns = 'http://www.w3.org/2000/svg';
+  const scol = ['#ffffff','#ffffee','#aaddff'];
+  for(let i=0;i<58;i++){{
+    const c = document.createElementNS(ns,'circle');
+    c.setAttribute('cx',(Math.random()*900).toFixed(1));
+    c.setAttribute('cy',(Math.random()*620).toFixed(1));
+    c.setAttribute('r',(0.5+Math.random()*2).toFixed(1));
+    c.setAttribute('fill',scol[i%3]);
+    c.setAttribute('opacity',(0.4+Math.random()*0.6).toFixed(2));
+    starG.appendChild(c);
+  }}
+
+  /* audio */
+  const audio = new Audio();
+  if(audioSrc){{ audio.src = audioSrc; }}
+  function playAudio(){{ try {{ audio.currentTime = 0; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{}}); }} }} catch(e){{}} }}
+  root.querySelector('.sp2-audio').addEventListener('click', playAudio);
+
+  /* star burst from correct */
+  function starFrom(btn){{
+    const r = btn.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const st = document.createElement('div'); st.className = 'sp2-star'; st.textContent = '\uD83C\uDF1F';
+    st.style.left = (r.left - s.left + r.width/2) + 'px';
+    st.style.top  = (r.top  - s.top  + r.height/2) + 'px';
+    root.appendChild(st);
+    st.animate([
+      {{ transform:'translate(-50%,-50%) scale(.4) rotate(-20deg)', opacity:0 }},
+      {{ transform:'translate(-50%,-150%) scale(1.2) rotate(10deg)', opacity:1, offset:.5 }},
+      {{ transform:'translate(-50%,-280%) scale(1) rotate(-8deg)',   opacity:0 }}
+    ], {{ duration:1050, easing:'cubic-bezier(.3,.6,.4,1)' }});
+    setTimeout(function(){{ st.remove(); }}, 1150);
+  }}
+
+  /* choices */
+  const wrap = root.querySelector('.sp2-choices');
+  let answered = false;
+  choices.forEach(function(choice){{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sp2-choice'; b.textContent = choice;
+    b.addEventListener('click', function(){{
+      if(answered) return;
+      if(choice === target){{
+        answered = true;
+        Array.prototype.forEach.call(wrap.children, function(c){{ c.classList.add('locked'); }});
+        b.classList.add('correct');
+        starFrom(b);
+        try {{ window.parent.postMessage({{ correct:true, answer:choice }}, '*'); }} catch(e){{}}
+      }} else {{
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(function(){{ b.classList.remove('wrong'); }}, 460);
+        try {{ window.parent.postMessage({{ correct:false, answer:choice }}, '*'); }} catch(e){{}}
+      }}
+    }});
+    wrap.appendChild(b);
+  }});
+
+  /* first listen automatic (setTimeout only) */
+  setTimeout(playAudio, 400);
+}})();
+</script>
+</body>
+</html>

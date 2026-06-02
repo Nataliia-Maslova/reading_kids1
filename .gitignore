@@ -1,0 +1,8 @@
+audio_cache/
+__pycache__/
+*.pyc
+.DS_Store
+themes/reading_*_template.html
+*_PROMPTS.md
+THEMES_DESIGN.md
+START.bat

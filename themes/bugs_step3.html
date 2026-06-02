@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комахи — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, bugs_js -->
+<style>
+  :root {{ color-scheme: light; }}
+  html,body {{ margin:0; padding:0; background:#e8dcc0; }}
+
+  .bug3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 30px 26px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background:#FFF8E1;
+    background-image:
+      radial-gradient(#00000006 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    box-shadow: inset 0 0 0 8px #FFF8E1, inset 0 0 0 12px #A5D6A7, inset 0 0 0 16px #FFF8E1, inset 0 0 0 19px #C8E6C9;
+  }}
+  .bug3-corner {{ position:absolute; font-size:2.4rem; opacity:.16; z-index:1; pointer-events:none; filter:grayscale(.2); }}
+  .bug3-corner.tl {{ left:24px; top:20px; transform:rotate(-20deg); }}
+  .bug3-corner.tr {{ right:24px; top:20px; transform:scaleX(-1) rotate(-20deg); }}
+  .bug3-corner.bl {{ left:24px; bottom:20px; transform:rotate(150deg); }}
+  .bug3-corner.br {{ right:24px; bottom:20px; transform:scaleX(-1) rotate(150deg); }}
+
+  .bug3-title {{
+    position:relative; z-index:3; text-align:center;
+    color:#558B2F; font-weight:800; font-size:1.15rem; letter-spacing:1px; margin-bottom:18px;
+  }}
+
+  .bug3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .bug3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .bug3-col {{ display:flex; flex-direction:column; gap:16px; }}
+  .bug3-colhd {{ text-align:center; font-size:.78rem; letter-spacing:2px; font-weight:800; color:#8D6E63; margin-bottom:2px; text-transform:uppercase; }}
+
+  /* ---- egg ---- */
+  .bug3-egg {{
+    position:relative; width:96px; height:114px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; color:#5D4037; font-weight:800; font-size:2.5rem; line-height:1;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:#FFF9C4;
+    background-image: radial-gradient(#F9A825 2.4px, transparent 2.8px);
+    background-size: 17px 17px; background-position:5px 7px;
+    border:3px solid #F9A825;
+    box-shadow: inset -6px -8px 0 #00000010, inset 4px 5px 0 #ffffff66, 0 5px 0 #e0b84e;
+    transition: transform .12s, box-shadow .12s, opacity .2s, filter .2s;
+  }}
+  .bug3-egg .em {{ font-size:1rem; margin-top:2px; }}
+  .bug3-egg:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .bug3-egg.selected {{
+    box-shadow: 0 0 0 3px #FB8C00, 0 0 20px #FFB30099, inset -6px -8px 0 #00000010;
+    animation: bug3-crack .4s ease;
+  }}
+  @keyframes bug3-crack {{ 0%,100%{{transform:translateX(0)}} 25%{{transform:translateX(-5px) rotate(-2deg)}} 50%{{transform:translateX(5px) rotate(2deg)}} 75%{{transform:translateX(-3px)}} }}
+  .bug3-egg.shake {{ animation: bug3-shake .42s ease; }}
+  @keyframes bug3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-9px)}} 40%{{transform:translateX(9px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .bug3-egg.matched {{ cursor:default; animation: bug3-hatch .6s ease; }}
+  @keyframes bug3-hatch {{
+    0%{{ transform:scale(1) rotate(0); opacity:1;}}
+    30%{{ transform:scale(.8) rotate(-8deg);}}
+    60%{{ transform:scale(1.2) rotate(8deg);}}
+    100%{{ transform:scale(1) rotate(0); opacity:.42;}}
+  }}
+  .bug3-egg.matched {{ opacity:.42; filter:grayscale(.3); }}
+
+  /* ---- insect card ---- */
+  .bug3-bug {{
+    position:relative; width:138px; height:92px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    cursor:pointer; color:#33691E; font-weight:800; font-size:2.5rem; line-height:1;
+    background:#E8F5E9;
+    border:3px solid #81C784;
+    border-radius: 52% 52% 52% 52% / 64% 64% 36% 36%;
+    box-shadow: 0 5px 0 #00000012, inset 0 -5px 0 #00000008;
+    transition: transform .12s, box-shadow .12s, background .15s;
+  }}
+  .bug3-bug .em {{ font-size:2rem; }}
+  .bug3-bug:hover:not(.matched) {{ transform: translateY(-3px); }}
+  .bug3-bug.flee {{ animation: bug3-flee .32s ease; }}
+  @keyframes bug3-flee {{ 0%{{transform:translateX(0)}} 40%{{transform:translateX(-12px) rotate(-4deg)}} 100%{{transform:translateX(0)}} }}
+  .bug3-bug.spawned {{
+    box-shadow: 0 0 0 3px #00C853, 0 0 20px #00E67688, inset 0 -5px 0 #00000008;
+    animation: bug3-pop .55s cubic-bezier(.2,1.5,.4,1);
+  }}
+  @keyframes bug3-pop {{ 0%{{transform:scale(.6)}} 55%{{transform:scale(1.14)}} 100%{{transform:scale(1)}} }}
+  .bug3-bug .tick {{
+    position:absolute; top:-10px; right:-8px; width:26px; height:26px; border-radius:50%;
+    background:#00C853; color:#fff; font-size:1rem; font-weight:900;
+    display:none; align-items:center; justify-content:center; box-shadow:0 2px 0 #00863a;
+  }}
+  .bug3-bug.matched {{ cursor:default; }}
+  .bug3-bug.matched .tick {{ display:flex; }}
+
+  /* confetti + banner */
+  .bug3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .bug3-conf {{ position:absolute; top:-34px; font-size:1.7rem; will-change:transform; }}
+  .bug3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#2E7D32; font-weight:800; font-size:2.2rem; letter-spacing:1px;
+    background:#ffffffdd; padding:14px 30px; border-radius:40px; white-space:nowrap;
+    box-shadow:0 8px 0 #2e7d3222, 0 4px 20px #0002;
+  }}
+  .bug3-banner.show {{ animation: bug3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes bug3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="bug3" class="bug3">
+  <div class="bug3-corner tl">&#127807;</div>
+  <div class="bug3-corner tr">&#127807;</div>
+  <div class="bug3-corner bl">&#127807;</div>
+  <div class="bug3-corner br">&#127807;</div>
+
+  <div class="bug3-title">З'єднай пару: яйце &#129370; &#8594; комаха</div>
+
+  <svg class="bug3-lines" preserveAspectRatio="none">
+    <line class="bug3-drag" stroke="#7CB342" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="bug3-cols">
+    <div class="bug3-col bug3-eggs"><div class="bug3-colhd">&#129370; Яйця</div></div>
+    <div class="bug3-col bug3-bugs"><div class="bug3-colhd">&#129419; Комахи</div></div>
+  </div>
+
+  <div class="bug3-fw"></div>
+  <div class="bug3-banner">Всі пари знайдено! &#129419;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  const bugs = {bugs_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('bug3');
+  if(!root) return;
+  const eggsCol = root.querySelector('.bug3-eggs');
+  const bugsCol = root.querySelector('.bug3-bugs');
+  const svg     = root.querySelector('.bug3-lines');
+  const dragLn  = root.querySelector('.bug3-drag');
+  const fwLayer = root.querySelector('.bug3-fw');
+  const banner  = root.querySelector('.bug3-banner');
+
+  const bugBg = {{ '\uD83E\uDD8B':'#E8F5E9', '\uD83D\uDC1D':'#FFF9C4', '\uD83D\uDC1E':'#FFEBEE',
+                  '\uD83E\uDD97':'#F1F8E9', '\uD83E\uDDAB':'#EDE7F6', '\uD83D\uDC1B':'#E0F2F1',
+                  '\uD83D\uDC1C':'#FBE9E7' }};
+  const fallback = ['#E8F5E9','#FFF9C4','#FFEBEE','#EDE7F6','#E0F2F1'];
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  const eggEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'bug3-egg'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="lt">' + p[0] + '</span><span class="em">&#129370;</span>';
+    eggsCol.appendChild(e); eggEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const emoji = (bugs && bugs[idx]) ? bugs[idx] : '';
+    const m = document.createElement('div');
+    m.className = 'bug3-bug'; m.dataset.low = low;
+    if(emoji && bugBg[emoji]) m.style.background = bugBg[emoji];
+    else m.style.background = fallback[idx % fallback.length];
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="em">' + emoji + '</span>' : '') + '<span class="tick">&#10003;</span>';
+    bugsCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox', '0 0 ' + root.clientWidth + ' ' + root.clientHeight); }}
+  function centerOf(el){{ const r = el.getBoundingClientRect(), s = root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(egg, bug){{
+    const a = centerOf(egg), b = centerOf(bug);
+    const ns = 'http://www.w3.org/2000/svg';
+    const ln = document.createElementNS(ns, 'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#00C853'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','bug3-solid'); ln.dataset.low = egg.dataset.low;
+    const len = Math.hypot(b.x-a.x, b.y-a.y);
+    ln.setAttribute('stroke-dashoffset', len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{ strokeDashoffset:len }},{{ strokeDashoffset:0 }}], {{ duration:420, easing:'ease-out', fill:'forwards' }});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 440);
+  }}
+
+  function confetti(){{
+    const glyphs = ['\uD83E\uDD8B','\uD83D\uDC1D','\uD83D\uDC1E','\uD83E\uDD97','\uD83E\uDDAB'].concat(bugs||[]);
+    for(let i=0;i<34;i++){{
+      const c = document.createElement('div'); c.className='bug3-conf';
+      c.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left = (Math.random()*100) + '%'; fwLayer.appendChild(c);
+      const dur = 1700 + Math.random()*1400, drift = (Math.random()*120-60);
+      c.animate([
+        {{ transform:'translate(0,-10px) rotate(0)', opacity:1 }},
+        {{ transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)', opacity:.9 }}
+      ], {{ duration:dur, delay:Math.random()*700, easing:'cubic-bezier(.3,.4,.5,1)' }});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{ banner.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  eggsCol.addEventListener('click', function(ev){{
+    const egg = ev.target.closest('.bug3-egg');
+    if(!egg || egg.classList.contains('matched')) return;
+    if(selected === egg){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = egg;
+    egg.classList.remove('selected'); void egg.offsetWidth; egg.classList.add('selected');
+    const a = centerOf(egg);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display = '';
+  }});
+
+  bugsCol.addEventListener('click', function(ev){{
+    const bug = ev.target.closest('.bug3-bug');
+    if(!bug || bug.classList.contains('matched')) return;
+    if(!selected){{ bug.classList.remove('flee'); void bug.offsetWidth; bug.classList.add('flee'); return; }}
+    if(bug.dataset.low === selected.dataset.low){{
+      const egg = selected;
+      egg.classList.add('matched');
+      bug.classList.add('matched','spawned');
+      drawSolid(egg, bug);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 480); }}
+    }} else {{
+      selected.classList.remove('shake'); void selected.offsetWidth; selected.classList.add('shake');
+      bug.classList.remove('flee'); void bug.offsetWidth; bug.classList.add('flee');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s = root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.bug3-solid').forEach(function(ln){{
+      const egg = eggEls[ln.dataset.low];
+      const bug = bugsCol.querySelector('.bug3-bug[data-low="' + CSS.escape(ln.dataset.low) + '"]');
+      if(egg && bug){{ const a=centerOf(egg), b=centerOf(bug); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash = 0;
+  setInterval(function(){{ if(dragLn.style.display !== 'none'){{ dash -= 1.2; dragLn.setAttribute('stroke-dashoffset', dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

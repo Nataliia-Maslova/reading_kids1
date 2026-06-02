@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космос — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, ships_js -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D0221; }}
+
+  .sa3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 30px 26px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: radial-gradient(circle at 50% 40%, #1A0533 0%, #0D0221 80%);
+  }}
+  .sa3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+
+  .sa3-title {{ position:relative; z-index:3; text-align:center; color:#90CAF9; font-weight:800;
+    font-size:1.15rem; letter-spacing:1px; margin-bottom:20px; }}
+
+  .sa3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .sa3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .sa3-col {{ display:flex; flex-direction:column; gap:18px; }}
+  .sa3-colhd {{ text-align:center; font-size:.76rem; letter-spacing:2px; font-weight:800; color:#5C6BC0; margin-bottom:2px; text-transform:uppercase; }}
+
+  /* ---- station ---- */
+  .sa3-stn {{
+    position:relative; width:118px; height:78px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#E8EAF6; font-weight:800; font-size:2rem; line-height:1;
+    transition: transform .12s, filter .2s, opacity .25s;
+  }}
+  .sa3-stn svg {{ position:absolute; inset:0; width:100%; height:100%; }}
+  .sa3-stn .lt {{ position:relative; z-index:2; text-shadow:0 2px 4px #000a; }}
+  .sa3-stn:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .sa3-stn.selected {{ filter: drop-shadow(0 0 14px #42A5F5cc); }}
+  .sa3-stn.shake {{ animation: sa3-shake .42s ease; }}
+  @keyframes sa3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-8px)}} 40%{{transform:translateX(8px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .sa3-stn.flashred svg {{ animation: sa3-red .5s ease; }}
+  @keyframes sa3-red {{ 0%,100%{{ filter:none;}} 40%{{ filter: drop-shadow(0 0 12px #ff5252) saturate(1.5) hue-rotate(-40deg);}} }}
+  .sa3-stn.matched {{ filter: drop-shadow(0 0 12px #42A5F588); }}
+
+  /* ---- ship ---- */
+  .sa3-ship {{
+    position:relative; width:72px; height:96px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#fff; font-weight:800; font-size:2rem; line-height:1;
+    transition: transform .4s cubic-bezier(.4,0,.3,1);
+  }}
+  .sa3-ship svg {{ position:absolute; inset:0; width:100%; height:100%; }}
+  .sa3-ship .lt {{ position:relative; z-index:2; text-shadow:0 2px 4px #0008; transform: translateY(-4px); }}
+  .sa3-ship:hover:not(.matched) {{ transform: translateY(-3px); }}
+  .sa3-ship.bounce {{ animation: sa3-bounce .32s ease; }}
+  @keyframes sa3-bounce {{ 0%{{transform:translateX(0)}} 40%{{transform:translateX(15px)}} 100%{{transform:translateX(0)}} }}
+  .sa3-ship.docked .tick {{ display:flex; }}
+  .sa3-ship .tick {{ position:absolute; top:-6px; right:2px; width:24px; height:24px; border-radius:50%;
+    background:#42A5F5; color:#fff; font-size:.9rem; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 2px 0 #1565C0; z-index:3; }}
+  .sa3-ship.matched {{ cursor:default; }}
+
+  /* docking flash */
+  .sa3-flash {{ position:absolute; width:30px; height:30px; border-radius:50%; background:radial-gradient(circle,#fff,#fff0); z-index:6; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+
+  /* confetti + banner */
+  .sa3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .sa3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
+  .sa3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#E8EAF6; font-weight:800; font-size:1.85rem; letter-spacing:.5px;
+    background:#0d1240ee; padding:16px 30px; border-radius:14px; border:2px solid #42A5F5; white-space:nowrap;
+    box-shadow:0 0 30px #1565c088, 0 8px 24px #0009;
+  }}
+  .sa3-banner.show {{ animation: sa3-pin .7s cubic-bezier(.2,1.4,.4,1) forwards; }}
+  @keyframes sa3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="sa3" class="sa3">
+  <svg class="sa3-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sa3-stars"></g></svg>
+
+  <div class="sa3-title">&#128640; З'єднай станцію &#8594; корабель</div>
+
+  <svg class="sa3-lines" preserveAspectRatio="none">
+    <line class="sa3-drag" stroke="#5C6BC0" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="sa3-cols">
+    <div class="sa3-col sa3-stns"><div class="sa3-colhd">&#128760; Станції</div></div>
+    <div class="sa3-col sa3-ships"><div class="sa3-colhd">&#128640; Кораблі</div></div>
+  </div>
+
+  <div class="sa3-fw"></div>
+  <div class="sa3-banner">&#128640; Всі кораблі пристикувались!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  const ships = {ships_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('sa3');
+  if(!root) return;
+  const stnsCol = root.querySelector('.sa3-stns');
+  const shipsCol = root.querySelector('.sa3-ships');
+  const svg     = root.querySelector('.sa3-lines');
+  const dragLn  = root.querySelector('.sa3-drag');
+  const fwLayer = root.querySelector('.sa3-fw');
+  const banner  = root.querySelector('.sa3-banner');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  /* stars */
+  const starG = root.querySelector('.sa3-stars'); const scol=['#ffffff','#ffffee','#aaddff'];
+  for(let i=0;i<54;i++){{ const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',(Math.random()*900).toFixed(1)); c.setAttribute('cy',(Math.random()*620).toFixed(1));
+    c.setAttribute('r',(0.5+Math.random()*2).toFixed(1)); c.setAttribute('fill',scol[i%3]);
+    c.setAttribute('opacity',(0.4+Math.random()*0.6).toFixed(2)); starG.appendChild(c); }}
+
+  function stationSVG(){{
+    return '<svg viewBox="0 0 118 78" preserveAspectRatio="xMidYMid meet">' +
+      '<defs><linearGradient id="sa3m" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#546E7A"/><stop offset="100%" stop-color="#37474F"/></linearGradient></defs>' +
+      '<rect x="8" y="32" width="22" height="16" rx="2" fill="#1565C0" stroke="#0D47A1"/>' +
+      '<rect x="88" y="32" width="22" height="16" rx="2" fill="#1565C0" stroke="#0D47A1"/>' +
+      '<line x1="30" y1="40" x2="42" y2="40" stroke="#90A4AE" stroke-width="3"/>' +
+      '<line x1="76" y1="40" x2="88" y2="40" stroke="#90A4AE" stroke-width="3"/>' +
+      '<rect x="42" y="20" width="34" height="40" rx="9" fill="url(#sa3m)" stroke="#90A4AE"/>' +
+      '<circle cx="59" cy="14" r="4" fill="#FF5252"/><line x1="59" y1="20" x2="59" y2="10" stroke="#90A4AE" stroke-width="2"/>' +
+      '</svg>';
+  }}
+  function shipSVG(color){{
+    return '<svg viewBox="0 0 72 96" preserveAspectRatio="xMidYMid meet">' +
+      '<path d="M36 4 C50 18 52 44 52 66 L20 66 C20 44 22 18 36 4 Z" fill="'+color+'" stroke="#ffffff55"/>' +
+      '<circle cx="36" cy="34" r="9" fill="#B3E5FC" stroke="#0277BD" stroke-width="2"/>' +
+      '<path d="M20 66 L10 84 L24 76 Z" fill="#90A4AE"/><path d="M52 66 L62 84 L48 76 Z" fill="#90A4AE"/>' +
+      '<path d="M30 78 Q36 96 42 78 Z" fill="#FF8F00"/>' +
+      '</svg>';
+  }}
+
+  const stnEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'sa3-stn'; e.dataset.low = p[1];
+    e.innerHTML = stationSVG() + '<span class="lt">' + p[0] + '</span>';
+    stnsCol.appendChild(e); stnEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const color = (ships && ships[idx]) ? ships[idx] : '#1E88E5';
+    const m = document.createElement('div');
+    m.className = 'sa3-ship'; m.dataset.low = low;
+    m.innerHTML = shipSVG(color) + '<span class="lt">' + low + '</span><span class="tick">&#10003;</span>';
+    shipsCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(stn, ship){{
+    const a=centerOf(stn), b=centerOf(ship);
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#42A5F5'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','sa3-solid'); ln.dataset.low=stn.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:400,easing:'ease-out',fill:'forwards'}});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 420);
+  }}
+
+  function dockFlash(stn){{
+    const a = centerOf(stn);
+    const f = document.createElement('div'); f.className = 'sa3-flash';
+    f.style.left = a.x + 'px'; f.style.top = a.y + 'px';
+    root.appendChild(f);
+    f.animate([{{ opacity:0, transform:'translate(-50%,-50%) scale(.4)' }},{{ opacity:1, transform:'translate(-50%,-50%) scale(1.6)', offset:.5 }},{{ opacity:0, transform:'translate(-50%,-50%) scale(2.2)' }}], {{ duration:500, easing:'ease-out' }});
+    setTimeout(function(){{ f.remove(); }}, 550);
+  }}
+
+  function confetti(){{
+    const glyphs=['\u2B50','\uD83D\uDE80','\uD83D\uDEF8','\uD83C\uDF1F','\uD83E\uDE90'];
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='sa3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{ banner.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  stnsCol.addEventListener('click', function(ev){{
+    const stn = ev.target.closest('.sa3-stn');
+    if(!stn || stn.classList.contains('matched')) return;
+    if(selected === stn){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = stn; stn.classList.add('selected');
+    const a=centerOf(stn);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display='';
+  }});
+
+  shipsCol.addEventListener('click', function(ev){{
+    const ship = ev.target.closest('.sa3-ship');
+    if(!ship || ship.classList.contains('matched')) return;
+    if(!selected){{ ship.classList.remove('bounce'); void ship.offsetWidth; ship.classList.add('bounce'); return; }}
+    if(ship.dataset.low === selected.dataset.low){{
+      const stn = selected;
+      stn.classList.add('matched');
+      ship.classList.add('matched','docked');
+      drawSolid(stn, ship);
+      dockFlash(stn);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 480); }}
+    }} else {{
+      selected.classList.remove('flashred'); void selected.offsetWidth; selected.classList.add('flashred');
+      ship.classList.remove('bounce'); void ship.offsetWidth; ship.classList.add('bounce');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.sa3-solid').forEach(function(ln){{
+      const stn=stnEls[ln.dataset.low];
+      const ship=shipsCol.querySelector('.sa3-ship[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(stn && ship){{ const a=centerOf(stn), b=centerOf(ship); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

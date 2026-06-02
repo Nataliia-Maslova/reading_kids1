@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поліція — Крок 1 «Слухай і повторюй»</title>
+<!-- INTEGRATION VARS: srcs_js, items_js, uid, pause_ms -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .pol {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: linear-gradient(#0D1B2A 0%, #14213b 55%, #1A2744 100%);
+  }}
+  .pol-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+
+  /* HUD */
+  .pol-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:14px;
+    background:#0d1b2acc; padding:8px 18px; border-radius:30px; border:1px solid #FFD54F66; box-shadow:0 4px 16px #0008; }}
+  .pol-btn {{
+    width:56px; height:56px; border-radius:50%; border:2px solid #FFD54F; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:#1565C0; color:#FFD54F; font-size:1.4rem; line-height:1;
+    box-shadow: inset 0 2px 6px #ffffff22, 0 4px 10px #0006; transition: background .12s, box-shadow .12s, transform .06s;
+  }}
+  .pol-btn:hover {{ background:#0D47A1; box-shadow: 0 0 12px #FFD54F88, inset 0 2px 6px #ffffff22; }}
+  .pol-btn:active {{ transform: translateY(2px); }}
+  .pol-status {{ min-width:72px; text-align:center; color:#FFD54F; font-weight:800; font-size:1.5rem; letter-spacing:2px; }}
+  .pol-status.done {{ color:#66BB6A; font-size:1.9rem; }}
+
+  /* badge cards */
+  .pol-grid {{ position:absolute; left:0; right:0; z-index:4; top:96px; bottom:170px;
+    display:flex; flex-wrap:wrap; gap:16px 18px; align-content:center; justify-content:center; padding:0 40px; }}
+  .pol-card {{
+    position:relative; min-width:120px; padding:24px 24px;
+    display:flex; align-items:center; justify-content:center;
+    color:#FFD54F; font-weight:800; font-size:2.1rem; line-height:1; letter-spacing:1px;
+    background-color:#1A237E;
+    clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+    box-shadow: inset 0 0 0 2px #FFD54F66, inset 0 1px 6px #FFD54F33;
+    transition: background-color .15s, color .15s, box-shadow .15s;
+  }}
+  .pol-card .tick {{ position:absolute; top:22px; right:26px; color:#66BB6A; font-size:1rem; font-weight:900; opacity:0; }}
+  .pol-card.active {{
+    background-color:#283593; color:#fff;
+    box-shadow: 0 0 20px #FFD54F88, inset 0 0 0 3px #FFF176;
+    animation: pol-pulse .9s ease-in-out infinite;
+  }}
+  @keyframes pol-pulse {{ 0%,100%{{ transform:scale(1);}} 50%{{ transform:scale(1.05);}} }}
+  .pol-card.done {{ background-color:#1B5E20; color:#C8E6C9; box-shadow: inset 0 0 0 2px #66BB6A; }}
+  .pol-card.done .tick {{ opacity:1; }}
+
+  /* officer */
+  .pol-officer {{ position:absolute; bottom:20px; left:calc(50% - 150px); z-index:6; width:74px; height:120px;
+    animation: pol-sway 2s ease-in-out infinite; transform-origin:bottom center; }}
+  @keyframes pol-sway {{ 0%,100%{{ transform:rotate(-1deg);}} 50%{{ transform:rotate(1deg);}} }}
+
+  /* car */
+  .pol-car {{ position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:5; width:240px; height:120px; }}
+  .pol-beam {{ animation: pol-flash .6s steps(1,end) infinite; }}
+  .pol-beam.red {{ animation-delay:0s; }} .pol-beam.blue {{ animation-delay:.3s; }}
+  @keyframes pol-flash {{ 0%,49%{{ opacity:1;}} 50%,100%{{ opacity:.15;}} }}
+
+  /* finish medal */
+  .pol-fin {{ position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); z-index:8; font-size:3rem; opacity:0; visibility:hidden; filter: drop-shadow(0 0 14px #FFD54F88); }}
+  .pol-fin.show {{ visibility:visible; animation: pol-fin .9s cubic-bezier(.2,1.5,.4,1) forwards, pol-twinkle 1.8s ease-in-out .9s infinite; }}
+  @keyframes pol-fin {{ 0%{{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-30deg);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+  @keyframes pol-twinkle {{ 0%,100%{{ filter: drop-shadow(0 0 10px #FFD54F88);}} 50%{{ filter: drop-shadow(0 0 24px #FFD54Fdd);}} }}
+</style>
+</head>
+<body>
+
+<div id="pol_{uid}" class="pol">
+  <svg class="pol-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="pol-stars"></g>
+    <!-- moon (crescent) -->
+    <circle cx="770" cy="90" r="34" fill="#FFF9C4"/>
+    <circle cx="756" cy="82" r="30" fill="#0D1B2A"/>
+    <!-- skyline -->
+    <g class="pol-city"></g>
+  </svg>
+
+  <div class="pol-hud">
+    <button type="button" class="pol-btn pol-play" aria-label="play">&#9654;</button>
+    <button type="button" class="pol-btn pol-stop" aria-label="stop">&#9632;</button>
+    <div class="pol-status">0 / 0</div>
+  </div>
+
+  <div class="pol-grid"></div>
+
+  <svg class="pol-officer" viewBox="0 0 74 120" aria-hidden="true">
+    <defs><linearGradient id="polUni" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1565C0"/><stop offset="100%" stop-color="#0D47A1"/></linearGradient></defs>
+    <rect x="24" y="104" width="12" height="16" rx="3" fill="#0D1240"/>
+    <rect x="40" y="104" width="12" height="16" rx="3" fill="#0D1240"/>
+    <rect x="20" y="56" width="36" height="52" rx="9" fill="url(#polUni)"/>
+    <rect x="10" y="60" width="12" height="34" rx="6" fill="url(#polUni)"/>
+    <rect x="54" y="60" width="12" height="34" rx="6" fill="url(#polUni)"/>
+    <path d="M44 70 l5 5 l-3 3 l-5 -5 Z" fill="#FFD54F"/>
+    <circle cx="38" cy="36" r="18" fill="#FFCC80"/>
+    <circle cx="32" cy="34" r="2.5" fill="#222"/><circle cx="44" cy="34" r="2.5" fill="#222"/>
+    <path d="M31 42 Q38 48 45 42" fill="none" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/>
+    <!-- cap -->
+    <path d="M18 24 Q38 8 58 24 L58 28 L18 28 Z" fill="#0D47A1"/>
+    <rect x="16" y="27" width="44" height="7" rx="3" fill="#0D1240"/>
+    <rect x="33" y="17" width="10" height="8" rx="2" fill="#FFD54F"/>
+  </svg>
+
+  <svg class="pol-car" viewBox="0 0 240 120" aria-hidden="true">
+    <defs>
+      <linearGradient id="polBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1976D2"/><stop offset="100%" stop-color="#1565C0"/></linearGradient>
+      <radialGradient id="polWin" cx="40%" cy="30%" r="80%"><stop offset="0%" stop-color="#B3E5FC"/><stop offset="100%" stop-color="#0D47A1"/></radialGradient>
+      <radialGradient id="polWheel" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#90A4AE"/><stop offset="55%" stop-color="#37474F"/><stop offset="100%" stop-color="#101418"/></radialGradient>
+    </defs>
+    <!-- light bar -->
+    <rect class="pol-beam red"  x="96"  y="30" width="22" height="12" rx="2" fill="#F44336"/>
+    <rect class="pol-beam blue" x="122" y="30" width="22" height="12" rx="2" fill="#2196F3"/>
+    <rect x="96" y="40" width="48" height="5" rx="2" fill="#263238"/>
+    <!-- cabin -->
+    <path d="M60 70 L80 46 L160 46 L182 70 Z" fill="url(#polBody)"/>
+    <path d="M86 50 L120 50 L120 68 L72 68 Z" fill="url(#polWin)"/>
+    <path d="M124 50 L156 50 L172 68 L124 68 Z" fill="url(#polWin)"/>
+    <!-- body -->
+    <rect x="24" y="66" width="192" height="34" rx="10" fill="url(#polBody)"/>
+    <rect x="24" y="80" width="192" height="9" fill="#fff"/>
+    <!-- door star -->
+    <path d="M120 70 l3 6 l7 0 l-5 4 l2 7 l-7 -4 l-7 4 l2 -7 l-5 -4 l7 0 Z" fill="#FFD54F"/>
+    <!-- wheels -->
+    <circle cx="68" cy="100" r="17" fill="url(#polWheel)"/><circle cx="68" cy="100" r="6" fill="#546E7A"/>
+    <circle cx="172" cy="100" r="17" fill="url(#polWheel)"/><circle cx="172" cy="100" r="6" fill="#546E7A"/>
+    <!-- headlight -->
+    <circle cx="212" cy="76" r="5" fill="#FFF9C4"/>
+  </svg>
+
+  <div class="pol-fin">&#127941;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const srcs = {srcs_js};
+  const items = {items_js};
+  const uid = '{uid}';
+  const ms = {pause_ms};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('pol_' + uid);
+  if(!root) return;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* stars */
+  const starG = root.querySelector('.pol-stars');
+  for(let i=0;i<32;i++){{ const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',(Math.random()*900).toFixed(1)); c.setAttribute('cy',(Math.random()*300).toFixed(1));
+    c.setAttribute('r',(1+Math.random()).toFixed(1)); c.setAttribute('fill','#ffffff');
+    c.setAttribute('opacity',(0.4+Math.random()*0.5).toFixed(2)); starG.appendChild(c); }}
+
+  /* city skyline */
+  const city = root.querySelector('.pol-city');
+  let x = 0;
+  while(x < 900){{
+    const w = 50 + Math.random()*60;
+    const h = 70 + Math.random()*150;
+    const top = 620 - h;
+    const b = document.createElementNS(NS,'rect');
+    b.setAttribute('x',x); b.setAttribute('y',top); b.setAttribute('width',w-6); b.setAttribute('height',h);
+    b.setAttribute('fill','#1A2744'); city.appendChild(b);
+    /* windows */
+    for(let wy=top+12; wy<620-10; wy+=22){{
+      for(let wx=x+8; wx<x+w-14; wx+=18){{
+        if(Math.random()<0.55){{ const win=document.createElementNS(NS,'rect');
+          win.setAttribute('x',wx); win.setAttribute('y',wy); win.setAttribute('width',7); win.setAttribute('height',10);
+          win.setAttribute('fill','#FFD54F'); win.setAttribute('opacity', Math.random()<0.5?'0.4':'0.85'); city.appendChild(win); }}
+      }}
+    }}
+    x += w;
+  }}
+
+  /* cards */
+  const grid = root.querySelector('.pol-grid');
+  const cards = items.map(function(w){{
+    const c = document.createElement('div');
+    c.className = 'pol-card';
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10003;</span>';
+    grid.appendChild(c);
+    return c;
+  }});
+
+  const statusEl = root.querySelector('.pol-status');
+  const playBtn  = root.querySelector('.pol-play');
+  const stopBtn  = root.querySelector('.pol-stop');
+  const fin      = root.querySelector('.pol-fin');
+  const audio    = new Audio();
+
+  let playing = false, timer = null;
+
+  function doneCount(){{ let n=0; cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }}); return n; }}
+  function refreshStatus(){{ statusEl.classList.remove('done'); statusEl.textContent = doneCount() + ' / ' + items.length; }}
+  function reset(){{ cards.forEach(function(c){{ c.classList.remove('active','done'); }}); fin.classList.remove('show'); refreshStatus(); }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer=null; }} }}
+
+  function stop(){{
+    playing = false; clearTimer(); audio.onended = null;
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function finishAll(){{
+    playing = false; clearTimer();
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '\u2713'; statusEl.classList.add('done');
+    fin.classList.add('show');
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function playIdx(i){{
+    if(!playing) return;
+    if(i >= items.length){{ finishAll(); return; }}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    cards[i].classList.add('active');
+    const afterWord = function(){{
+      if(!playing) return;
+      cards[i].classList.remove('active');
+      cards[i].classList.add('done');
+      refreshStatus();
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
+    const src = srcs[i];
+    audio.onended = null;
+    if(src){{ audio.src = src; audio.onended = afterWord; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }} }}
+    else {{ timer = setTimeout(afterWord, 850); }}
+  }}
+  function start(){{ playing = true; reset(); playBtn.innerHTML = '&#9632;'; playIdx(0); }}
+  function toggle(){{ playing ? stop() : start(); }}
+
+  playBtn.addEventListener('click', toggle);
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
+  window['toggle_' + uid] = toggle;
+
+  refreshStatus();
+}})();
+</script>
+</body>
+</html>

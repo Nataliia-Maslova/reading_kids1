@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роботи — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, robots_js -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .rob3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 28px 26px;
+    overflow: hidden;
+    font-family: 'Courier New', ui-monospace, monospace;
+    user-select: none;
+    background:#0D1B2A;
+    background-image:
+      repeating-linear-gradient(0deg, #1A2A3A 0 1px, transparent 1px 38px),
+      repeating-linear-gradient(90deg, #1A2A3A 0 1px, transparent 1px 38px);
+  }}
+
+  .rob3-title {{ position:relative; z-index:3; text-align:center; color:#64B5F6; font-weight:bold;
+    font-size:1.1rem; letter-spacing:2px; margin-bottom:20px; text-transform:uppercase; }}
+
+  .rob3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .rob3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .rob3-col {{ display:flex; flex-direction:column; gap:16px; }}
+  .rob3-colhd {{ text-align:center; font-size:.74rem; letter-spacing:2px; font-weight:bold; color:#546E7A; margin-bottom:2px; }}
+
+  /* ---- file package ---- */
+  .rob3-file {{
+    position:relative; width:104px; height:84px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#3E2723; font-weight:bold; font-size:2.5rem; line-height:1;
+    background:#F9A825;
+    clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0% calc(100% - 9px), 0% 9px);
+    box-shadow: inset 0 0 0 2px #FF8F00, inset 0 -6px 0 #00000018;
+    transition: transform .12s, box-shadow .12s, filter .2s, opacity .2s;
+  }}
+  .rob3-file .ico {{ position:absolute; top:5px; left:9px; font-size:.7rem; color:#5D4037; font-weight:bold; opacity:.7; }}
+  .rob3-file:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .rob3-file.selected {{ box-shadow: inset 0 0 0 3px #FF8F00, 0 0 20px #FFB300aa; transform: translateY(-2px) scale(1.03); }}
+  .rob3-file.shake {{ animation: rob3-shake .42s ease; }}
+  @keyframes rob3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-9px)}} 40%{{transform:translateX(9px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .rob3-file.matched {{ cursor:default; opacity:.5; filter:grayscale(.4);
+    box-shadow: inset 0 0 0 2px #4CAF50, inset 0 -6px 0 #00000018; }}
+
+  /* ---- module ---- */
+  .rob3-mod {{
+    position:relative; width:128px; height:84px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    cursor:pointer; color:#E3F2FD; font-weight:bold; font-size:2.5rem; line-height:1;
+    background:#1565C0;
+    clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0% calc(100% - 9px), 0% 9px);
+    box-shadow: inset 0 0 0 2px #42A5F5;
+    transition: transform .12s, box-shadow .12s, background .15s;
+  }}
+  .rob3-mod .ico {{ font-size:1.6rem; }}
+  .rob3-mod .bar {{ position:absolute; left:0; bottom:0; height:5px; width:0%; background:#4CAF50; box-shadow:0 0 8px #4CAF50; }}
+  .rob3-mod:hover:not(.matched) {{ transform: translateY(-3px); }}
+  .rob3-mod.flash {{ animation: rob3-flash .5s ease; }}
+  @keyframes rob3-flash {{ 0%,100%{{ background:#1565C0;}} 30%,70%{{ background:#b71c1c; box-shadow: inset 0 0 0 2px #EF5350, 0 0 18px #ef5350aa;}} }}
+  .rob3-mod.loaded {{
+    background:#1B5E20; box-shadow: inset 0 0 0 2px #4CAF50, 0 0 18px #4CAF5066;
+    animation: rob3-pop .5s cubic-bezier(.2,1.4,.4,1);
+  }}
+  @keyframes rob3-pop {{ 0%{{transform:scale(.7)}} 55%{{transform:scale(1.1)}} 100%{{transform:scale(1)}} }}
+  .rob3-mod .tick {{ position:absolute; top:-9px; right:-8px; width:24px; height:24px; border-radius:50%;
+    background:#4CAF50; color:#0d2410; font-size:.95rem; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 2px 0 #1b5e20; }}
+  .rob3-mod.matched {{ cursor:default; }}
+  .rob3-mod.matched .tick {{ display:flex; }}
+
+  /* fireworks + banner */
+  .rob3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .rob3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
+  .rob3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#E3F2FD; font-weight:bold; font-size:1.9rem; letter-spacing:1px;
+    background:#0A1628ee; padding:16px 30px; border-radius:10px; border:2px solid #42A5F5; white-space:nowrap;
+    box-shadow:0 0 30px #1565c088, 0 8px 24px #0009;
+  }}
+  .rob3-banner.show {{ animation: rob3-pin .7s cubic-bezier(.2,1.4,.4,1) forwards; }}
+  @keyframes rob3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="rob3" class="rob3">
+  <div class="rob3-title">&#62;_ З'єднай файл &#8594; модуль</div>
+
+  <svg class="rob3-lines" preserveAspectRatio="none">
+    <line class="rob3-drag" stroke="#546E7A" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="rob3-cols">
+    <div class="rob3-col rob3-files"><div class="rob3-colhd">&#128230; Файли</div></div>
+    <div class="rob3-col rob3-mods"><div class="rob3-colhd">&#129302; Модулі</div></div>
+  </div>
+
+  <div class="rob3-fw"></div>
+  <div class="rob3-banner">&#11088; Програму завантажено!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  const robots = {robots_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('rob3');
+  if(!root) return;
+  const filesCol = root.querySelector('.rob3-files');
+  const modsCol  = root.querySelector('.rob3-mods');
+  const svg      = root.querySelector('.rob3-lines');
+  const dragLn   = root.querySelector('.rob3-drag');
+  const fwLayer  = root.querySelector('.rob3-fw');
+  const banner   = root.querySelector('.rob3-banner');
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  const fileEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'rob3-file'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="ico">&#62;_</span><span class="lt">' + p[0] + '</span>';
+    filesCol.appendChild(e); fileEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const emoji = (robots && robots[idx]) ? robots[idx] : '';
+    const m = document.createElement('div');
+    m.className = 'rob3-mod'; m.dataset.low = low;
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="ico">' + emoji + '</span>' : '') +
+                  '<span class="bar"></span><span class="tick">&#10003;</span>';
+    modsCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(file, mod){{
+    const a=centerOf(file), b=centerOf(mod);
+    const ns='http://www.w3.org/2000/svg';
+    const ln=document.createElementNS(ns,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#4CAF50'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','rob3-solid'); ln.dataset.low=file.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:420,easing:'ease-out',fill:'forwards'}});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 440);
+  }}
+
+  function confetti(){{
+    const glyphs=['\u2B50','\uD83E\uDD16','\u2699\uFE0F','\uD83D\uDD27','\uD83D\uDCA1'].concat(robots||[]);
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='rob3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{ banner.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  filesCol.addEventListener('click', function(ev){{
+    const file = ev.target.closest('.rob3-file');
+    if(!file || file.classList.contains('matched')) return;
+    if(selected === file){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = file; file.classList.add('selected');
+    const a=centerOf(file);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display='';
+  }});
+
+  modsCol.addEventListener('click', function(ev){{
+    const mod = ev.target.closest('.rob3-mod');
+    if(!mod || mod.classList.contains('matched')) return;
+    if(!selected){{ mod.classList.remove('flash'); void mod.offsetWidth; mod.classList.add('flash'); return; }}
+    if(mod.dataset.low === selected.dataset.low){{
+      const file = selected;
+      file.classList.add('matched');
+      mod.classList.add('matched','loaded');
+      // progress bar fill
+      const bar = mod.querySelector('.bar');
+      bar.animate([{{width:'0%'}},{{width:'100%'}}],{{duration:400,easing:'ease-out',fill:'forwards'}});
+      drawSolid(file, mod);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 480); }}
+    }} else {{
+      selected.classList.remove('shake'); void selected.offsetWidth; selected.classList.add('shake');
+      mod.classList.remove('flash'); void mod.offsetWidth; mod.classList.add('flash');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.rob3-solid').forEach(function(ln){{
+      const file=fileEls[ln.dataset.low];
+      const mod=modsCol.querySelector('.rob3-mod[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(file && mod){{ const a=centerOf(file), b=centerOf(mod); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

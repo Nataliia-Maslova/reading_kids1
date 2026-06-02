@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поліція — Крок 2 «Послухай і знайди»</title>
+<!-- INTEGRATION VARS: audio_b64_src, choices_js, target -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .pl2 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 26px 26px 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: linear-gradient(#0D1B2A 0%, #14213b 60%, #1A2744 100%);
+  }}
+  /* control panel at bottom */
+  .pl2-panel {{ position:absolute; left:0; right:0; bottom:0; height:60px; z-index:1;
+    background:#1A2744; border-top:2px solid #263857;
+    background-image: repeating-linear-gradient(90deg, transparent 0 38px, #263857 38px 39px); }}
+  .pl2-panel .ind {{ position:absolute; bottom:18px; width:12px; height:12px; border-radius:50%; box-shadow:0 0 6px currentColor; animation: pl2-blink 1.4s ease-in-out infinite; }}
+
+  @keyframes pl2-blink {{ 0%,100%{{opacity:.4;}} 50%{{opacity:1;}} }}
+
+  /* top: radio + officer */
+  .pl2-top {{ position:relative; z-index:3; display:flex; align-items:flex-end; justify-content:center; gap:16px; width:min(440px,92%); min-height:210px; }}
+  .pl2-q {{ position:absolute; left:42%; top:-2px; transform:translateX(-50%); z-index:5; font-size:2.2rem; line-height:1;
+    filter: drop-shadow(0 0 8px #FFD54Faa); animation: pl2-qb 1.5s ease-in-out infinite; }}
+  @keyframes pl2-qb {{ 0%,100%{{ transform:translateX(-50%) translateY(0) rotate(-5deg);}} 50%{{ transform:translateX(-50%) translateY(-10px) rotate(5deg);}} }}
+  .pl2-radio {{ width:158px; height:196px; }}
+  .pl2-bar {{ transform-origin:bottom; animation: pl2-eq .8s ease-in-out infinite; animation-play-state: paused; }}
+  .pl2.playing .pl2-bar {{ animation-play-state: running; }}
+  @keyframes pl2-eq {{ 0%,100%{{ transform:scaleY(.3);}} 50%{{ transform:scaleY(1);}} }}
+  .pl2-officer {{ width:78px; height:104px; margin-bottom:6px; }}
+
+  /* audio button (walkie-talkie) */
+  .pl2-audio {{ position:relative; z-index:3; width:84px; height:84px; border:none; cursor:pointer; padding:0; background:none;
+    display:flex; align-items:center; justify-content:center; transition: transform .1s, filter .12s; }}
+  .pl2-audio:hover {{ filter: drop-shadow(0 0 14px #FFD54F88); }}
+  .pl2-audio:active {{ transform: scale(.92); }}
+  .pl2-audio .ic {{ position:absolute; font-size:1.4rem; color:#FFD54F; top:30px; }}
+
+  /* badge choices */
+  .pl2-choices {{ position:relative; z-index:3; display:grid; grid-template-columns:1fr 1fr; gap:16px; width:min(440px,92%); }}
+  .pl2-choice {{
+    position:relative; height:90px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background-color:#1A237E; color:#FFD54F; font-weight:800; font-size:2.5rem; line-height:1;
+    clip-path: polygon(20% 0%, 80% 0%, 100% 25%, 100% 75%, 80% 100%, 20% 100%, 0% 75%, 0% 25%);
+    box-shadow: inset 0 0 0 2px #FFD54F66;
+    transition: background-color .12s, transform .12s, box-shadow .12s, color .12s;
+  }}
+  .pl2-choice:hover:not(.locked) {{ background-color:#283593; color:#fff; transform: translateY(-3px); box-shadow: inset 0 0 0 2px #FFF176; }}
+  .pl2-choice.correct {{ background-color:#1B5E20; color:#C8E6C9; box-shadow: inset 0 0 0 2px #66BB6A, 0 0 22px #4CAF5088; animation: pl2-good .5s ease; }}
+  @keyframes pl2-good {{ 0%{{ transform:scale(1);}} 45%{{ transform:scale(1.1);}} 100%{{ transform:scale(1);}} }}
+  .pl2-choice.wrong {{ background-color:#B71C1C; color:#fff; box-shadow: inset 0 0 0 2px #EF5350, 0 0 18px #ff5252aa; animation: pl2-shake .42s ease; }}
+  @keyframes pl2-shake {{ 0%,100%{{ transform:translateX(0);}} 20%{{ transform:translateX(-8px);}} 40%{{ transform:translateX(8px);}} 60%{{ transform:translateX(-6px);}} 80%{{ transform:translateX(6px);}} }}
+  .pl2-choice.locked {{ cursor:default; }}
+
+  .pl2-medal {{ position:absolute; z-index:7; font-size:1.9rem; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+</style>
+</head>
+<body>
+
+<div id="pl2" class="pl2">
+  <div class="pl2-panel"></div>
+
+  <div class="pl2-top">
+    <div class="pl2-q">&#10067;</div>
+    <svg class="pl2-radio" viewBox="0 0 158 196" aria-hidden="true">
+      <defs>
+        <linearGradient id="pl2body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#455A64"/><stop offset="100%" stop-color="#263238"/></linearGradient>
+      </defs>
+      <!-- antenna -->
+      <line x1="44" y1="20" x2="44" y2="-6" stroke="#90A4AE" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="44" cy="14" r="5" fill="#90A4AE"/>
+      <!-- body -->
+      <rect x="20" y="20" width="118" height="170" rx="16" fill="url(#pl2body)" stroke="#1c272d" stroke-width="2"/>
+      <!-- screen -->
+      <rect x="34" y="36" width="90" height="64" rx="6" fill="#0A1A2A" stroke="#1565C0" stroke-width="2"/>
+      <g>
+        <rect class="pl2-bar" x="46"  y="52" width="10" height="40" rx="2" fill="#42A5F5" style="animation-delay:0s"/>
+        <rect class="pl2-bar" x="62"  y="48" width="10" height="48" rx="2" fill="#42A5F5" style="animation-delay:.12s"/>
+        <rect class="pl2-bar" x="78"  y="44" width="10" height="52" rx="2" fill="#42A5F5" style="animation-delay:.24s"/>
+        <rect class="pl2-bar" x="94"  y="48" width="10" height="48" rx="2" fill="#42A5F5" style="animation-delay:.36s"/>
+        <rect class="pl2-bar" x="110" y="54" width="10" height="38" rx="2" fill="#42A5F5" style="animation-delay:.48s"/>
+      </g>
+      <!-- buttons -->
+      <circle cx="48" cy="124" r="9" fill="#F44336"/>
+      <circle cx="79" cy="124" r="9" fill="#FFD54F"/>
+      <circle cx="110" cy="124" r="9" fill="#4CAF50"/>
+      <rect x="40" y="146" width="78" height="10" rx="5" fill="#1c272d"/>
+      <rect x="40" y="164" width="78" height="10" rx="5" fill="#1c272d"/>
+    </svg>
+
+    <svg class="pl2-officer" viewBox="0 0 78 104" aria-hidden="true">
+      <defs><linearGradient id="pl2uni" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1565C0"/><stop offset="100%" stop-color="#0D47A1"/></linearGradient></defs>
+      <rect x="26" y="88" width="11" height="16" rx="3" fill="#0D1240"/>
+      <rect x="41" y="88" width="11" height="16" rx="3" fill="#0D1240"/>
+      <rect x="22" y="48" width="34" height="44" rx="9" fill="url(#pl2uni)"/>
+      <!-- arm raised to ear -->
+      <path d="M52 54 Q70 44 60 30" fill="none" stroke="url(#pl2uni)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M22 56 L12 78 L18 80 L26 62 Z" fill="url(#pl2uni)"/>
+      <path d="M44 64 l4 4 l-2.5 2.5 l-4 -4 Z" fill="#FFD54F"/>
+      <circle cx="39" cy="30" r="16" fill="#FFCC80"/>
+      <circle cx="34" cy="28" r="2.3" fill="#222"/><circle cx="45" cy="28" r="2.3" fill="#222"/>
+      <path d="M34 36 Q39 41 45 36" fill="none" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M21 20 Q39 6 57 20 L57 24 L21 24 Z" fill="#0D47A1"/>
+      <rect x="19" y="23" width="40" height="6" rx="3" fill="#0D1240"/>
+      <rect x="34" y="13" width="9" height="7" rx="2" fill="#FFD54F"/>
+    </svg>
+  </div>
+
+  <button type="button" class="pl2-audio" aria-label="play audio">
+    <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
+      <defs><radialGradient id="pl2btn" cx="40%" cy="34%" r="70%"><stop offset="0%" stop-color="#1E88E5"/><stop offset="100%" stop-color="#1565C0"/></radialGradient></defs>
+      <line x1="30" y1="14" x2="30" y2="2" stroke="#90A4AE" stroke-width="3" stroke-linecap="round"/>
+      <rect x="20" y="14" width="44" height="60" rx="10" fill="url(#pl2btn)" stroke="#0D47A1" stroke-width="2"/>
+      <rect x="28" y="22" width="28" height="18" rx="3" fill="#0A1A2A"/>
+      <circle cx="56" cy="30" r="6" fill="#F44336"/>
+      <circle cx="30" cy="54" r="4" fill="#FFD54F"/><circle cx="42" cy="54" r="4" fill="#FFD54F"/><circle cx="54" cy="54" r="4" fill="#FFD54F"/>
+    </svg>
+    <span class="ic">&#128266;</span>
+  </button>
+
+  <div class="pl2-choices"></div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const audioSrc = '{audio_b64_src}';
+  const choices = {choices_js};
+  const target = '{target}';
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('pl2');
+  if(!root) return;
+
+  /* panel indicators */
+  const panel = root.querySelector('.pl2-panel');
+  const icol = ['#F44336','#4CAF50','#FFD54F','#42A5F5'];
+  for(let i=0;i<10;i++){{ const d=document.createElement('div'); d.className='pl2-ind';
+    d.style.left=(6 + i*9.6)+'%'; d.style.color=icol[i%4]; d.style.background=icol[i%4];
+    d.style.animationDelay=(i*0.2)+'s'; panel.appendChild(d); }}
+
+  /* audio + waveform */
+  const audio = new Audio();
+  if(audioSrc){{ audio.src = audioSrc; }}
+  function playAudio(){{ root.classList.add('playing'); try {{ audio.currentTime = 0; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{}}); }} }} catch(e){{}} }}
+  function stopWave(){{ root.classList.remove('playing'); }}
+  audio.addEventListener('ended', stopWave); audio.addEventListener('pause', stopWave);
+  root.querySelector('.pl2-audio').addEventListener('click', playAudio);
+
+  /* medal burst */
+  function medalFrom(btn){{
+    const r = btn.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const m = document.createElement('div'); m.className = 'pl2-medal'; m.textContent = '\uD83C\uDFC5';
+    m.style.left = (r.left - s.left + r.width/2) + 'px';
+    m.style.top  = (r.top  - s.top  + r.height/2) + 'px';
+    root.appendChild(m);
+    m.animate([
+      {{ transform:'translate(-50%,-50%) scale(.4) rotate(-20deg)', opacity:0 }},
+      {{ transform:'translate(-50%,-150%) scale(1.2) rotate(10deg)', opacity:1, offset:.5 }},
+      {{ transform:'translate(-50%,-280%) scale(1) rotate(-8deg)',   opacity:0 }}
+    ], {{ duration:1050, easing:'cubic-bezier(.3,.6,.4,1)' }});
+    setTimeout(function(){{ m.remove(); }}, 1150);
+  }}
+
+  /* choices */
+  const wrap = root.querySelector('.pl2-choices');
+  let answered = false;
+  choices.forEach(function(choice){{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pl2-choice'; b.textContent = choice;
+    b.addEventListener('click', function(){{
+      if(answered) return;
+      if(choice === target){{
+        answered = true;
+        Array.prototype.forEach.call(wrap.children, function(c){{ c.classList.add('locked'); }});
+        b.classList.add('correct');
+        medalFrom(b);
+        try {{ window.parent.postMessage({{ correct:true, answer:choice }}, '*'); }} catch(e){{}}
+      }} else {{
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(function(){{ b.classList.remove('wrong'); }}, 460);
+        try {{ window.parent.postMessage({{ correct:false, answer:choice }}, '*'); }} catch(e){{}}
+      }}
+    }});
+    wrap.appendChild(b);
+  }});
+
+  /* first listen automatic (setTimeout only) */
+  setTimeout(playAudio, 400);
+}})();
+</script>
+</body>
+</html>

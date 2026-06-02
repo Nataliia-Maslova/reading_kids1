@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Динозаври — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, dinos_js -->
+<style>
+  :root {{ color-scheme: light; }}
+  html,body {{ margin:0; padding:0; background:#e8dcc0; }}
+
+  .dn3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 30px 26px;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    user-select: none;
+    background:#FFF8E1;
+    background-image: radial-gradient(#00000006 1px, transparent 1.5px);
+    background-size: 20px 20px;
+    box-shadow: inset 0 0 0 8px #FFF8E1, inset 0 0 0 11px #8D6E63, inset 0 0 0 14px #FFF8E1, inset 0 0 0 16px #C8B89A;
+  }}
+  .dn3.quake {{ animation: dn3-quake .4s ease-in-out 3; }}
+  @keyframes dn3-quake {{ 0%,100%{{ transform:translate(0,0);}} 25%{{ transform:translate(-3px,2px);}} 50%{{ transform:translate(3px,-2px);}} 75%{{ transform:translate(-2px,-2px);}} }}
+  .dn3-corner {{ position:absolute; z-index:1; color:#8D6E63; opacity:.55; font-size:1.8rem; pointer-events:none; }}
+  .dn3-corner.tl {{ left:24px; top:18px; }} .dn3-corner.tr {{ right:24px; top:18px; }}
+  .dn3-corner.bl {{ left:24px; bottom:18px; }} .dn3-corner.br {{ right:24px; bottom:18px; }}
+
+  .dn3-title {{ position:relative; z-index:3; text-align:center; color:#5D4037; font-weight:bold;
+    font-size:1.2rem; letter-spacing:1px; margin-bottom:20px; }}
+
+  .dn3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .dn3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .dn3-col {{ display:flex; flex-direction:column; gap:16px; }}
+  .dn3-colhd {{ text-align:center; font-size:.8rem; letter-spacing:2px; font-weight:bold; color:#8D6E63; margin-bottom:2px; }}
+
+  /* ---- egg ---- */
+  .dn3-egg {{
+    position:relative; width:96px; height:108px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#FFF9C4; font-weight:bold; font-size:2.5rem; line-height:1;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background-color:#5D4037;
+    background-image: radial-gradient(#4E342E 7px, transparent 8px), radial-gradient(#4E342E 5px, transparent 6px);
+    background-size: 40px 40px, 30px 30px; background-position: 8px 14px, 44px 56px;
+    box-shadow: inset 0 0 0 2px #8D6E63, inset -6px -8px 0 #00000022, inset 5px 6px 0 #ffffff14;
+    transition: transform .12s, opacity .2s, filter .2s;
+  }}
+  .dn3-egg:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .dn3-egg.selected {{ box-shadow: inset 0 0 0 3px #FF8F00, 0 0 18px #FF8F00aa, inset -6px -8px 0 #00000022; animation: dn3-crack .4s ease; }}
+  @keyframes dn3-crack {{ 0%,100%{{transform:translateX(0)}} 25%{{transform:translateX(-4px) rotate(-2deg)}} 50%{{transform:translateX(4px) rotate(2deg)}} 75%{{transform:translateX(-2px)}} }}
+  .dn3-egg.shake {{ animation: dn3-shake .42s ease; }}
+  @keyframes dn3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-9px)}} 40%{{transform:translateX(9px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .dn3-egg.matched {{ cursor:default; animation: dn3-hatch .45s ease forwards; }}
+  @keyframes dn3-hatch {{ 0%{{ transform:scale(1); opacity:1;}} 40%{{ transform:scale(1.3); opacity:1;}} 100%{{ transform:scale(0); opacity:0;}} }}
+
+  /* ---- baby dino card ---- */
+  .dn3-baby {{
+    position:relative; width:126px; height:92px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    cursor:pointer; color:#fff; font-weight:bold; font-size:2.5rem; line-height:1;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: inset -5px -6px 0 #00000022, inset 5px 5px 0 #ffffff22, 0 4px 8px #0002;
+    transition: transform .12s, box-shadow .12s, filter .15s;
+  }}
+  .dn3-baby .ico {{ font-size:1.8rem; }}
+  .dn3-baby:hover:not(.matched) {{ transform: translateY(-3px); }}
+  .dn3-baby.flee {{ animation: dn3-flee .32s ease; }}
+  @keyframes dn3-flee {{ 0%{{transform:translateX(0)}} 40%{{transform:translateX(12px) rotate(4deg)}} 100%{{transform:translateX(0)}} }}
+  .dn3-baby.hatched {{ animation: dn3-jump .55s cubic-bezier(.2,1.5,.4,1); box-shadow: inset -5px -6px 0 #00000022, 0 0 20px #8BC34Aaa, 0 4px 8px #0002; }}
+  @keyframes dn3-jump {{ 0%{{ transform:translateY(0);}} 40%{{ transform:translateY(-15px);}} 100%{{ transform:translateY(0);}} }}
+  .dn3-baby .tick {{ position:absolute; top:-8px; right:-6px; width:25px; height:25px; border-radius:50%;
+    background:#8BC34A; color:#173a0c; font-size:.95rem; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 2px 0 #558B2F; }}
+  .dn3-baby.matched {{ cursor:default; }}
+  .dn3-baby.matched .tick {{ display:flex; }}
+
+  /* confetti + banner */
+  .dn3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .dn3-conf {{ position:absolute; top:-30px; font-size:1.7rem; will-change:transform; }}
+  .dn3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#5D4037; font-weight:bold; font-size:1.85rem; letter-spacing:.5px;
+    background:#fffdf5ee; padding:16px 32px; border-radius:14px; border:2px solid #8D6E63; white-space:nowrap;
+    box-shadow:0 8px 0 #8d6e6333, 0 4px 20px #0002;
+  }}
+  .dn3-banner.show {{ animation: dn3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes dn3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="dn3" class="dn3">
+  <div class="dn3-corner tl">&#129460;</div>
+  <div class="dn3-corner tr">&#129460;</div>
+  <div class="dn3-corner bl">&#129460;</div>
+  <div class="dn3-corner br">&#129460;</div>
+
+  <div class="dn3-title">&#129365; З'єднай яйце &#8594; динозавреня</div>
+
+  <svg class="dn3-lines" preserveAspectRatio="none">
+    <line class="dn3-drag" stroke="#8D6E63" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="dn3-cols">
+    <div class="dn3-col dn3-eggs"><div class="dn3-colhd">&#129365; Яйця</div></div>
+    <div class="dn3-col dn3-babies"><div class="dn3-colhd">&#129429; Динозаврики</div></div>
+  </div>
+
+  <div class="dn3-fw"></div>
+  <div class="dn3-banner">&#129429; Всі динозаври вилупились!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  const dinos = {dinos_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('dn3');
+  if(!root) return;
+  const eggsCol = root.querySelector('.dn3-eggs');
+  const babyCol = root.querySelector('.dn3-babies');
+  const svg     = root.querySelector('.dn3-lines');
+  const dragLn  = root.querySelector('.dn3-drag');
+  const fwLayer = root.querySelector('.dn3-fw');
+  const banner  = root.querySelector('.dn3-banner');
+
+  const babyCols = ['#558B2F','#E65100','#1565C0','#6A1B9A','#00838F','#AD1457'];
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  const eggEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'dn3-egg'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="lt">' + p[0] + '</span>';
+    eggsCol.appendChild(e); eggEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const emoji = (dinos && dinos[idx]) ? dinos[idx] : '';
+    const m = document.createElement('div');
+    m.className = 'dn3-baby'; m.dataset.low = low;
+    m.style.backgroundColor = babyCols[idx % babyCols.length];
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="ico">' + emoji + '</span>' : '') + '<span class="tick">&#10003;</span>';
+    babyCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(egg, baby){{
+    const a=centerOf(egg), b=centerOf(baby);
+    const ns='http://www.w3.org/2000/svg';
+    const ln=document.createElementNS(ns,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#8BC34A'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','dn3-solid'); ln.dataset.low=egg.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:420,easing:'ease-out',fill:'forwards'}});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 440);
+  }}
+
+  function confetti(){{
+    const glyphs=['\uD83E\uDD95','\uD83E\uDD96','\uD83E\uDDB4','\uD83E\uDD5A','\uD83C\uDF3F'].concat(dinos||[]);
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='dn3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{
+    root.classList.add('quake');
+    setTimeout(function(){{ root.classList.remove('quake'); }}, 1300);
+    banner.classList.add('show'); confetti();
+    try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}}
+  }}
+
+  eggsCol.addEventListener('click', function(ev){{
+    const egg = ev.target.closest('.dn3-egg');
+    if(!egg || egg.classList.contains('matched')) return;
+    if(selected === egg){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = egg;
+    egg.classList.remove('selected'); void egg.offsetWidth; egg.classList.add('selected');
+    const a=centerOf(egg);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display='';
+  }});
+
+  babyCol.addEventListener('click', function(ev){{
+    const baby = ev.target.closest('.dn3-baby');
+    if(!baby || baby.classList.contains('matched')) return;
+    if(!selected){{ baby.classList.remove('flee'); void baby.offsetWidth; baby.classList.add('flee'); return; }}
+    if(baby.dataset.low === selected.dataset.low){{
+      const egg = selected;
+      egg.classList.add('matched');
+      baby.classList.add('matched','hatched');
+      drawSolid(egg, baby);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 480); }}
+    }} else {{
+      selected.classList.remove('shake'); void selected.offsetWidth; selected.classList.add('shake');
+      baby.classList.remove('flee'); void baby.offsetWidth; baby.classList.add('flee');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.dn3-solid').forEach(function(ln){{
+      const egg=eggEls[ln.dataset.low];
+      const baby=babyCol.querySelector('.dn3-baby[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(egg && baby){{ const a=centerOf(egg), b=centerOf(baby); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

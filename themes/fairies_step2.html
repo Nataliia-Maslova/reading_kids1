@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Феї — Крок 2 «Послухай і знайди»</title>
+<!-- INTEGRATION VARS: audio_b64_src, choices_js, target -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#1A0033; }}
+
+  .fae2 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 28px 26px 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    font-family: -apple-system, 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    user-select: none;
+    background: linear-gradient(#1A0033 0%, #2D0060 50%, #1A0033 100%);
+  }}
+  .fae2-stars {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+  .fae2-star {{ position:absolute; width:2px; height:2px; border-radius:50%; background:#E1BEE7; }}
+  .fae2-star.b {{ width:3px; height:3px; background:#CE93D8; }}
+  .fae2-star.tw {{ animation: fae2-tw 2.6s ease-in-out infinite; }}
+  @keyframes fae2-tw {{ 0%,100%{{opacity:.25;}} 50%{{opacity:1;}} }}
+  .fae2-spark {{ position:absolute; border-radius:50%; z-index:1; pointer-events:none; animation: fae2-float 3s ease-in-out infinite; }}
+  @keyframes fae2-float {{ 0%,100%{{ transform:translateY(0); opacity:.7;}} 50%{{ transform:translateY(-8px); opacity:1;}} }}
+
+  /* ===== flower + fairy ===== */
+  .fae2-top {{ position:relative; z-index:3; display:flex; align-items:center; justify-content:center; gap:6px; min-height:190px; width:min(440px,90%); }}
+  .fae2-q {{ position:absolute; left:50%; top:-6px; transform:translateX(-50%); z-index:5; font-size:2.3rem; line-height:1;
+    filter: drop-shadow(0 0 10px #FFD54F88); animation: fae2-qbounce 1.5s ease-in-out infinite; }}
+  @keyframes fae2-qbounce {{ 0%,100%{{ transform:translateX(-50%) translateY(0) rotate(-5deg);}} 50%{{ transform:translateX(-50%) translateY(-12px) rotate(5deg);}} }}
+  .fae2-flower {{ position:relative; width:170px; height:170px; }}
+  .fae2-petals {{ position:absolute; inset:0; animation: fae2-spin 12s linear infinite; }}
+  @keyframes fae2-spin {{ to {{ transform: rotate(360deg); }} }}
+  .fae2-petal {{ position:absolute; left:50%; top:50%; width:46px; height:68px; margin:-34px 0 0 -23px;
+    border-radius:50% 50% 50% 50% / 64% 64% 36% 36%; transform-origin:50% 100%;
+    background: linear-gradient(#F8BBD0, #CE93D8); box-shadow: inset 0 -6px 0 #00000010; }}
+  .fae2-center {{ position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%;
+    background: radial-gradient(circle at 40% 35%, #FFE082, #FFD54F 70%); box-shadow: 0 0 18px #FFD54F88, inset 0 0 0 4px #FFCA28; z-index:2; }}
+
+  .fae2-fairy {{ position:absolute; left:0; top:46%; transform:translateY(-50%); z-index:4; width:78px; height:78px; }}
+  .fae2-fairy.dance {{ animation: fae2-dance .6s ease-in-out infinite; }}
+  @keyframes fae2-dance {{ 0%,100%{{ transform:translateY(-50%) translateX(-8px) rotate(-5deg);}} 50%{{ transform:translateY(-50%) translateX(8px) rotate(5deg);}} }}
+  .fae2-fairy .glow {{ position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); width:78px; height:78px; border-radius:50%; background: radial-gradient(circle, #9C27B088, transparent 68%); }}
+  .fae2-fairy .wing {{ position:absolute; top:22px; width:22px; height:36px; border-radius:50% 50% 50% 50% / 64% 64% 36% 36%; background:#CE93D8; opacity:.7; }}
+  .fae2-fairy .wing.l {{ left:10px; transform-origin:right center; animation: fae2-wl 1.2s ease-in-out infinite; }}
+  .fae2-fairy .wing.r {{ right:10px; transform-origin:left center; animation: fae2-wr 1.2s ease-in-out infinite; }}
+  @keyframes fae2-wl {{ 0%,100%{{ transform:rotate(-12deg);}} 50%{{ transform:rotate(-28deg);}} }}
+  @keyframes fae2-wr {{ 0%,100%{{ transform:rotate(12deg);}} 50%{{ transform:rotate(28deg);}} }}
+  .fae2-fairy .body {{ position:absolute; left:50%; top:32px; transform:translateX(-50%); width:20px; height:28px; border-radius:50% 50% 50% 50% / 42% 42% 58% 58%; background:#F8BBD0; box-shadow:0 0 10px #F8BBD066; }}
+  .fae2-fairy .hair {{ position:absolute; left:50%; top:28px; transform:translateX(-50%); width:16px; height:12px; border-radius:50% 50% 0 0; background:#FFD54F; box-shadow:0 0 6px #FFD54F88; z-index:2; }}
+  .fae2-fairy .head {{ position:absolute; left:50%; top:31px; transform:translateX(-50%); width:12px; height:12px; border-radius:50%; background:#FCE4EC; z-index:1; }}
+
+  /* ===== audio star button ===== */
+  .fae2-audio {{
+    position:relative; z-index:3; width:80px; height:80px; border:none; cursor:pointer; padding:0;
+    background:#FFD54F; color:#7B1FA2; font-size:1.6rem;
+    display:flex; align-items:center; justify-content:center;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    transition: background .12s, transform .1s, filter .12s;
+  }}
+  .fae2-audio span {{ transform: translateY(4px); }}
+  .fae2-audio:hover {{ background:#FFC107; filter: drop-shadow(0 0 14px #FFD54Faa); }}
+  .fae2-audio:active {{ transform: scale(.92); }}
+
+  /* ===== crystal choices ===== */
+  .fae2-choices {{ position:relative; z-index:3; display:grid; grid-template-columns:1fr 1fr; gap:16px; width:min(420px,86%); }}
+  .fae2-choice {{
+    position:relative; height:92px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:#4A148C; color:#F3E5F5; font-weight:800; font-size:2.5rem; line-height:1;
+    clip-path: polygon(50% 0%, 100% 30%, 84% 100%, 16% 100%, 0% 30%);
+    box-shadow: inset 0 2px 8px #ffffff22;
+    transition: background .12s, transform .12s, box-shadow .12s, color .12s;
+  }}
+  .fae2-choice:hover:not(.locked) {{ background:#7B1FA2; transform: translateY(-4px); }}
+  .fae2-choice.correct {{ background:#E040FB; color:#fff; box-shadow: inset 0 2px 8px #ffffff44, 0 0 22px #E040FB88; animation: fae2-good .5s ease; }}
+  @keyframes fae2-good {{ 0%{{ transform:scale(1);}} 45%{{ transform:scale(1.12);}} 100%{{ transform:scale(1);}} }}
+  .fae2-choice.wrong {{ background:#B71C1C; color:#fff; box-shadow: inset 0 2px 8px #ffffff22, 0 0 18px #ff5252aa; animation: fae2-shake .42s ease; }}
+  @keyframes fae2-shake {{ 0%,100%{{ transform:translateX(0);}} 20%{{ transform:translateX(-8px);}} 40%{{ transform:translateX(8px);}} 60%{{ transform:translateX(-6px);}} 80%{{ transform:translateX(6px);}} }}
+  .fae2-choice.locked {{ cursor:default; }}
+
+  .fae2-burst {{ position:absolute; z-index:7; font-size:1.5rem; pointer-events:none; transform:translate(-50%,-50%); opacity:0; color:#FFD54F; }}
+</style>
+</head>
+<body>
+
+<div id="fae2" class="fae2">
+  <div class="fae2-stars"></div>
+
+  <div class="fae2-top">
+    <div class="fae2-q">&#10067;</div>
+    <div class="fae2-flower">
+      <div class="fae2-petals"></div>
+      <div class="fae2-center"></div>
+    </div>
+    <div class="fae2-fairy">
+      <div class="glow"></div>
+      <div class="wing l"></div>
+      <div class="wing r"></div>
+      <div class="hair"></div>
+      <div class="head"></div>
+      <div class="body"></div>
+    </div>
+  </div>
+
+  <button type="button" class="fae2-audio" aria-label="play audio"><span>&#128266;</span></button>
+
+  <div class="fae2-choices"></div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const audioSrc = '{audio_b64_src}';
+  const choices = {choices_js};
+  const target = '{target}';
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('fae2');
+  if(!root) return;
+
+  /* stars + sparkles */
+  const starLayer = root.querySelector('.fae2-stars');
+  for(let i=0;i<60;i++){{
+    const s = document.createElement('div');
+    s.className = 'fae2-star' + (Math.random()<0.3?' b':'') + (Math.random()<0.55?' tw':'');
+    s.style.left = (Math.random()*100) + '%'; s.style.top = (Math.random()*100) + '%';
+    s.style.animationDelay = (Math.random()*2.6) + 's';
+    starLayer.appendChild(s);
+  }}
+  const scol = ['#FFD54F','#F8BBD0'];
+  for(let i=0;i<8;i++){{
+    const sp = document.createElement('div'); sp.className = 'fae2-spark';
+    const sz = 2 + Math.random()*2; sp.style.width = sz+'px'; sp.style.height = sz+'px';
+    sp.style.background = scol[i%2]; sp.style.boxShadow = '0 0 6px ' + scol[i%2];
+    sp.style.left = (8+Math.random()*84) + '%'; sp.style.top = (14+Math.random()*60) + '%';
+    sp.style.animationDelay = (Math.random()*3) + 's';
+    root.appendChild(sp);
+  }}
+
+  /* flower petals */
+  const petals = root.querySelector('.fae2-petals');
+  for(let i=0;i<8;i++){{
+    const p = document.createElement('div'); p.className = 'fae2-petal';
+    p.style.transform = 'rotate(' + (i*45) + 'deg) translateY(-48px)';
+    petals.appendChild(p);
+  }}
+
+  /* audio + fairy dance */
+  const audio = new Audio();
+  if(audioSrc){{ audio.src = audioSrc; }}
+  const fairy = root.querySelector('.fae2-fairy');
+  function playAudio(){{
+    fairy.classList.add('dance');
+    try {{ audio.currentTime = 0; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{}}); }} }} catch(e){{}}
+  }}
+  audio.addEventListener('ended', function(){{ fairy.classList.remove('dance'); }});
+  root.querySelector('.fae2-audio').addEventListener('click', playAudio);
+
+  /* magic burst from correct */
+  function burst(btn){{
+    const r = btn.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const cx = r.left - s.left + r.width/2, cy = r.top - s.top + r.height/2;
+    for(let i=0;i<6;i++){{
+      const st = document.createElement('div'); st.className = 'fae2-burst'; st.textContent = '\u2726';
+      st.style.left = cx + 'px'; st.style.top = cy + 'px';
+      root.appendChild(st);
+      const ang = Math.PI*2*i/6 + Math.random()*0.4, dist = 50 + Math.random()*46;
+      st.animate([
+        {{ transform:'translate(-50%,-50%) scale(.4) rotate(0)', opacity:1 }},
+        {{ transform:'translate('+(Math.cos(ang)*dist-50)+'%,'+(Math.sin(ang)*dist - 20)+'px) scale(1.1) rotate(160deg)', opacity:1, offset:.6 }},
+        {{ transform:'translate('+(Math.cos(ang)*dist*1.4-50)+'%,'+(Math.sin(ang)*dist*1.4 - 30)+'px) scale(.4) rotate(240deg)', opacity:0 }}
+      ], {{ duration:850, easing:'cubic-bezier(.3,.6,.4,1)' }});
+      setTimeout(function(){{ st.remove(); }}, 950);
+    }}
+  }}
+
+  /* choices */
+  const wrap = root.querySelector('.fae2-choices');
+  let answered = false;
+  choices.forEach(function(choice){{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fae2-choice'; b.textContent = choice;
+    b.addEventListener('click', function(){{
+      if(answered) return;
+      if(choice === target){{
+        answered = true;
+        Array.prototype.forEach.call(wrap.children, function(c){{ c.classList.add('locked'); }});
+        b.classList.add('correct');
+        burst(b);
+        try {{ window.parent.postMessage({{ correct:true, answer:choice }}, '*'); }} catch(e){{}}
+      }} else {{
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(function(){{ b.classList.remove('wrong'); }}, 460);
+        try {{ window.parent.postMessage({{ correct:false, answer:choice }}, '*'); }} catch(e){{}}
+      }}
+    }});
+    wrap.appendChild(b);
+  }});
+
+  /* first listen automatic */
+  setTimeout(playAudio, 400);
+}})();
+</script>
+</body>
+</html>

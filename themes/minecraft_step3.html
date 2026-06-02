@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Крок 3Б — Прочитай сам</title>
+<!-- VARS: items_js, srcs_js -->
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#070d15; }}
+
+  .rk3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: 'Courier New', ui-monospace, monospace;
+    image-rendering: pixelated;
+    user-select: none;
+    background: linear-gradient(#0D1B2A 0%, #102438 62%, #0a1526 100%);
+  }}
+
+  /* stars */
+  .rk3-stars {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
+  .rk3-star {{ position:absolute; width:2px; height:2px; background:#ffffff; image-rendering:pixelated; }}
+  .rk3-star.big {{ width:3px; height:3px; }}
+  .rk3-star.tw {{ animation: rk3-tw 2.4s ease-in-out infinite; }}
+  @keyframes rk3-tw {{ 0%,100%{{opacity:.25;}} 50%{{opacity:1;}} }}
+
+  /* abyss + lava */
+  .rk3-abyss {{
+    position:absolute; left:0; right:0; bottom:0; height:64px; z-index:1;
+    background:#000;
+    box-shadow: inset 0 14px 22px #000;
+  }}
+  .rk3-lava {{
+    position:absolute; left:0; right:0; bottom:0; height:14px;
+    background: repeating-linear-gradient(90deg,#FF6D00 0 10px,#FF8F00 10px 14px,#E65100 14px 22px);
+    box-shadow: 0 -3px 16px #FF6D0099, 0 0 30px #FF6D0066;
+    animation: rk3-lava 1.3s steps(3,end) infinite;
+  }}
+  @keyframes rk3-lava {{ 0%,100%{{opacity:.6;}} 50%{{opacity:1;}} }}
+
+  /* XP bar */
+  .rk3-xp {{
+    position:absolute; top:16px; right:18px; z-index:5;
+    display:flex; align-items:center; gap:10px;
+    color:#FFD54F; font-weight:bold; font-size:1.1rem; letter-spacing:1px;
+    text-shadow:0 2px 0 #000a;
+  }}
+  .rk3-xpbar {{
+    width:170px; height:16px;
+    background:#10210f;
+    border:3px solid #2b2b2b;
+    box-shadow: inset 0 0 0 2px #000;
+    overflow:hidden;
+  }}
+  .rk3-xpfill {{
+    height:100%; width:0%;
+    background: repeating-linear-gradient(90deg,#7CB342 0 8px,#9CCC65 8px 12px);
+    box-shadow: inset 0 -4px 0 #00000033;
+    transition: width .35s cubic-bezier(.3,.8,.4,1);
+  }}
+
+  /* field of platform blocks */
+  .rk3-field {{
+    position:absolute; left:0; right:0; top:0; z-index:2;
+    padding:74px 34px 120px;
+    display:flex; flex-wrap:wrap; align-content:center; align-items:flex-end;
+    gap:18px 18px;
+    min-height:100%;
+  }}
+
+  .rk3-block {{
+    position:relative;
+    width:96px; height:84px;
+    display:flex; align-items:center; justify-content:center;
+    color:#FFD54F; font-weight:bold; font-size:2rem; line-height:1;
+    cursor:pointer;
+    image-rendering:pixelated;
+    box-shadow: inset -5px -5px 0 #00000055, inset 5px 5px 0 #ffffff12, 0 6px 0 #00000066;
+    transition: filter .12s;
+  }}
+  .rk3-block:hover:not(.done):not(.pedestal) {{ filter: brightness(1.18); }}
+  /* grass */
+  .rk3-block.t0 {{ background:#795548; border-top:6px solid #4CAF50; }}
+  /* sandstone */
+  .rk3-block.t1 {{
+    background:#F9A825;
+    background-image: repeating-linear-gradient(0deg, #00000000 0 14px, #00000022 14px 17px);
+    border-top:6px solid #FFCA52;
+    color:#5D4037;
+  }}
+  /* stone */
+  .rk3-block.t2 {{
+    background:#757575;
+    background-image:
+      radial-gradient(#00000026 1.5px, transparent 1.6px),
+      radial-gradient(#ffffff14 1.5px, transparent 1.6px);
+    background-size: 16px 16px, 22px 22px;
+    background-position: 0 0, 8px 11px;
+    border-top:6px solid #8d8d8d;
+  }}
+  .rk3-block.done {{
+    background:#33691E !important;
+    background-image:none !important;
+    border-top:6px solid #8BC34A;
+    color:#CCFF90;
+    cursor:default;
+    box-shadow: inset -5px -5px 0 #00000044, inset 5px 5px 0 #b5ff7022, 0 6px 0 #1a3a0e;
+  }}
+  .rk3-block.bounce {{ animation: rk3-bounce .42s ease; }}
+  @keyframes rk3-bounce {{
+    0%{{ transform:translateY(0);}} 30%{{ transform:translateY(9px);}}
+    55%{{ transform:translateY(-5px);}} 78%{{ transform:translateY(3px);}} 100%{{ transform:translateY(0);}}
+  }}
+
+  /* pedestal (start) */
+  .rk3-block.pedestal {{
+    background:#5d5d5d; border-top:6px solid #707070; cursor:default;
+    color:transparent;
+  }}
+
+  /* hero */
+  .rk3-steve {{
+    position:absolute; left:0; top:0; z-index:4;
+    transform: translate(-200px,-200px);
+    will-change: transform;
+  }}
+  .rk3-steve .px-wrap {{ transition: transform .1s; }}
+  .rk3-steve.left .px-wrap {{ transform: scaleX(-1); }}
+
+  .px-wrap {{ position:relative; }}
+  .px {{ position:absolute; left:0; top:0; }}
+
+  /* level up */
+  .rk3-levelup {{
+    position:absolute; inset:0; z-index:9;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    pointer-events:none; opacity:0; visibility:hidden;
+  }}
+  .rk3-levelup.show {{ opacity:1; visibility:visible;
+    background: radial-gradient(circle at 50% 44%, #000000d9 0%, #000000aa 38%, #00000044 66%, transparent 100%); }}
+  .rk3-levelup .lu {{
+    color:#FFD700; font-weight:bold; font-size:3.4rem; letter-spacing:2px;
+    text-shadow:0 0 18px #FFD70088, 0 5px 0 #00000088;
+  }}
+  .rk3-levelup.show .lu {{ animation: rk3-lu .8s cubic-bezier(.2,1.4,.4,1); }}
+  .rk3-levelup .sub {{ color:#8BC34A; font-size:1.3rem; font-weight:bold; letter-spacing:2px; }}
+  @keyframes rk3-lu {{
+    0%{{ transform:scale(0) rotate(-12deg); opacity:0;}}
+    60%{{ transform:scale(1.18) rotate(4deg); opacity:1;}}
+    100%{{ transform:scale(1) rotate(0);}}
+  }}
+</style>
+</head>
+<body>
+
+<div id="rk3" class="rk3">
+  <div class="rk3-stars"></div>
+
+  <div class="rk3-xp">
+    <span class="rk3-xptxt">&#9935;&#65039; 0 / 0</span>
+    <span class="rk3-xpbar"><span class="rk3-xpfill"></span></span>
+  </div>
+
+  <div class="rk3-field"></div>
+
+  <div class="rk3-steve"></div>
+
+  <div class="rk3-abyss"></div>
+  <div class="rk3-lava"></div>
+
+  <div class="rk3-levelup">
+    <div class="lu">Level Up!</div>
+    <div class="sub">&#10003; усі блоки пройдено</div>
+  </div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const items = {items_js};
+  const srcs = {srcs_js};
+  /* ===== /VARS ===== */
+
+  const root  = document.getElementById('rk3');
+  if(!root) return;
+  const field = root.querySelector('.rk3-field');
+  const steve = root.querySelector('.rk3-steve');
+  const xptxt = root.querySelector('.rk3-xptxt');
+  const xpfill= root.querySelector('.rk3-xpfill');
+  const levelup = root.querySelector('.rk3-levelup');
+  const audio = new Audio();
+
+  /* --- stars --- */
+  const starLayer = root.querySelector('.rk3-stars');
+  for(let i=0;i<64;i++){{
+    const s = document.createElement('div');
+    s.className = 'rk3-star' + (Math.random()<0.18?' big':'') + (Math.random()<0.5?' tw':'');
+    s.style.left = (Math.random()*100) + '%';
+    s.style.top  = (Math.random()*64) + '%';
+    s.style.animationDelay = (Math.random()*2.4) + 's';
+    starLayer.appendChild(s);
+  }}
+
+  /* --- pixel hero --- */
+  function buildPixels(map, legend, scale){{
+    const cols = Math.max.apply(null, map.map(function(r){{ return r.length; }}));
+    const wrap = document.createElement('div');
+    wrap.className = 'px-wrap';
+    wrap.style.width  = (cols * scale) + 'px';
+    wrap.style.height = (map.length * scale) + 'px';
+    const px = document.createElement('div');
+    px.className = 'px';
+    px.style.width = scale + 'px'; px.style.height = scale + 'px';
+    const sh = [];
+    for(let y=0;y<map.length;y++){{ const row=map[y];
+      for(let x=0;x<row.length;x++){{ const c=legend[row[x]]; if(c) sh.push((x*scale)+'px '+(y*scale)+'px 0 0 '+c); }} }}
+    px.style.boxShadow = sh.join(',');
+    wrap.appendChild(px);
+    return wrap;
+  }}
+  const heroMap = [
+    "            ",
+    "   hhhhhh   ",
+    "  hhhhhhhh  ",
+    "  hssssssh  ",
+    "  hseesseh  ",
+    "  hssssssh  ",
+    "  hsmmmmsh  ",
+    "    ssss    ",
+    "  rrrrrrrr  ",
+    " rrrrrrrrrr ",
+    " rrrrrrrrrr ",
+    " rrrrrrrrrr ",
+    " srrrrrrrrs ",
+    "  pppppppp  ",
+    "  pp    pp  ",
+    "  bb    bb  "
+  ];
+  const heroLegend = {{ h:'#2b1d12', s:'#d39b6e', e:'#262626', m:'#7a4636', r:'#c75b28', p:'#37496b', b:'#222222' }};
+  const HSCALE = 5;
+  steve.appendChild(buildPixels(heroMap, heroLegend, HSCALE));
+  const steveW = 12 * HSCALE, steveH = 16 * HSCALE;
+
+  /* --- build blocks (pedestal + words) --- */
+  const pedestal = document.createElement('div');
+  pedestal.className = 'rk3-block pedestal t2';
+  field.appendChild(pedestal);
+
+  const blocks = items.map(function(w,i){{
+    const b = document.createElement('div');
+    b.className = 'rk3-block t' + (i % 3);
+    b.textContent = w;
+    b.dataset.idx = i;
+    field.appendChild(b);
+    return b;
+  }});
+
+  let doneCount = 0, jumping = false;
+  let curTx = -200, curTy = -200;
+
+  function topOf(el){{
+    const r = el.getBoundingClientRect();
+    const s = root.getBoundingClientRect();
+    return {{
+      tx: (r.left - s.left) + r.width/2 - steveW/2,
+      ty: (r.top - s.top) - steveH + 4
+    }};
+  }}
+
+  function placeOn(el){{
+    const t = topOf(el);
+    curTx = t.tx; curTy = t.ty;
+    steve.style.transform = 'translate(' + curTx + 'px,' + curTy + 'px)';
+  }}
+
+  function setXP(){{
+    xptxt.innerHTML = '\u26cf\ufe0f ' + doneCount + ' / ' + items.length;
+    xpfill.style.width = (items.length ? (doneCount/items.length*100) : 0) + '%';
+  }}
+
+  function jumpTo(el, cb){{
+    jumping = true;
+    const t = topOf(el);
+    steve.classList.toggle('left', t.tx < curTx);
+    const lift = Math.min(curTy, t.ty) - 80;
+    const midX = (curTx + t.tx) / 2;
+    const DUR = 430;
+    try {{
+      steve.animate([
+        {{ transform:'translate(' + curTx + 'px,' + curTy + 'px)' }},
+        {{ transform:'translate(' + midX + 'px,' + lift + 'px)', offset:0.5 }},
+        {{ transform:'translate(' + t.tx + 'px,' + t.ty + 'px)' }}
+      ], {{ duration:DUR, easing:'cubic-bezier(.4,0,.5,1)' }});
+    }} catch(e){{}}
+    curTx = t.tx; curTy = t.ty;
+    // drive landing via a guaranteed timer (robust even if WAAPI is throttled)
+    setTimeout(function(){{
+      steve.style.transform = 'translate(' + curTx + 'px,' + curTy + 'px)';
+      jumping = false;
+      if(cb) cb();
+    }}, DUR);
+  }}
+
+  function finishLevel(){{
+    levelup.classList.add('show');
+  }}
+
+  blocks.forEach(function(b){{
+    b.addEventListener('click', function(){{
+      if(jumping || b.classList.contains('done')) return;
+      const i = +b.dataset.idx;
+      jumpTo(b, function(){{
+        // audio for this block
+        const src = srcs[i];
+        if(src){{ try {{ audio.src = src; audio.currentTime = 0; const p = audio.play(); if(p&&p.catch)p.catch(function(){{}}); }} catch(e){{}} }}
+        // landing bounce + done
+        b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
+        b.classList.add('done');
+        doneCount++;
+        setXP();
+        if(doneCount === items.length){{ setTimeout(finishLevel, 350); }}
+      }});
+    }});
+  }});
+
+  /* --- initial placement --- */
+  function init(){{ placeOn(pedestal); setXP(); }}
+  if(document.readyState === 'complete'){{ init(); }}
+  else {{ window.addEventListener('load', init); }}
+  // re-place on resize so Steve stays on his block
+  let rt = null;
+  window.addEventListener('resize', function(){{
+    if(rt) clearTimeout(rt);
+    rt = setTimeout(function(){{
+      // keep Steve on the last done block (or pedestal)
+      let target = pedestal;
+      for(let k=blocks.length-1;k>=0;k--){{ if(blocks[k].classList.contains('done')){{ target = blocks[k]; break; }} }}
+      placeOn(target);
+    }}, 120);
+  }});
+}})();
+</script>
+</body>
+</html>
