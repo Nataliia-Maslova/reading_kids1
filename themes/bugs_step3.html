@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Комахи — Крок 3А «З'єднай пару»</title>
-<!-- INTEGRATION VARS: pairs_js, bugs_js -->
+<!-- INTEGRATION VARS: pairs_js, bugs_js, srcs_js -->
 <style>
   :root {{ color-scheme: light; }}
   html,body {{ margin:0; padding:0; background:#e8dcc0; }}
@@ -24,7 +24,8 @@
     background-size: 18px 18px;
     box-shadow: inset 0 0 0 8px #FFF8E1, inset 0 0 0 12px #A5D6A7, inset 0 0 0 16px #FFF8E1, inset 0 0 0 19px #C8E6C9;
   }}
-  .bug3-corner {{ position:absolute; font-size:2.4rem; opacity:.16; z-index:1; pointer-events:none; filter:grayscale(.2); }}
+  .bug3-corner {{ position:absolute; width:54px; opacity:.18; z-index:1; pointer-events:none; }}
+  .bug3-corner svg {{ width:100%; height:auto; display:block; }}
   .bug3-corner.tl {{ left:24px; top:20px; transform:rotate(-20deg); }}
   .bug3-corner.tr {{ right:24px; top:20px; transform:scaleX(-1) rotate(-20deg); }}
   .bug3-corner.bl {{ left:24px; bottom:20px; transform:rotate(150deg); }}
@@ -35,6 +36,7 @@
     color:#558B2F; font-weight:800; font-size:1.15rem; letter-spacing:1px; margin-bottom:18px;
   }}
 
+  .bug3-title svg, .bug3-colhd svg {{ height:1.15em; width:auto; vertical-align:-0.22em; display:inline-block; }}
   .bug3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
 
   .bug3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
@@ -43,21 +45,18 @@
 
   /* ---- egg ---- */
   .bug3-egg {{
-    position:relative; width:96px; height:114px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    cursor:pointer; color:#5D4037; font-weight:800; font-size:2.5rem; line-height:1;
-    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-    background:#FFF9C4;
-    background-image: radial-gradient(#F9A825 2.4px, transparent 2.8px);
-    background-size: 17px 17px; background-position:5px 7px;
-    border:3px solid #F9A825;
-    box-shadow: inset -6px -8px 0 #00000010, inset 4px 5px 0 #ffffff66, 0 5px 0 #e0b84e;
-    transition: transform .12s, box-shadow .12s, opacity .2s, filter .2s;
+    position:relative; width:96px; height:120px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#8a5e23; font-weight:800; font-size:2.5rem; line-height:1;
+    transition: transform .12s, filter .2s, opacity .2s;
+    filter: drop-shadow(0 4px 3px #00000022);
   }}
-  .bug3-egg .em {{ font-size:1rem; margin-top:2px; }}
+  .bug3-egg .eggbg {{ position:absolute; inset:0; z-index:0; }}
+  .bug3-egg .eggbg svg {{ width:100%; height:100%; display:block; }}
+  .bug3-egg .lt {{ position:relative; z-index:2; }}
   .bug3-egg:hover:not(.matched) {{ transform: translateY(-2px); }}
   .bug3-egg.selected {{
-    box-shadow: 0 0 0 3px #FB8C00, 0 0 20px #FFB30099, inset -6px -8px 0 #00000010;
+    filter: drop-shadow(0 0 9px #FB8C00) drop-shadow(0 0 3px #FFB300);
     animation: bug3-crack .4s ease;
   }}
   @keyframes bug3-crack {{ 0%,100%{{transform:translateX(0)}} 25%{{transform:translateX(-5px) rotate(-2deg)}} 50%{{transform:translateX(5px) rotate(2deg)}} 75%{{transform:translateX(-3px)}} }}
@@ -83,7 +82,8 @@
     box-shadow: 0 5px 0 #00000012, inset 0 -5px 0 #00000008;
     transition: transform .12s, box-shadow .12s, background .15s;
   }}
-  .bug3-bug .em {{ font-size:2rem; }}
+  .bug3-bug .bugic {{ line-height:0; }}
+  .bug3-bug .bugic svg {{ width:46px; height:auto; display:block; }}
   .bug3-bug:hover:not(.matched) {{ transform: translateY(-3px); }}
   .bug3-bug.flee {{ animation: bug3-flee .32s ease; }}
   @keyframes bug3-flee {{ 0%{{transform:translateX(0)}} 40%{{transform:translateX(-12px) rotate(-4deg)}} 100%{{transform:translateX(0)}} }}
@@ -102,7 +102,8 @@
 
   /* confetti + banner */
   .bug3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
-  .bug3-conf {{ position:absolute; top:-34px; font-size:1.7rem; will-change:transform; }}
+  .bug3-conf {{ position:absolute; top:-34px; will-change:transform; }}
+  .bug3-conf svg {{ width:32px; height:auto; display:block; }}
   .bug3-banner {{
     position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
     z-index:9; color:#2E7D32; font-weight:800; font-size:2.2rem; letter-spacing:1px;
@@ -116,31 +117,42 @@
 <body>
 
 <div id="bug3" class="bug3">
-  <div class="bug3-corner tl">&#127807;</div>
-  <div class="bug3-corner tr">&#127807;</div>
-  <div class="bug3-corner bl">&#127807;</div>
-  <div class="bug3-corner br">&#127807;</div>
+  <div class="bug3-corner tl"></div>
+  <div class="bug3-corner tr"></div>
+  <div class="bug3-corner bl"></div>
+  <div class="bug3-corner br"></div>
 
-  <div class="bug3-title">З'єднай пару: яйце &#129370; &#8594; комаха</div>
+  <div class="bug3-title">З'єднай пару: яйце <span class="ti-egg"></span> &#8594; комаха</div>
 
   <svg class="bug3-lines" preserveAspectRatio="none">
     <line class="bug3-drag" stroke="#7CB342" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round" style="display:none" />
   </svg>
 
   <div class="bug3-cols">
-    <div class="bug3-col bug3-eggs"><div class="bug3-colhd">&#129370; Яйця</div></div>
-    <div class="bug3-col bug3-bugs"><div class="bug3-colhd">&#129419; Комахи</div></div>
+    <div class="bug3-col bug3-eggs"><div class="bug3-colhd"><span class="hd-egg"></span> Яйця</div></div>
+    <div class="bug3-col bug3-bugs"><div class="bug3-colhd"><span class="hd-bfly"></span> Комахи</div></div>
   </div>
 
   <div class="bug3-fw"></div>
-  <div class="bug3-banner">Всі пари знайдено! &#129419;</div>
+  <div class="bug3-banner">Всі пари знайдено! <span class="bn-bfly"></span></div>
 </div>
+
+<script>
+var SVG_EGG = "<svg viewBox=\"0 0 70 90\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"eggG\" cx=\".4\" cy=\".32\" r=\".8\"><stop offset=\"0\" stop-color=\"#fffdf2\"/><stop offset=\".6\" stop-color=\"#fbeec4\"/><stop offset=\"1\" stop-color=\"#ecd49a\"/></radialGradient></defs><ellipse cx=\"35\" cy=\"78\" rx=\"20\" ry=\"5\" fill=\"#0002\"/><path d=\"M35 6 C54 6 60 44 60 58 C60 76 49 86 35 86 C21 86 10 76 10 58 C10 44 16 6 35 6 Z\" fill=\"url(#eggG)\" stroke=\"#d9b873\" stroke-width=\"2.4\"/><ellipse cx=\"27\" cy=\"30\" rx=\"7\" ry=\"12\" fill=\"#ffffffaa\"/><g fill=\"#d9b36a\"><circle cx=\"40\" cy=\"40\" r=\"2.4\"/><circle cx=\"28\" cy=\"52\" r=\"2\"/><circle cx=\"44\" cy=\"60\" r=\"2.2\"/><circle cx=\"33\" cy=\"66\" r=\"1.8\"/><circle cx=\"48\" cy=\"48\" r=\"1.8\"/><circle cx=\"24\" cy=\"64\" r=\"1.6\"/></g></svg>";
+var SVG_BUTTERFLY = "<svg class=\"bf-svg\" viewBox=\"0 0 120 110\" width=\"96\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><linearGradient id=\"bfUp\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0a268\"/><stop offset=\"1\" stop-color=\"#e07d3c\"/></linearGradient><linearGradient id=\"bfLo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8b06a\"/><stop offset=\"1\" stop-color=\"#d98c3e\"/></linearGradient></defs><g><path d=\"M60 52 C30 8 4 14 8 40 C2 56 22 60 60 56 Z\" fill=\"url(#bfUp)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><path d=\"M60 56 C28 60 8 70 14 86 C22 102 50 92 60 70 Z\" fill=\"url(#bfLo)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"32\" r=\"5.5\" fill=\"#fdf1d8\"/><circle cx=\"30\" cy=\"78\" r=\"4\" fill=\"#fdf1d8\"/><path d=\"M16 40 q14 6 30 8\" fill=\"none\" stroke=\"#7a3d1855\" stroke-width=\"2\"/></g><g transform=\"translate(120,0) scale(-1,1)\"><path d=\"M60 52 C30 8 4 14 8 40 C2 56 22 60 60 56 Z\" fill=\"url(#bfUp)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><path d=\"M60 56 C28 60 8 70 14 86 C22 102 50 92 60 70 Z\" fill=\"url(#bfLo)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"32\" r=\"5.5\" fill=\"#fdf1d8\"/><circle cx=\"30\" cy=\"78\" r=\"4\" fill=\"#fdf1d8\"/><path d=\"M16 40 q14 6 30 8\" fill=\"none\" stroke=\"#7a3d1855\" stroke-width=\"2\"/></g><ellipse cx=\"60\" cy=\"56\" rx=\"6\" ry=\"26\" fill=\"#4a2f1c\"/><ellipse cx=\"60\" cy=\"40\" rx=\"6.5\" ry=\"8\" fill=\"#3a2415\"/><path d=\"M57 33 Q49 16 44 14\" fill=\"none\" stroke=\"#3a2415\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M63 33 Q71 16 76 14\" fill=\"none\" stroke=\"#3a2415\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"44\" cy=\"14\" r=\"2.6\" fill=\"#3a2415\"/><circle cx=\"76\" cy=\"14\" r=\"2.6\" fill=\"#3a2415\"/></svg>";
+var SVG_BEE = "<svg class=\"bee-svg\" viewBox=\"0 0 110 90\" width=\"74\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><linearGradient id=\"beeB\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f4c54e\"/><stop offset=\"1\" stop-color=\"#e0a01f\"/></linearGradient><radialGradient id=\"beeW\" cx=\".4\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#cfe3f2\" stop-opacity=\".55\"/></radialGradient></defs><ellipse cx=\"44\" cy=\"26\" rx=\"20\" ry=\"13\" fill=\"url(#beeW)\" stroke=\"#9bb2c4\" stroke-width=\"1.5\" transform=\"rotate(-18 44 26)\"/><ellipse cx=\"64\" cy=\"26\" rx=\"17\" ry=\"11\" fill=\"url(#beeW)\" stroke=\"#9bb2c4\" stroke-width=\"1.5\" transform=\"rotate(16 64 26)\"/><g stroke=\"#3a2a12\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M40 62 l-6 12\"/><path d=\"M52 64 l-2 13\"/><path d=\"M64 62 l5 12\"/></g><ellipse cx=\"54\" cy=\"52\" rx=\"30\" ry=\"22\" fill=\"url(#beeB)\" stroke=\"#7a5410\" stroke-width=\"2.2\"/><path d=\"M50 31 a30 22 0 0 1 9 2 l-6 38 a30 22 0 0 1-9-1 Z\" fill=\"#4a3416\"/><path d=\"M64 34 a30 22 0 0 1 13 12 l-12 14 a30 22 0 0 0 -7 -9 Z\" fill=\"#4a3416\"/><path d=\"M27 46 a30 22 0 0 1 8 -9 l4 9 a30 22 0 0 0 -6 8 Z\" fill=\"#4a3416\"/><circle cx=\"82\" cy=\"50\" r=\"14\" fill=\"#3a2a12\"/><circle cx=\"86\" cy=\"46\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"87\" cy=\"46.5\" r=\"1.5\" fill=\"#1a1208\"/><circle cx=\"78\" cy=\"47\" r=\"3\" fill=\"#fff\"/><circle cx=\"79\" cy=\"47.5\" r=\"1.4\" fill=\"#1a1208\"/><path d=\"M80 38 q-3 -10 -9 -12\" fill=\"none\" stroke=\"#3a2a12\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M86 38 q1 -11 7 -13\" fill=\"none\" stroke=\"#3a2a12\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"71\" cy=\"26\" r=\"2.4\" fill=\"#3a2a12\"/><circle cx=\"93\" cy=\"25\" r=\"2.4\" fill=\"#3a2a12\"/><path d=\"M25 56 l-9 4 9 3 Z\" fill=\"#3a2a12\"/></svg>";
+var SVG_LADYBUG = "<svg viewBox=\"0 0 80 76\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"40\" cy=\"64\" rx=\"22\" ry=\"6\" fill=\"#0003\"/><circle cx=\"40\" cy=\"42\" r=\"26\" fill=\"#c4452f\" stroke=\"#7d2417\" stroke-width=\"2.4\"/><path d=\"M40 16 a26 26 0 0 0 0 52 Z\" fill=\"#a8392680\"/><line x1=\"40\" y1=\"16\" x2=\"40\" y2=\"68\" stroke=\"#3a1109\" stroke-width=\"2.4\"/><circle cx=\"28\" cy=\"34\" r=\"4.2\" fill=\"#2a0d07\"/><circle cx=\"52\" cy=\"34\" r=\"4.2\" fill=\"#2a0d07\"/><circle cx=\"26\" cy=\"50\" r=\"3.6\" fill=\"#2a0d07\"/><circle cx=\"54\" cy=\"50\" r=\"3.6\" fill=\"#2a0d07\"/><circle cx=\"40\" cy=\"44\" r=\"3.6\" fill=\"#2a0d07\"/><path d=\"M40 16 a26 26 0 0 1 0 0\" fill=\"none\"/><path d=\"M22 22 a22 22 0 0 1 36 0 Z\" fill=\"#241008\"/><circle cx=\"30\" cy=\"18\" r=\"3\" fill=\"#fff\"/><circle cx=\"50\" cy=\"18\" r=\"3\" fill=\"#fff\"/><circle cx=\"30\" cy=\"18.5\" r=\"1.3\" fill=\"#241008\"/><circle cx=\"50\" cy=\"18.5\" r=\"1.3\" fill=\"#241008\"/></svg>";
+var SVG_ANT = "<svg viewBox=\"0 0 100 70\" width=\"64\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g stroke=\"#3a2114\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M50 40 l-12 18\"/><path d=\"M50 40 l-2 20\"/><path d=\"M50 40 l10 19\"/><path d=\"M50 40 l-18 10\"/><path d=\"M50 40 l16 12\"/></g><ellipse cx=\"30\" cy=\"38\" rx=\"15\" ry=\"13\" fill=\"#6b3f22\" stroke=\"#3a2114\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"39\" rx=\"8\" ry=\"8\" fill=\"#7a4a2a\" stroke=\"#3a2114\" stroke-width=\"2\"/><circle cx=\"68\" cy=\"36\" r=\"12\" fill=\"#7a4a2a\" stroke=\"#3a2114\" stroke-width=\"2\"/><path d=\"M76 28 q8 -8 12 -16\" fill=\"none\" stroke=\"#3a2114\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M72 26 q4 -10 4 -18\" fill=\"none\" stroke=\"#3a2114\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"72\" cy=\"33\" r=\"3\" fill=\"#241008\"/><circle cx=\"73\" cy=\"32\" r=\"1\" fill=\"#fff\"/></svg>";
+var SVG_BEETLE = "<svg viewBox=\"0 0 80 84\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g stroke=\"#23341a\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M26 40 l-14 -6\"/><path d=\"M26 52 l-15 4\"/><path d=\"M26 64 l-12 10\"/><path d=\"M54 40 l14 -6\"/><path d=\"M54 52 l15 4\"/><path d=\"M54 64 l12 10\"/></g><ellipse cx=\"40\" cy=\"52\" rx=\"24\" ry=\"28\" fill=\"#4e6e34\" stroke=\"#27381b\" stroke-width=\"2.4\"/><line x1=\"40\" y1=\"26\" x2=\"40\" y2=\"78\" stroke=\"#27381b\" stroke-width=\"2.6\"/><ellipse cx=\"31\" cy=\"44\" rx=\"7\" ry=\"12\" fill=\"#ffffff22\"/><ellipse cx=\"40\" cy=\"24\" rx=\"15\" ry=\"12\" fill=\"#2f4421\" stroke=\"#27381b\" stroke-width=\"2.2\"/><path d=\"M34 13 q-4 -8 -9 -10\" fill=\"none\" stroke=\"#27381b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M46 13 q4 -8 9 -10\" fill=\"none\" stroke=\"#27381b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"23\" r=\"2.6\" fill=\"#cfe0bf\"/><circle cx=\"46\" cy=\"23\" r=\"2.6\" fill=\"#cfe0bf\"/></svg>";
+var SVG_CENTIPEDE = "<svg class=\"ci-svg\" viewBox=\"0 0 272 104\" width=\"248\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><linearGradient id=\"ciBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ec8c42\"/><stop offset=\".55\" stop-color=\"#cf6128\"/><stop offset=\"1\" stop-color=\"#a83f17\"/></linearGradient><linearGradient id=\"ciHead\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d96b2c\"/><stop offset=\"1\" stop-color=\"#9c3a18\"/></linearGradient></defs><g class=\"ci-far\"><path class=\"ci-legF\" d=\"M41 59 Q49.4 70 53.4 79\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"53.4\" cy=\"79\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M41 59 Q33.4 68.9 29.8 77\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"29.8\" cy=\"77\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M60 60.5 Q51.6 71.5 47.6 80.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"47.6\" cy=\"80.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M60 60.5 Q67.6 70.4 71.2 78.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"71.2\" cy=\"78.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M81 61 Q89.4 72 93.4 81\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"93.4\" cy=\"81\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M81 61 Q73.4 70.9 69.8 79\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"69.8\" cy=\"79\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M103 62 Q94.6 73 90.6 82\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"90.6\" cy=\"82\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M103 62 Q110.6 71.9 114.2 80\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"114.2\" cy=\"80\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M125 61.5 Q133.4 72.5 137.4 81.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"137.4\" cy=\"81.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M125 61.5 Q117.4 71.4 113.8 79.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"113.8\" cy=\"79.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M147 61.5 Q138.6 72.5 134.6 81.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"134.6\" cy=\"81.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M147 61.5 Q154.6 71.4 158.2 79.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"158.2\" cy=\"79.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M169 60 Q177.4 71 181.4 80\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"181.4\" cy=\"80\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M169 60 Q161.4 69.9 157.8 78\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"157.8\" cy=\"78\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M191 59.5 Q182.6 70.5 178.6 79.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"178.6\" cy=\"79.5\" r=\"1.8\" fill=\"#6b2a12\"/><path class=\"ci-legF\" d=\"M191 59.5 Q198.6 69.4 202.2 77.5\" fill=\"none\" stroke=\"#6b2a12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"202.2\" cy=\"77.5\" r=\"1.8\" fill=\"#6b2a12\"/></g><g class=\"ci-near\"><path class=\"ci-legN\" d=\"M44 63 Q56.6 79.5 62.6 93\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"62.6\" cy=\"93\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M44 63 Q32.7 77.9 27.3 90\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"27.3\" cy=\"90\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M63 64.5 Q50.4 81 44.4 94.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"44.4\" cy=\"94.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M63 64.5 Q74.3 79.4 79.7 91.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"79.7\" cy=\"91.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M84 65 Q96.6 81.5 102.6 95\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"102.6\" cy=\"95\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M84 65 Q72.7 79.9 67.3 92\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"67.3\" cy=\"92\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M106 66 Q93.4 82.5 87.4 96\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"87.4\" cy=\"96\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M106 66 Q117.3 80.9 122.7 93\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"122.7\" cy=\"93\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M128 65.5 Q140.6 82 146.6 95.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"146.6\" cy=\"95.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M128 65.5 Q116.7 80.4 111.3 92.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"111.3\" cy=\"92.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M150 65.5 Q137.4 82 131.4 95.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"131.4\" cy=\"95.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M150 65.5 Q161.3 80.4 166.7 92.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"166.7\" cy=\"92.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M172 64 Q184.6 80.5 190.6 94\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"190.6\" cy=\"94\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M172 64 Q160.7 78.9 155.3 91\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"155.3\" cy=\"91\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M194 63.5 Q181.4 80 175.4 93.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"175.4\" cy=\"93.5\" r=\"2.4\" fill=\"#9a3a18\"/><path class=\"ci-legN\" d=\"M194 63.5 Q205.3 78.4 210.7 90.5\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"210.7\" cy=\"90.5\" r=\"2.4\" fill=\"#9a3a18\"/><path d=\"M44 59 Q28 69 14 63\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M44 61 Q30 77 18 81\" fill=\"none\" stroke=\"#9a3a18\" stroke-width=\"3.2\" stroke-linecap=\"round\"/></g><ellipse cx=\"44\" cy=\"55\" rx=\"10\" ry=\"10\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M38.5 48 Q33.5 55 38.5 62\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"45\" cy=\"50.5\" rx=\"5\" ry=\"2.8\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"63\" cy=\"54\" rx=\"13\" ry=\"12.5\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M55.9 45.3 Q49.4 54 55.9 62.8\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"64\" cy=\"48.4\" rx=\"6.5\" ry=\"3.5\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"84\" cy=\"53\" rx=\"15\" ry=\"14\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M75.8 43.2 Q68.3 53 75.8 62.8\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"85\" cy=\"46.7\" rx=\"7.5\" ry=\"3.9\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"106\" cy=\"53\" rx=\"16\" ry=\"15\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M97.2 42.5 Q89.2 53 97.2 63.5\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"107\" cy=\"46.3\" rx=\"8\" ry=\"4.2\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"128\" cy=\"52\" rx=\"16.5\" ry=\"15.5\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M118.9 41.2 Q110.7 52 118.9 62.9\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"129\" cy=\"45\" rx=\"8.3\" ry=\"4.3\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"150\" cy=\"52\" rx=\"16.5\" ry=\"15.5\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M140.9 41.2 Q132.7 52 140.9 62.9\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"151\" cy=\"45\" rx=\"8.3\" ry=\"4.3\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"172\" cy=\"51\" rx=\"16\" ry=\"15\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M163.2 40.5 Q155.2 51 163.2 61.5\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"173\" cy=\"44.3\" rx=\"8\" ry=\"4.2\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"194\" cy=\"51\" rx=\"15\" ry=\"14.5\" fill=\"url(#ciBody)\" stroke=\"#7a2b10\" stroke-width=\"1.6\"/><path d=\"M185.8 40.9 Q178.3 51 185.8 61.2\" fill=\"none\" stroke=\"#7a2b1066\" stroke-width=\"2.4\"/><ellipse cx=\"195\" cy=\"44.5\" rx=\"7.5\" ry=\"4.1\" fill=\"#ffd9a8\" opacity=\".5\"/><ellipse cx=\"216\" cy=\"50\" rx=\"18\" ry=\"16.5\" fill=\"url(#ciHead)\" stroke=\"#6f2710\" stroke-width=\"1.8\"/><ellipse cx=\"217\" cy=\"43\" rx=\"9\" ry=\"5\" fill=\"#ffd9a8\" opacity=\".45\"/><path d=\"M228 42 Q250 24 262 32\" fill=\"none\" stroke=\"#7a2b10\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"262\" cy=\"32\" r=\"2.4\" fill=\"#7a2b10\"/><path d=\"M229 48 Q252 38 266 46\" fill=\"none\" stroke=\"#7a2b10\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"266\" cy=\"46\" r=\"2.4\" fill=\"#7a2b10\"/><circle cx=\"222\" cy=\"49\" r=\"3.4\" fill=\"#241008\"/><circle cx=\"223.2\" cy=\"47.6\" r=\"1.1\" fill=\"#fff\" opacity=\".85\"/><path d=\"M226 61 q6 6 2 12\" fill=\"none\" stroke=\"#5e2110\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M230 59 q7 6 4 13\" fill=\"none\" stroke=\"#5e2110\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>";
+</script>
 
 <script>
 (function(){{
   /* ===== VARS (replaced by Python f-string at render) ===== */
   const pairs = {pairs_js};
   const bugs = {bugs_js};
+  const srcs = {srcs_js};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('bug3');
@@ -152,18 +164,35 @@
   const fwLayer = root.querySelector('.bug3-fw');
   const banner  = root.querySelector('.bug3-banner');
 
-  const bugBg = {{ '\uD83E\uDD8B':'#E8F5E9', '\uD83D\uDC1D':'#FFF9C4', '\uD83D\uDC1E':'#FFEBEE',
-                  '\uD83E\uDD97':'#F1F8E9', '\uD83E\uDDAB':'#EDE7F6', '\uD83D\uDC1B':'#E0F2F1',
-                  '\uD83D\uDC1C':'#FBE9E7' }};
+  /* inline + decorative SVG icons */
+  var bugSvg = {{
+    '🦋': SVG_BUTTERFLY,
+    '🐝': SVG_BEE,
+    '🐞': SVG_LADYBUG,
+    '🦗': SVG_BEETLE,
+    '🦫': SVG_BEETLE,
+    '🐛': SVG_CENTIPEDE,
+    '🐜': SVG_ANT
+  }};
+  Array.prototype.forEach.call(root.querySelectorAll('.bug3-corner'), function(c){{ c.innerHTML = SVG_BUTTERFLY; }});
+  var _tie = root.querySelector('.ti-egg'); if(_tie) _tie.innerHTML = SVG_EGG;
+  var _hde = root.querySelector('.hd-egg'); if(_hde) _hde.innerHTML = SVG_EGG;
+  var _hdb = root.querySelector('.hd-bfly'); if(_hdb) _hdb.innerHTML = SVG_BUTTERFLY;
+  var _bnb = root.querySelector('.bn-bfly'); if(_bnb) _bnb.innerHTML = SVG_BUTTERFLY;
+
+  const bugBg = {{ '🦋':'#E8F5E9', '🐝':'#FFF9C4', '🐞':'#FFEBEE',
+                  '🦗':'#F1F8E9', '🦫':'#EDE7F6', '🐛':'#E0F2F1',
+                  '🐜':'#FBE9E7' }};
   const fallback = ['#E8F5E9','#FFF9C4','#FFEBEE','#EDE7F6','#E0F2F1'];
 
   function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+  function playEgg(low){{ const idx=pairs.findIndex(function(p){{return p[1]===low;}}); if(idx<0||!srcs[idx]) return; try{{new Audio(srcs[idx]).play().catch(function(){{}});}}catch(e){{}} }}
 
   const eggEls = {{}};
   pairs.forEach(function(p){{
     const e = document.createElement('div');
     e.className = 'bug3-egg'; e.dataset.low = p[1];
-    e.innerHTML = '<span class="lt">' + p[0] + '</span><span class="em">&#129370;</span>';
+    e.innerHTML = '<span class="eggbg">' + SVG_EGG + '</span><span class="lt">' + p[0] + '</span>';
     eggsCol.appendChild(e); eggEls[p[1]] = e;
   }});
 
@@ -175,7 +204,8 @@
     m.className = 'bug3-bug'; m.dataset.low = low;
     if(emoji && bugBg[emoji]) m.style.background = bugBg[emoji];
     else m.style.background = fallback[idx % fallback.length];
-    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="em">' + emoji + '</span>' : '') + '<span class="tick">&#10003;</span>';
+    const icon = bugSvg[emoji] || SVG_LADYBUG;
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (icon ? '<span class="bugic">' + icon + '</span>' : '') + '<span class="tick">&#10003;</span>';
     bugsCol.appendChild(m);
   }});
 
@@ -201,10 +231,10 @@
   }}
 
   function confetti(){{
-    const glyphs = ['\uD83E\uDD8B','\uD83D\uDC1D','\uD83D\uDC1E','\uD83E\uDD97','\uD83E\uDDAB'].concat(bugs||[]);
+    const glyphs = [SVG_BUTTERFLY, SVG_BEE, SVG_LADYBUG, SVG_ANT, SVG_BEETLE];
     for(let i=0;i<34;i++){{
       const c = document.createElement('div'); c.className='bug3-conf';
-      c.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.innerHTML = glyphs[Math.floor(Math.random()*glyphs.length)];
       c.style.left = (Math.random()*100) + '%'; fwLayer.appendChild(c);
       const dur = 1700 + Math.random()*1400, drift = (Math.random()*120-60);
       c.animate([
@@ -220,6 +250,7 @@
   eggsCol.addEventListener('click', function(ev){{
     const egg = ev.target.closest('.bug3-egg');
     if(!egg || egg.classList.contains('matched')) return;
+    playEgg(egg.dataset.low);
     if(selected === egg){{ clearSelection(); return; }}
     if(selected){{ selected.classList.remove('selected'); }}
     selected = egg;

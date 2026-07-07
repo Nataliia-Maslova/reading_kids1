@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комахи — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, bg_src -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#16331A; }}
+
+  .sa3 {{
+    position: relative; box-sizing: border-box; width: 100%; min-height: 620px;
+    overflow: hidden; font-family: 'Nunito', -apple-system, system-ui, sans-serif; user-select: none; color:#fff;
+  }}
+  .sa3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/bugs_underground.jpg"); background-size:cover; background-position:center 30%; }}
+  .sa3-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background: radial-gradient(120% 80% at 50% 46%, rgba(14,40,18,0) 30%, rgba(14,40,18,.50) 100%),
+      linear-gradient(180deg, rgba(14,40,18,.30) 0%, rgba(14,40,18,0) 24%); }}
+
+  .sa3-top {{ position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8;
+    background:rgba(26,54,22,.66); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    padding:9px 22px; border-radius:999px; border:2px solid rgba(150,200,120,.55); box-shadow:0 6px 22px rgba(0,0,0,.45);
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.18rem; color:#FFE8B0; white-space:nowrap;
+    text-shadow:0 2px 6px rgba(0,0,0,.5); }}
+
+  .sa3-lines {{ position:absolute; inset:0; z-index:4; pointer-events:none; }}
+
+  .sa3-panel {{ position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); z-index:5;
+    width:min(86%,600px); padding:26px 30px 30px;
+    border-radius:30px; background:rgba(20,42,18,.42); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    border:1.5px solid rgba(255,255,255,.14); box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }}
+  .sa3-cols {{ position:relative; z-index:6; display:flex; justify-content:space-between; gap:50px; }}
+  .sa3-col {{ display:flex; flex-direction:column; gap:16px; flex:1; }}
+  .sa3-colhd {{ text-align:center; font-family:'Fredoka',sans-serif; font-size:.95rem; letter-spacing:1px;
+    font-weight:600; color:#EAF6DD; margin-bottom:2px; }}
+
+  .sa3-tok {{
+    position:relative; height:64px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:700; font-size:2.1rem; line-height:1; color:#1B5E20;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFEFC9 100%);
+    border-radius:18px; border:4px solid #FFC23C; box-shadow:0 5px 0 #C98A14, 0 9px 16px rgba(0,0,0,.3);
+    transition: transform .12s, box-shadow .14s, border-color .16s, filter .2s; }}
+  .sa3-low {{ border-color:#9CCC2E; box-shadow:0 5px 0 #558B2F, 0 9px 16px rgba(0,0,0,.3); color:#14501A; }}
+  .sa3-tok:hover:not(.matched) {{ transform: translateY(-2px); }}
+  .sa3-tok.selected {{ filter: drop-shadow(0 0 12px rgba(140,200,40,.9)); transform: translateY(-2px) scale(1.03); }}
+  .sa3-tok.shake {{ animation: sa3-shake .42s ease; }}
+  @keyframes sa3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-7px)}} 40%{{transform:translateX(7px)}} 60%{{transform:translateX(-5px)}} 80%{{transform:translateX(5px)}} }}
+  .sa3-tok.flashred {{ border-color:#EF9A9A !important; box-shadow:0 5px 0 #C9534B, 0 9px 16px rgba(0,0,0,.3) !important; }}
+  .sa3-tok.matched {{ border-color:#7CC97F; box-shadow:0 5px 0 #6CAE6F, 0 9px 16px rgba(0,0,0,.25); filter:saturate(.92); cursor:default; }}
+  .sa3-tok .tick {{ position:absolute; top:-12px; right:-10px; width:28px; height:28px; border-radius:50%;
+    background:#43A047; color:#fff; font-size:.9rem; font-weight:900; display:none; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 #2E7D32, 0 4px 8px rgba(0,0,0,.35); }}
+  .sa3-tok.matched .tick {{ display:flex; }}
+
+  .sa3-flash {{ position:absolute; width:30px; height:30px; border-radius:50%; background:radial-gradient(circle,#fff,#fff0); z-index:7; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+
+  .sa3-conf {{ position:absolute; top:-30px; z-index:10; pointer-events:none; will-change:transform; }}
+  .sa3-conf svg {{ width:30px; height:auto; display:block; }}
+  .sa3-cheer {{ position:absolute; left:50%; bottom:24px; transform:translate(-50%,0) scale(.6); opacity:0; z-index:11;
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.9rem; color:#fff;
+    background:linear-gradient(180deg,#66BB6A,#2E7D32); padding:12px 30px; border-radius:999px;
+    border:3px solid #FFD54F; white-space:nowrap; box-shadow:0 10px 26px rgba(0,0,0,.5); }}
+  .sa3-cheer.show {{ opacity:1; transform:translate(-50%,0) scale(1); }}
+  @media (prefers-reduced-motion: no-preference){{ .sa3-cheer.show {{ animation: sa3-cheer .7s cubic-bezier(.2,1.4,.4,1); }} }}
+  @keyframes sa3-cheer {{ from {{ opacity:0; transform:translate(-50%,0) scale(.6);}} to {{ opacity:1; transform:translate(-50%,0) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="sa3" class="sa3">
+  <div class="sa3-bg"></div>
+  <div class="sa3-scrim"></div>
+
+  <div class="sa3-top">🐜 З'єднай велику й маленьку букву</div>
+
+  <svg class="sa3-lines" preserveAspectRatio="none">
+    <line class="sa3-drag" stroke="#9CCC2E" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="sa3-panel">
+    <div class="sa3-cols">
+      <div class="sa3-col sa3-bigs"><div class="sa3-colhd">Велика</div></div>
+      <div class="sa3-col sa3-lows"><div class="sa3-colhd">Мала</div></div>
+    </div>
+  </div>
+
+  <div class="sa3-cheer">Молодець! 🌟</div>
+</div>
+
+<script>
+var SVG_SPACE_STAR="<svg viewBox=\"0 0 100 100\" width=\"92\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"lbGlow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#FFF59D\" stop-opacity=\".7\"/><stop offset=\"1\" stop-color=\"#FFF59D\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"50\" cy=\"52\" r=\"48\" fill=\"url(#lbGlow)\"/><ellipse cx=\"50\" cy=\"88\" rx=\"24\" ry=\"5\" fill=\"#00000022\"/><circle cx=\"50\" cy=\"56\" r=\"31\" fill=\"#E53935\" stroke=\"#9c2218\" stroke-width=\"3\"/><line x1=\"50\" y1=\"26\" x2=\"50\" y2=\"87\" stroke=\"#3a0f0a\" stroke-width=\"3\"/><g fill=\"#2a0a07\"><circle cx=\"37\" cy=\"50\" r=\"4.2\"/><circle cx=\"63\" cy=\"50\" r=\"4.2\"/><circle cx=\"35\" cy=\"66\" r=\"3.6\"/><circle cx=\"65\" cy=\"66\" r=\"3.6\"/><circle cx=\"50\" cy=\"62\" r=\"3.6\"/></g><path d=\"M28 30 a23 19 0 0 1 44 0 Z\" fill=\"#241008\"/><g fill=\"#fff\"><circle cx=\"41\" cy=\"25\" r=\"4.6\"/><circle cx=\"59\" cy=\"25\" r=\"4.6\"/></g><g fill=\"#241008\"><circle cx=\"42\" cy=\"26\" r=\"2\"/><circle cx=\"60\" cy=\"26\" r=\"2\"/></g><path d=\"M42 33 Q50 38 58 33\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M40 13 Q35 6 30 5\" stroke=\"#241008\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M60 13 Q65 6 70 5\" stroke=\"#241008\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"30\" cy=\"5\" r=\"2.6\" fill=\"#241008\"/><circle cx=\"70\" cy=\"5\" r=\"2.6\" fill=\"#241008\"/><circle cx=\"30\" cy=\"58\" r=\"3.2\" fill=\"#ff8a80\" opacity=\".55\"/><circle cx=\"70\" cy=\"58\" r=\"3.2\" fill=\"#ff8a80\" opacity=\".55\"/></svg>";
+var SVG_SPACE_PLANET="<svg viewBox=\"0 0 60 60\" width=\"44\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M30 6 C50 12 52 40 30 54 C8 40 10 12 30 6 Z\" fill=\"#7CB342\" stroke=\"#4d7d28\" stroke-width=\"2.5\"/><path d=\"M30 10 L30 50\" stroke=\"#4d7d28\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M30 22 L20 18 M30 30 L40 26 M30 38 L21 34\" stroke=\"#4d7d28\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></svg>";
+</script>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs = {pairs_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('sa3');
+  if(!root) return;
+  const bigsCol = root.querySelector('.sa3-bigs');
+  const lowsCol = root.querySelector('.sa3-lows');
+  const svg     = root.querySelector('.sa3-lines');
+  const dragLn  = root.querySelector('.sa3-drag');
+  const cheer   = root.querySelector('.sa3-cheer');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  const bigEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'sa3-tok sa3-big'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="lt">' + p[0] + '</span>';
+    bigsCol.appendChild(e); bigEls[p[1]] = e;
+  }});
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const m = document.createElement('div');
+    m.className = 'sa3-tok sa3-low'; m.dataset.low = low;
+    m.innerHTML = '<span class="lt">' + low + '</span><span class="tick">&#10003;</span>';
+    lowsCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(big, low){{
+    const a=centerOf(big), b=centerOf(low);
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#9CCC2E'); ln.setAttribute('stroke-width','5'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('class','sa3-solid'); ln.dataset.low=big.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dasharray',len); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:380,easing:'ease-out',fill:'forwards'}});
+  }}
+  function dockFlash(el){{
+    const a = centerOf(el);
+    const f = document.createElement('div'); f.className = 'sa3-flash';
+    f.style.left = a.x + 'px'; f.style.top = a.y + 'px'; root.appendChild(f);
+    f.animate([{{ opacity:0, transform:'translate(-50%,-50%) scale(.4)' }},{{ opacity:1, transform:'translate(-50%,-50%) scale(1.6)', offset:.5 }},{{ opacity:0, transform:'translate(-50%,-50%) scale(2.2)' }}], {{ duration:500, easing:'ease-out' }});
+    setTimeout(function(){{ f.remove(); }}, 550);
+  }}
+  function confetti(){{
+    const glyphs=[SVG_SPACE_STAR, SVG_SPACE_PLANET];
+    for(let i=0;i<28;i++){{
+      const c=document.createElement('div'); c.className='sa3-conf';
+      c.innerHTML=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; root.appendChild(c);
+      const dur=1700+Math.random()*1300, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*600,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+700);
+    }}
+  }}
+  function finish(){{ cheer.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  bigsCol.addEventListener('click', function(ev){{
+    const big = ev.target.closest('.sa3-big');
+    if(!big || big.classList.contains('matched')) return;
+    if(selected === big){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = big; big.classList.add('selected');
+    const a=centerOf(big);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y); dragLn.style.display='';
+  }});
+  lowsCol.addEventListener('click', function(ev){{
+    const low = ev.target.closest('.sa3-low');
+    if(!low || low.classList.contains('matched')) return;
+    if(!selected){{ low.classList.remove('shake'); void low.offsetWidth; low.classList.add('shake'); return; }}
+    if(low.dataset.low === selected.dataset.low){{
+      const big = selected;
+      big.classList.add('matched'); low.classList.add('matched');
+      drawSolid(big, low); dockFlash(low);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 460); }}
+    }} else {{
+      selected.classList.remove('flashred'); void selected.offsetWidth; selected.classList.add('flashred');
+      low.classList.remove('shake'); void low.offsetWidth; low.classList.add('shake');
+      setTimeout(function(){{ if(selected) selected.classList.remove('flashred'); }}, 480);
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.sa3-solid').forEach(function(ln){{
+      const big=bigEls[ln.dataset.low];
+      const low=lowsCol.querySelector('.sa3-low[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(big && low){{ const a=centerOf(big), b=centerOf(low); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

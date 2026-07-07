@@ -35,20 +35,45 @@ TTS_VOICES = {
     "uk": "uk-UA-PolinaNeural",
     "es": "es-ES-ElviraNeural",
 }
-GTTS_LANG = {"ru": "ru", "uk": "uk", "es": "es"}
-LANG_LABELS = {"ru": "🇷🇺 Русский", "uk": "🇺🇦 Українська", "es": "🇪🇸 Español"}
+GTTS_LANG = {
+    "ru": "ru", "uk": "uk", "es": "es", "ko": "ko",
+    "en": "en", "fr": "fr", "de": "de", "pt": "pt",
+    "it": "it", "pl": "pl", "ja": "ja", "zh": "zh",
+}
+LANG_LABELS = {
+    "ru": "🇷🇺 Русский",
+    "uk": "🇺🇦 Українська",
+    "es": "🇪🇸 Español",
+    "ko": "🇰🇷 한국어",
+    "en": "🇬🇧 English",
+    "fr": "🇫🇷 Français",
+    "de": "🇩🇪 Deutsch",
+    "pt": "🇵🇹 Português",
+    "it": "🇮🇹 Italiano",
+    "pl": "🇵🇱 Polski",
+    "ja": "🇯🇵 日本語",
+    "zh": "🇨🇳 中文",
+}
+SUPPORTED_LANGS = {"ru", "uk", "es", "ko", "en", "fr", "de", "pt", "it", "pl", "ja", "zh"}
+
+LANG_COLORS = {
+    "ru": "#D32F2F", "uk": "#1565C0", "es": "#2E7D32", "ko": "#6A1B9A",
+    "en": "#00695C", "fr": "#0D47A1", "de": "#4A148C", "pt": "#E65100",
+    "it": "#BF360C", "pl": "#880E4F", "ja": "#B71C1C", "zh": "#F57F17",
+}
 
 # sheet name, main col, second col (for letters)
+# Excel: one sheet per lang, columns: lesson_id | type | item1 | item2
 SHEET_MAP = {
-    ("ru","letters"):   ("ru_letters",    "uppercase", "lowercase"),
-    ("ru","syllables"): ("ru_syllables",  "syllables", None),
-    ("ru","words"):     ("ru_words",      "words",     None),
-    ("uk","letters"):   ("uk_letters",    "uppercase", "lowercase"),
-    ("uk","syllables"): ("ukr_syllables", "syllables", None),
-    ("uk","words"):     ("uk_words",      "words",     None),
-    ("es","letters"):   ("es_letters",    "uppercase", "lowercase"),
-    ("es","syllables"): ("es_syllables",  "syllable",  None),
-    ("es","words"):     ("es_words",      "word",      None),
+    ("ru","letters"):   ("ru", "item1", "item2"),
+    ("ru","syllables"): ("ru", "item1", None),
+    ("ru","words"):     ("ru", "item1", None),
+    ("uk","letters"):   ("uk", "item1", "item2"),
+    ("uk","syllables"): ("uk", "item1", None),
+    ("uk","words"):     ("uk", "item1", None),
+    ("es","letters"):   ("es", "item1", "item2"),
+    ("es","syllables"): ("es", "item1", None),
+    ("es","words"):     ("es", "item1", None),
 }
 
 THEMES = {
@@ -258,6 +283,8 @@ def load_data(lang: str, type_: str) -> pd.DataFrame:
     try:
         df = pd.read_excel(DATA_PATH, sheet_name=sheet, engine="openpyxl")
         df["lesson_id"] = pd.to_numeric(df["lesson_id"], errors="coerce").fillna(0).astype(int)
+        if "type" in df.columns:
+            df = df[df["type"] == type_]
         return df[df["lesson_id"] > 0].reset_index(drop=True)
     except Exception as e:
         st.error(f"Помилка читання Excel: {e}"); return pd.DataFrame()
@@ -411,29 +438,70 @@ def _build_srcs(paths: list) -> list:
             srcs.append("")
     return srcs
 
+_THEME_BG_IMG = {
+    "minecraft": "mc_ocean.jpg",
+    "bugs":      "bugs_underground.jpg",
+    "robots":    "robots_workshop.png",
+    "fairies":   "fairies_garden.jpg",
+    "dinosaurs": "dino_meadow.png",
+    "space":     "space_bg.jpg",
+    "police":    "police_bg.jpg",
+}
+
+def _get_theme_bg_src(theme_name: str) -> str:
+    """Base64 data URI фонового зображення для теми."""
+    img_file = _THEME_BG_IMG.get(theme_name, "bugs_underground.jpg")
+    img_path = ROOT / "themes" / "img" / img_file
+    if not img_path.exists():
+        # fallback: перший png/jpg в папці img
+        for f in (ROOT / "themes" / "img").glob("*.jpg"):
+            img_path = f; break
+    if not img_path.exists():
+        return ""
+    ext  = img_path.suffix.lower().lstrip(".")
+    mime = "image/jpeg" if ext in ("jpg","jpeg") else "image/png"
+    b64  = base64.b64encode(img_path.read_bytes()).decode()
+    return f"data:{mime};base64,{b64}"
+
+
+def _embed_bg_images(html: str, fallback: str = "") -> str:
+    """Replace url("img/xxx") with base64 data URI for Streamlit iframe."""
+    import re as _re
+    img_dir = ROOT / "themes" / "img"
+    _mime = {"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png",
+             "gif":"image/gif","webp":"image/webp"}
+    def _replace(m: "_re.Match") -> str:
+        filename = m.group(1).split("/")[-1]
+        path = img_dir / filename
+        if not path.exists() and fallback:
+            path = img_dir / fallback
+        if path.exists():
+            ext = path.suffix.lower().lstrip(".")
+            mime = _mime.get(ext, "image/jpeg")
+            b64 = __import__("base64").b64encode(path.read_bytes()).decode()
+            return f'url("data:{mime};base64,{b64}")'
+        return m.group(0)
+    return _re.sub(r'url\("(img/[^"]+)"\)', _replace, html)
+
 def _minecraft_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Завантажує themes/minecraft_step1.html і підставляє змінні."""
-    tmpl_path = ROOT / "themes" / "minecraft_step1.html"
+    """Крок 1 Minecraft. Шаблон: reading_minecraft_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_minecraft_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
+    tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="minecraft.png")
     srcs = _build_srcs(paths)
-    # Замінюємо тестові плейсхолдери на реальні дані
-    tmpl = tmpl.replace(
-        '["","","","","","","",""]', json.dumps(srcs))
-    tmpl = tmpl.replace(
-        '["КІТ","СОВА","ЛІС","РІЧКА","ДІМ","СОНЦЕ","ВОДА","ХЛІБ"]', json.dumps(items))
-    tmpl = tmpl.replace("'UIDPLACEHOLDER'", f"'{uid}'")
-    tmpl = tmpl.replace("comp_UIDPLACEHOLDER", f"comp_{uid}")
-    tmpl = tmpl.replace("const ms    = 1300;", f"const ms    = {pause_ms};")
+    tmpl = tmpl.replace("{uid}", uid)
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{pause_ms}", str(pause_ms))
     return tmpl
 
 def _minecraft_step2_audio_html(path: "Path | None") -> str:
-    """Chest + audio disc компонент для Крок 2 Minecraft.
-    Завантажує themes/minecraft_step2.html, вирізає тільки верхню (аудіо) частину
-    і підставляє base64 аудіо. Кнопки вибору — окремо через Streamlit."""
-    tmpl_path = ROOT / "themes" / "minecraft_step2.html"
+    """Крок 2 Minecraft. Шаблон: reading_minecraft_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_minecraft_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
-    # Шаблон написаний під f-string ({{/}}), розгортаємо назад у звичайний HTML
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="minecraft.png")
     # Підставляємо аудіо
     if path and Path(path).exists():
         with open(path,"rb") as f: b64=base64.b64encode(f.read()).decode()
@@ -445,8 +513,8 @@ def _minecraft_step2_audio_html(path: "Path | None") -> str:
     tmpl = tmpl.replace("'{audio_b64_src}'", f"'{audio_src}'")
     # Приховуємо hotbar (кнопки вибору — у Streamlit зовні)
     tmpl = tmpl.replace(
-        '<div class="rk2-hotbar"></div>',
-        '<div class="rk2-hotbar" style="display:none"></div>')
+        '<div class="sp2-choices"></div>',
+        '<div class="sp2-choices" style="display:none"></div>')
     # Заглушки для choices/target (не використовуються без hotbar)
     tmpl = tmpl.replace("{choices_js}", '[]').replace("'{target}'", "''")
     return tmpl
@@ -455,35 +523,32 @@ def _minecraft_step2_audio_html(path: "Path | None") -> str:
 _MINECRAFT_MOBS = ["🐱","🐺","🐄","🐷","🐔","🐑","🐸","🐰","🐼","🦊","🐯","🐮"]
 
 def _minecraft_step3a_html(pairs: list) -> str:
-    """Яйця призиву → моби — Крок 3А Minecraft (з'єднай велику і малу літеру).
-    pairs: [('А','а'), ('Б','б'), ...] — отримується з get_pairs()."""
-    tmpl_path = ROOT / "themes" / "minecraft_step3a.html"
+    """Крок 3А Minecraft. Шаблон: reading_minecraft_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_minecraft_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    mobs = [_MINECRAFT_MOBS[i % len(_MINECRAFT_MOBS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};", f"const pairs = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const mobs = {mobs_js};",   f"const mobs  = {json.dumps(mobs)};")
+    tmpl = _embed_bg_images(tmpl, fallback="minecraft.png")
+    pairs_js = json.dumps(pairs)
+    tmpl = tmpl.replace("{pairs_js}", pairs_js)
     return tmpl
 
 def _minecraft_step3_html(items: list, paths: list) -> str:
-    """Стів стрибає по блоках — Крок 3Б Minecraft.
-    Завантажує themes/minecraft_step3.html і підставляє items + srcs."""
-    tmpl_path = ROOT / "themes" / "minecraft_step3.html"
+    """Крок 3Б Minecraft. Шаблон: reading_minecraft_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_minecraft_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="minecraft.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 def _bugs_step2_audio_html(path: "Path | None") -> str:
-    """Квітка + бджілка + стільникова кнопка — Крок 2 Bugs.
-    Шаблон: bugs_step2.html
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'
-    Кнопки вибору — окремо через Streamlit (postMessage не доходить до Streamlit)."""
-    tmpl_path = ROOT / "themes" / "bugs_step2.html"
+    """Крок 2 Bugs. Шаблон: reading_bugs_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_bugs_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="bugs.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -493,44 +558,40 @@ def _bugs_step2_audio_html(path: "Path | None") -> str:
         audio_src = ""
     tmpl = tmpl.replace("'{audio_b64_src}'", f"'{audio_src}'")
     # Приховуємо choices-контейнер (вибір робиться через Streamlit)
-    tmpl = tmpl.replace('<div class="bug2-choices"></div>',
-                        '<div class="bug2-choices" style="display:none"></div>')
+    tmpl = tmpl.replace('<div class="sp2-choices"></div>',
+                        '<div class="sp2-choices" style="display:none"></div>')
     tmpl = tmpl.replace("{choices_js}", "[]").replace("'{target}'", "''")
     return tmpl
 
 _BUGS_INSECTS = ["🦋","🐝","🐞","🦗","🪲","🪳","🦟","🐛","🐜","🪰","🪱","🦂"]
 
 def _bugs_step3a_html(pairs: list) -> str:
-    """Яйця → комахи — Крок 3А Bugs (з'єднай велику і малу літеру).
-    pairs: [['А','а'], ['Б','б'], ...]
-    VARS: {pairs_js}, {bugs_js}"""
-    tmpl_path = ROOT / "themes" / "bugs_step3.html"
+    """Крок 3А Bugs. Шаблон: reading_bugs_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_bugs_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    insects = [_BUGS_INSECTS[i % len(_BUGS_INSECTS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};", f"const pairs = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const bugs = {bugs_js};",   f"const bugs  = {json.dumps(insects)};")
+    tmpl = _embed_bg_images(tmpl, fallback="bugs.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 def _bugs_step3b_html(items: list, paths: list) -> str:
-    """Гусінь збирає листочки — Крок 3Б Bugs.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl_path = ROOT / "themes" / "bugs_step3b.html"
+    """Крок 3Б Bugs. Шаблон: reading_bugs_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_bugs_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="bugs.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 def _bugs_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Нора + гусінь + листочки — Крок 1 Bugs.
-    Шаблон: bugs_step1.html
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl_path = ROOT / "themes" / "bugs_step1.html"
+    """Крок 1 Bugs. Шаблон: reading_bugs_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_bugs_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="bugs.png")
     srcs = _build_srcs(paths)
-    # {uid} зустрічається і в HTML id="bug_{uid}", і в JS const uid = '{uid}'
+    # {uid} зустрічається і в HTML id і в JS
     tmpl = tmpl.replace("{uid}", uid)
     tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
     tmpl = tmpl.replace("{items_js}",  json.dumps(items))
@@ -540,11 +601,11 @@ def _bugs_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
 _ROBOTS_ICONS = ["🤖","⚙️","🦾","🔧","💡","🛸","🔩","🖥️","📡","🎮","🔋","🪛"]
 
 def _robots_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Конвеєр + робот-Болт + металеві чіпи — Крок 1 Robots.
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl_path = ROOT / "themes" / "robots_step1.html"
+    """Крок 1 Robots. Шаблон: reading_robots_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_robots_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="robots.png")
     srcs = _build_srcs(paths)
     tmpl = tmpl.replace("{uid}", uid)
     tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
@@ -553,12 +614,11 @@ def _robots_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str
     return tmpl
 
 def _robots_step2_audio_html(path: "Path | None") -> str:
-    """Монітор-еквалайзер + термінали — Крок 2 Robots.
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'
-    Кнопки вибору — окремо через Streamlit."""
-    tmpl_path = ROOT / "themes" / "robots_step2.html"
+    """Крок 2 Robots. Шаблон: reading_robots_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_robots_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="robots.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -573,35 +633,33 @@ def _robots_step2_audio_html(path: "Path | None") -> str:
     return tmpl
 
 def _robots_step3a_html(pairs: list) -> str:
-    """Файли → модулі — Крок 3А Robots (з'єднай велику і малу літеру).
-    VARS: {pairs_js}, {robots_js}"""
-    tmpl_path = ROOT / "themes" / "robots_step3a.html"
+    """Крок 3А Robots. Шаблон: reading_robots_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_robots_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    icons = [_ROBOTS_ICONS[i % len(_ROBOTS_ICONS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};",   f"const pairs  = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const robots = {robots_js};", f"const robots = {json.dumps(icons)};")
+    tmpl = _embed_bg_images(tmpl, fallback="robots.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 
 def _robots_step3b_html(items: list, paths: list) -> str:
-    """Болт сканує ящики — Крок 3Б Robots.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl_path = ROOT / "themes" / "robots_step3b.html"
+    """Крок 3Б Robots. Шаблон: reading_robots_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_robots_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="robots.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 _FAIRIES_ICONS = ["🧚","✨","🌸","🦋","💫","🌙","🌺","🍄","🌈","💜","🔮","🪄"]
 
 def _fairies_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Нічний ліс + фея-Люмі + кристали — Крок 1 Fairies.
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl_path = ROOT / "themes" / "fairies_step1.html"
+    """Крок 1 Fairies. Шаблон: reading_fairies_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_fairies_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="fairies.png")
     srcs = _build_srcs(paths)
     tmpl = tmpl.replace("{uid}", uid)
     tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
@@ -610,11 +668,11 @@ def _fairies_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> st
     return tmpl
 
 def _fairies_step2_audio_html(path: "Path | None") -> str:
-    """Чарівна квітка + фея — Крок 2 Fairies.
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'"""
-    tmpl_path = ROOT / "themes" / "fairies_step2.html"
+    """Крок 2 Fairies. Шаблон: reading_fairies_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_fairies_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="fairies.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -629,35 +687,33 @@ def _fairies_step2_audio_html(path: "Path | None") -> str:
     return tmpl
 
 def _fairies_step3a_html(pairs: list) -> str:
-    """Кристали → феї — Крок 3А Fairies.
-    VARS: {pairs_js}, {fairies_js}"""
-    tmpl_path = ROOT / "themes" / "fairies_step3a.html"
+    """Крок 3А Fairies. Шаблон: reading_fairies_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_fairies_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    icons = [_FAIRIES_ICONS[i % len(_FAIRIES_ICONS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};",    f"const pairs   = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const fairies = {fairies_js};", f"const fairies = {json.dumps(icons)};")
+    tmpl = _embed_bg_images(tmpl, fallback="fairies.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 
 def _fairies_step3b_html(items: list, paths: list) -> str:
-    """Фея збирає зорі — Крок 3Б Fairies.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl_path = ROOT / "themes" / "fairies_step3b.html"
+    """Крок 3Б Fairies. Шаблон: reading_fairies_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_fairies_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="fairies.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 _DINOS_ICONS = ["🦕","🦖","🐊","🦎","🐉","🦴","🥚","🌿","🌋","🪨","🦷","🐾"]
 
 def _dinosaurs_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Джунглі + Рекс + кам'яні таблички — Крок 1 Dinosaurs.
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl_path = ROOT / "themes" / "dinosaurs_step1.html"
+    """Крок 1 Dinosaurs. Шаблон: reading_dino_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_dino_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="dinosaurs.png")
     srcs = _build_srcs(paths)
     tmpl = tmpl.replace("{uid}", uid)
     tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
@@ -666,11 +722,11 @@ def _dinosaurs_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> 
     return tmpl
 
 def _dinosaurs_step2_audio_html(path: "Path | None") -> str:
-    """Яйце + мама-динозавр — Крок 2 Dinosaurs.
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'"""
-    tmpl_path = ROOT / "themes" / "dinosaurs_step2.html"
+    """Крок 2 Dinosaurs. Шаблон: reading_dino_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_dino_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="dinosaurs.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -679,41 +735,39 @@ def _dinosaurs_step2_audio_html(path: "Path | None") -> str:
     else:
         audio_src = ""
     tmpl = tmpl.replace("'{audio_b64_src}'", f"'{audio_src}'")
-    tmpl = tmpl.replace('<div class="din2-choices"></div>',
-                        '<div class="din2-choices" style="display:none"></div>')
+    tmpl = tmpl.replace('<div class="dn2-choices"></div>',
+                        '<div class="dn2-choices" style="display:none"></div>')
     tmpl = tmpl.replace("{choices_js}", "[]").replace("'{target}'", "''")
     return tmpl
 
 def _dinosaurs_step3a_html(pairs: list) -> str:
-    """Яйця → динозаврята — Крок 3А Dinosaurs.
-    VARS: {pairs_js}, {dinos_js}"""
-    tmpl_path = ROOT / "themes" / "dinosaurs_step3a.html"
+    """Крок 3А Dinosaurs. Шаблон: reading_dino_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_dino_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    icons = [_DINOS_ICONS[i % len(_DINOS_ICONS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};", f"const pairs = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const dinos = {dinos_js};", f"const dinos = {json.dumps(icons)};")
+    tmpl = _embed_bg_images(tmpl, fallback="dinosaurs.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 
 def _dinosaurs_step3b_html(items: list, paths: list) -> str:
-    """Рекс полює на таблички — Крок 3Б Dinosaurs.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl_path = ROOT / "themes" / "dinosaurs_step3b.html"
+    """Крок 3Б Dinosaurs. Шаблон: reading_dino_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_dino_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="dinosaurs.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 _SPACE_SHIP_COLORS = ["#E53935","#1E88E5","#43A047","#FB8C00","#8E24AA","#00ACC1","#F4511E","#6D4C41"]
 
 def _space_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Космічна станція + Косміт — Крок 1 Space.
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl_path = ROOT / "themes" / "space_step1.html"
+    """Крок 1 Space. Шаблон: reading_space_step1_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_space_step1_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="space.png")
     srcs = _build_srcs(paths)
     tmpl = tmpl.replace("{uid}", uid)
     tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
@@ -722,11 +776,11 @@ def _space_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
     return tmpl
 
 def _space_step2_audio_html(path: "Path | None") -> str:
-    """Радіотелескоп + сигнал — Крок 2 Space.
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'"""
-    tmpl_path = ROOT / "themes" / "space_step2.html"
+    """Крок 2 Space. Шаблон: reading_space_step2_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_space_step2_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="space.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -741,46 +795,44 @@ def _space_step2_audio_html(path: "Path | None") -> str:
     return tmpl
 
 def _space_step3a_html(pairs: list) -> str:
-    """Стикування кораблів — Крок 3А Space.
-    VARS: {pairs_js}, {ships_js}"""
-    tmpl_path = ROOT / "themes" / "space_step3a.html"
+    """Крок 3А Space. Шаблон: reading_space_step3a_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_space_step3a_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    colors = [_SPACE_SHIP_COLORS[i % len(_SPACE_SHIP_COLORS)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};", f"const pairs = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const ships = {ships_js};", f"const ships = {json.dumps(colors)};")
+    tmpl = _embed_bg_images(tmpl, fallback="space.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 
 def _space_step3b_html(items: list, paths: list) -> str:
-    """Косміт збирає зорі — Крок 3Б Space.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl_path = ROOT / "themes" / "space_step3b.html"
+    """Крок 3Б Space. Шаблон: reading_space_step3b_template_v2.html"""
+    tmpl_path = ROOT / "themes" / "reading_space_step3b_template_v2.html"
     tmpl = tmpl_path.read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="space.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 _POLICE_BADGES = ["🚔","🚨","👮","🏅","⭐","🔒","📻","🦺","🔦","🛡️","📋","🚧"]
 
 def _police_step1_html(items: list, paths: list, uid: str, pause_ms: int) -> str:
-    """Поліційне місто — Крок 1 Police.
-    VARS: {srcs_js}, {items_js}, {uid} (у HTML id і JS), {pause_ms}"""
-    tmpl = (ROOT/"themes"/"police_step1.html").read_text(encoding="utf-8")
+    """Крок 1 Police. Шаблон: reading_police_step1_template_v2.html"""
+    tmpl = (ROOT/"themes"/"reading_police_step1_template_v2.html").read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="police.png")
     srcs = _build_srcs(paths)
     tmpl = tmpl.replace("{uid}", uid)
-    tmpl = tmpl.replace("const srcs = {srcs_js};",  f"const srcs = {json.dumps(srcs)};")
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const ms = {pause_ms};",    f"const ms = {pause_ms};")
+    tmpl = tmpl.replace("{srcs_js}",   json.dumps(srcs))
+    tmpl = tmpl.replace("{items_js}",  json.dumps(items))
+    tmpl = tmpl.replace("{pause_ms}",  str(pause_ms))
     return tmpl
 
 def _police_step2_audio_html(path: "Path | None") -> str:
-    """Рація — Крок 2 Police.
-    VARS: '{audio_b64_src}', {choices_js}, '{target}'"""
-    tmpl = (ROOT/"themes"/"police_step2.html").read_text(encoding="utf-8")
+    """Крок 2 Police. Шаблон: reading_police_step2_template_v2.html"""
+    tmpl = (ROOT/"themes"/"reading_police_step2_template_v2.html").read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="police.png")
     if path and Path(path).exists():
         with open(path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
         ext = Path(path).suffix.lower().lstrip(".")
@@ -788,48 +840,70 @@ def _police_step2_audio_html(path: "Path | None") -> str:
         audio_src = f"data:{mime};base64,{b64}"
     else:
         audio_src = ""
-    tmpl = tmpl.replace("const audioSrc = '{audio_b64_src}';", f"const audioSrc = '{audio_src}';")
+    tmpl = tmpl.replace("'{{audio_b64_src}}'", f"'{audio_src}'")
     tmpl = tmpl.replace('<div class="pl2-choices"></div>',
                         '<div class="pl2-choices" style="display:none"></div>')
-    tmpl = tmpl.replace("const choices = {choices_js};", "const choices = [];")
-    tmpl = tmpl.replace("const target = '{target}';", "const target = '';")
+    tmpl = tmpl.replace("{choices_js}", "[]").replace("'{{target}}'", "''")
     return tmpl
 
 def _police_step3a_html(pairs: list) -> str:
-    """Картотека злочинців — Крок 3А Police.
-    VARS: {pairs_js}, {badges_js}"""
-    tmpl = (ROOT/"themes"/"police_step3a.html").read_text(encoding="utf-8")
+    """Крок 3А Police. Шаблон: reading_police_step3a_template_v2.html"""
+    tmpl = (ROOT/"themes"/"reading_police_step3a_template_v2.html").read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
-    badges = [_POLICE_BADGES[i % len(_POLICE_BADGES)] for i in range(len(pairs))]
-    tmpl = tmpl.replace("const pairs = {pairs_js};",   f"const pairs = {json.dumps(pairs)};")
-    tmpl = tmpl.replace("const badges = {badges_js};", f"const badges = {json.dumps(badges)};")
+    tmpl = _embed_bg_images(tmpl, fallback="police.png")
+    tmpl = tmpl.replace("{pairs_js}", json.dumps(pairs))
     return tmpl
 
 def _police_step3b_html(items: list, paths: list) -> str:
-    """Поліцейський патруль — Крок 3Б Police.
-    VARS: {items_js}, {srcs_js}"""
-    tmpl = (ROOT/"themes"/"police_step3b.html").read_text(encoding="utf-8")
+    """Крок 3Б Police. Шаблон: reading_police_step3b_template_v2.html"""
+    tmpl = (ROOT/"themes"/"reading_police_step3b_template_v2.html").read_text(encoding="utf-8")
     tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    tmpl = _embed_bg_images(tmpl, fallback="police.png")
     srcs = _build_srcs(paths)
-    tmpl = tmpl.replace("const items = {items_js};", f"const items = {json.dumps(items)};")
-    tmpl = tmpl.replace("const srcs = {srcs_js};",   f"const srcs  = {json.dumps(srcs)};")
+    tmpl = tmpl.replace("{items_js}", json.dumps(items))
+    tmpl = tmpl.replace("{srcs_js}",  json.dumps(srcs))
     return tmpl
 
 def _inject_minecraft_hotbar_css():
-    """Додає Minecraft hotbar стиль до Streamlit кнопок (для Крок 2)."""
+    """Minecraft-стиль для кнопок вибору (Крок 2). Глобальний inject."""
     st.markdown("""<style>
-.mc-hotbar .stButton>button {
-    width:82px!important;height:82px!important;
-    background:#757575!important;color:#FFD54F!important;
-    font-size:2.2rem!important;font-family:'Courier New',monospace!important;
-    font-weight:900!important;border-radius:0!important;
-    border:none!important;
-    box-shadow: inset 3px 3px 0 #9E9E9E, inset -3px -3px 0 #373737!important;
-    padding:0!important;line-height:1!important;
+/* Minecraft choice buttons — кам'яний блок */
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button,
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button:focus {
+    background: linear-gradient(160deg, #7C7C7C 0%, #575757 60%, #484848 100%) !important;
+    color: #FFD54F !important;
+    font-size: 2rem !important;
+    font-family: 'Courier New', monospace !important;
+    font-weight: 900 !important;
+    border-radius: 3px !important;
+    border: 2px solid #2a2a2a !important;
+    box-shadow:
+        inset 3px 3px 0 rgba(255,255,255,.22),
+        inset -3px -3px 0 rgba(0,0,0,.50),
+        0 6px 0 #1a1a1a !important;
+    min-height: 80px !important;
+    padding: 12px 8px !important;
+    text-shadow: 2px 2px 0 #000, 0 0 8px rgba(255,213,79,.4) !important;
+    letter-spacing: 1px !important;
+    transition: none !important;
+    image-rendering: pixelated !important;
 }
-.mc-hotbar .stButton>button:hover {
-    background:#BDBDBD!important;color:#3b2c15!important;
-    box-shadow: inset 0 0 0 3px #FFD700, inset 3px 3px 0 #ffffff66, inset -3px -3px 0 #00000044!important;
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button:hover {
+    background: linear-gradient(160deg, #9A9A9A 0%, #6F6F6F 60%, #5A5A5A 100%) !important;
+    box-shadow:
+        inset 3px 3px 0 rgba(255,255,255,.3),
+        inset -3px -3px 0 rgba(0,0,0,.35),
+        0 0 0 3px #FFD700,
+        0 6px 0 #1a1a1a !important;
+    color: #FFF176 !important;
+}
+div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] > button:active {
+    box-shadow:
+        inset -3px -3px 0 rgba(255,255,255,.1),
+        inset 3px 3px 0 rgba(0,0,0,.4),
+        0 2px 0 #1a1a1a !important;
+    transform: translateY(4px) !important;
+    background: linear-gradient(160deg, #575757 0%, #484848 100%) !important;
 }
 </style>""", unsafe_allow_html=True)
 
@@ -846,7 +920,7 @@ def autoplaylist_html(items: list, paths: list, uid: str = "pl", pause_ms: int =
         return _robots_step1_html(items, paths, uid, pause_ms)
     if theme_name == "fairies" and (ROOT/"themes"/"fairies_step1.html").exists():
         return _fairies_step1_html(items, paths, uid, pause_ms)
-    if theme_name == "dinosaurs" and (ROOT/"themes"/"dinosaurs_step1.html").exists():
+    if theme_name == "dinosaurs" and (ROOT/"themes"/"reading_dino_step1_template_v2.html").exists():
         return _dinosaurs_step1_html(items, paths, uid, pause_ms)
     if theme_name == "space" and (ROOT/"themes"/"space_step1.html").exists():
         return _space_step1_html(items, paths, uid, pause_ms)
@@ -942,58 +1016,131 @@ def preload_audio(items: list, lang: str, type_: str, ck: str) -> list:
 # Екран: Головна
 # ══════════════════════════════════════════════════════════════════════════
 
-def screen_home():
+
+# ══════════════════════════════════════════════════════════════════════════
+# Екран 1: Вибір мови
+# ══════════════════════════════════════════════════════════════════════════
+
+def screen_lang():
     t = T()
-    st.markdown(f'<div style="text-align:center;padding:16px 0 8px">'
-                f'<div style="font-size:5rem">{t["mascot"]}</div>'
-                f'<h1 class="kid-title">Вчимося читати!</h1>'
-                f'<p style="color:#888;font-size:1rem;margin:4px 0 0">Обери мову та розпочни!</p>'
-                f'</div>', unsafe_allow_html=True)
+    lang = st.session_state.get("lang", "")
 
-    st.markdown("### 🌍 Мова")
-    cols = st.columns(3)
-    for i,(k,lbl) in enumerate(LANG_LABELS.items()):
-        with cols[i]:
-            sel = st.session_state.get("lang")==k
-            if st.button(lbl,key=f"lang_{k}",use_container_width=True,type="primary" if sel else "secondary"):
-                st.session_state["lang"]=k; st.rerun()
+    st.markdown(
+        f'<div style="text-align:center;padding:16px 0 8px">'
+        f'<div style="font-size:5rem">{t["mascot"]}</div>'
+        f'<h1 class="kid-title">Вчимося читати!</h1>'
+        f'<p style="color:#888;font-size:1rem;margin:4px 0 0">'
+        f'Крок 1 — оберіть мову навчання</p>'
+        f'</div>', unsafe_allow_html=True)
 
-    lang = st.session_state.get("lang")
-    if not lang: st.info("👆 Обери мову!"); return
+    st.markdown("### 🌍 Оберіть мову")
+
+    lang_items = list(LANG_LABELS.items())
+    N = 4
+    for row_start in range(0, len(lang_items), N):
+        row = lang_items[row_start:row_start + N]
+        cols = st.columns(N)
+        for ci, (k, label) in enumerate(row):
+            color = LANG_COLORS.get(k, "#455A64")
+            with cols[ci]:
+                sel = (lang == k)
+                uid = f"lang-{k}"
+                st.markdown(
+                    f'<style>.cb-{uid}>div>button{{'
+                    f'border-radius:14px!important;width:100%!important;'
+                    f'font-family:Nunito,sans-serif!important;font-weight:800!important;'
+                    f'font-size:.95rem!important;padding:14px 4px!important;'
+                    f'{"background:"+color+"!important;color:white!important;border:2.5px solid "+color+"!important;box-shadow:0 4px 14px rgba(0,0,0,.22)!important;transform:translateY(-2px)!important;" if sel else "background:white!important;color:#333!important;border:2px solid "+color+"!important;"}'
+                    f'}}</style><div class="cb-{uid}">',
+                    unsafe_allow_html=True)
+                if st.button(label, key=f"lang_{k}", use_container_width=True):
+                    st.session_state["lang"] = k
+                    st.rerun()
+                st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
+    if lang:
+        chosen = LANG_LABELS.get(lang, lang)
+        if st.button(f"Далі: {chosen}  →", type="primary",
+                     use_container_width=True, key="lang_next"):
+            st.session_state["screen"] = "setup"
+            st.rerun()
+
+# ══════════════════════════════════════════════════════════════════════════
+# Екран 2: Що вивчаємо + Тема
+# ══════════════════════════════════════════════════════════════════════════
+
+def screen_setup():
+    lang  = st.session_state.get("lang", "ru")
+    type_ = st.session_state.get("type", "")
+    theme = st.session_state.get("theme", "bugs")
+
+    if st.button("← Змінити мову", key="back_lang"):
+        st.session_state["screen"] = "home"; st.rerun()
+
+    chosen_lang = LANG_LABELS.get(lang, lang)
+    st.markdown(
+        f'<p style="text-align:center;color:#888;margin:4px 0 18px">'
+        f'Мова: <b>{chosen_lang}</b> &nbsp;|&nbsp; Крок 2 — що вивчаємо</p>',
+        unsafe_allow_html=True)
 
     st.markdown("### 📚 Що вивчаємо?")
-    types = {"letters":"🔤 Букви","syllables":"🔠 Склади","words":"📝 Слова"}
+    type_configs = {
+        "letters":   ("🔤", "Букви\nАлфавіт",   "#7B1FA2"),
+        "syllables": ("🔠", "Склади\nЗлиття",    "#E65100"),
+        "words":     ("📝", "Слова\nЧитання",    "#1565C0"),
+    }
     cols2 = st.columns(3)
-    for i,(k,lbl) in enumerate(types.items()):
+    for i, (k, (ico, label, color)) in enumerate(type_configs.items()):
         with cols2[i]:
-            sel = st.session_state.get("type")==k
-            if st.button(lbl,key=f"type_{k}",use_container_width=True,type="primary" if sel else "secondary"):
-                st.session_state["type"]=k; st.rerun()
-
-    if not st.session_state.get("type"): return
+            sel = (type_ == k)
+            uid = f"type-{k}"
+            st.markdown(
+                f'<style>.cb-{uid}>div>button{{'
+                f'border-radius:14px!important;width:100%!important;'
+                f'font-family:Nunito,sans-serif!important;font-weight:800!important;'
+                f'font-size:.95rem!important;padding:16px 8px!important;'
+                f'white-space:pre-wrap!important;line-height:1.4!important;'
+                f'{"background:"+color+"!important;color:white!important;border:2.5px solid "+color+"!important;box-shadow:0 4px 14px rgba(0,0,0,.22)!important;transform:translateY(-2px)!important;" if sel else "background:white!important;color:#333!important;border:2px solid "+color+"!important;"}'
+                f'}}</style><div class="cb-{uid}">',
+                unsafe_allow_html=True)
+            if st.button(f"{ico}  {label}", key=f"type_{k}", use_container_width=True):
+                st.session_state["type"] = k; st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown("### 🎨 Тема")
     theme_list = list(THEMES.items())
-    # Row 1: first 4
-    row1 = st.columns(4)
-    for i,(k,td) in enumerate(theme_list[:4]):
-        with row1[i]:
-            sel = st.session_state.get("theme","bugs")==k
-            if st.button(td["label"],key=f"th_{k}",use_container_width=True,type="primary" if sel else "secondary"):
-                st.session_state["theme"]=k; st.rerun()
-    # Row 2: remaining
-    remaining = theme_list[4:]
-    if remaining:
-        row2 = st.columns(len(remaining))
-        for i,(k,td) in enumerate(remaining):
-            with row2[i]:
-                sel = st.session_state.get("theme","bugs")==k
-                if st.button(td["label"],key=f"th_{k}",use_container_width=True,type="primary" if sel else "secondary"):
-                    st.session_state["theme"]=k; st.rerun()
+    N_TH = 4
+    for row_start in range(0, len(theme_list), N_TH):
+        row = theme_list[row_start:row_start + N_TH]
+        cols = st.columns(N_TH)
+        for ci, (k, td) in enumerate(row):
+            with cols[ci]:
+                sel = (theme == k)
+                color = td["color"]
+                uid = f"th-{k}"
+                name = td["label"].split(" ", 1)[-1]
+                st.markdown(
+                    f'<style>.cb-{uid}>div>button{{'
+                    f'border-radius:14px!important;width:100%!important;'
+                    f'font-family:Nunito,sans-serif!important;font-weight:800!important;'
+                    f'font-size:.85rem!important;padding:12px 4px!important;'
+                    f'white-space:pre-wrap!important;line-height:1.4!important;'
+                    f'{"background:"+color+"!important;color:white!important;border:2.5px solid "+color+"!important;box-shadow:0 4px 14px rgba(0,0,0,.22)!important;transform:translateY(-2px)!important;" if sel else "background:white!important;color:#333!important;border:2px solid "+color+"!important;"}'
+                    f'}}</style><div class="cb-{uid}">',
+                    unsafe_allow_html=True)
+                if st.button(f'{td["mascot"]}\n{name}', key=f"th_{k}", use_container_width=True):
+                    st.session_state["theme"] = k; st.rerun()
+                st.markdown('</div>', unsafe_allow_html=True)
 
-    st.markdown("---")
-    if st.button("▶ Обрати урок!",type="primary",use_container_width=True,key="go_picker"):
-        st.session_state["screen"]="picker"; st.rerun()
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
+    if type_:
+        if st.button("▶  Обрати урок!", type="primary",
+                     use_container_width=True, key="go_picker"):
+            st.session_state["screen"] = "picker"; st.rerun()
+    else:
+        st.info("👆 Оберіть, що вивчаємо, щоб продовжити.")
+
 
 # ══════════════════════════════════════════════════════════════════════════
 # Екран: Вибір уроку
@@ -1007,7 +1154,7 @@ def screen_picker():
     df = load_data(lang, type_)
     if df.empty:
         st.error("❌ Дані не знайдено. Перевір файл data/reading_kids.xlsx")
-        if st.button("← Назад"): st.session_state["screen"]="home"; st.rerun()
+        if st.button("← Назад"): st.session_state["screen"]="setup"; st.rerun()
         return
 
     lessons   = sorted(df["lesson_id"].unique())
@@ -1039,7 +1186,113 @@ def screen_picker():
 
     st.markdown("---")
     if st.button("← Назад",key="picker_back"):
-        st.session_state["screen"]="home"; st.rerun()
+        st.session_state["screen"]="setup"; st.rerun()
+
+# ══════════════════════════════════════════════════════════════════════════
+# Крок 3: Гра «Знайди однакові картки» (Memory)
+# ══════════════════════════════════════════════════════════════════════════
+
+def _memory_game_html(top_cards: list, bot_cards: list, srcs_dict: dict,
+                      theme_color: str, theme_mascot: str) -> str:
+    """Рендерить шаблон memory_game.html."""
+    tmpl_path = ROOT / "themes" / "memory_game.html"
+    tmpl = tmpl_path.read_text(encoding="utf-8")
+    tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+
+    all_texts = [c["text"] for c in top_cards + bot_cards]
+    max_len = max((len(t) for t in all_texts), default=1)
+    if max_len <= 2:
+        font_size = "2.2rem"
+    elif max_len <= 5:
+        font_size = "1.5rem"
+    else:
+        font_size = "1.1rem"
+
+    n_pairs  = len(top_cards)
+    row_cols = str(min(n_pairs, 4))
+    theme_name = st.session_state.get("theme", "bugs")
+    bg_src   = _get_theme_bg_src(theme_name)
+
+    tmpl = tmpl.replace("{top_js}",      json.dumps(top_cards, ensure_ascii=False))
+    tmpl = tmpl.replace("{bot_js}",      json.dumps(bot_cards, ensure_ascii=False))
+    tmpl = tmpl.replace("{srcs_js}",     json.dumps(srcs_dict))
+    tmpl = tmpl.replace("{n_pairs}",     str(n_pairs))
+    tmpl = tmpl.replace("{row_cols}",    row_cols)
+    tmpl = tmpl.replace("{theme_color}", theme_color)
+    tmpl = tmpl.replace("{theme_mascot}",theme_mascot)
+    tmpl = tmpl.replace("{font_size}",   font_size)
+    tmpl = tmpl.replace("{bg_src}",      bg_src)
+    return tmpl
+
+
+def do_memory_game() -> bool:
+    """Крок 4: Memory-гра «З'єднай пари».
+    Зверху — всі фрази уроку (видимі), знизу — ті ж фрази перемішані.
+    Повертає True коли гравець натиснув «Далі».
+    """
+    lang   = st.session_state["lang"]
+    type_  = st.session_state["type"]
+    rows   = st.session_state["lesson_rows"]
+
+    td          = THEMES.get(st.session_state.get("theme", "bugs"), THEMES["bugs"])
+    theme_color = td.get("color", "#6A1B9A")
+    mascot      = td.get("mascot", "🎮")
+
+    MAX_PAIRS = 8
+    import random as _rnd
+
+    # стабільні seed-и за ключем уроку
+    seed_base = f"mem_seed_{st.session_state.get('lesson_id','')}"
+    if seed_base not in st.session_state:
+        st.session_state[seed_base] = _rnd.randint(0, 9999)
+    seed = st.session_state[seed_base]
+
+    # ── підготовка карток ─────────────────────────────────────────────
+    if type_ == "letters":
+        pairs  = get_pairs(rows, lang)[:MAX_PAIRS]
+        items_top = [p[0] for p in pairs]   # верхній регістр (зверху)
+        items_bot = [p[1] for p in pairs]   # нижній регістр (знизу)
+        # аудіо — для верхнього регістру (pid = індекс пари)
+        ck    = f"mem_audio_{lang}_{''.join(items_top[:4])}"
+        paths = preload_audio(items_top, lang, type_, ck)
+    else:
+        items = get_items(rows, lang, type_)[:MAX_PAIRS]
+        items_top = items[:]
+        items_bot = items[:]
+        ck    = f"mem_audio_{lang}_{''.join(items[:4])}"
+        paths = preload_audio(items, lang, type_, ck)
+
+    if not items_top:
+        return True
+
+    srcs   = _build_srcs(paths)
+    srcs_d = {i: srcs[i] for i in range(len(srcs))}
+
+    # top — перемішуємо seed
+    _rnd.seed(seed)
+    top_order = list(range(len(items_top)))
+    _rnd.shuffle(top_order)
+    top_cards = [{"text": items_top[i], "pid": i} for i in top_order]
+
+    # bot — перемішуємо seed+1 (інший порядок)
+    _rnd.seed(seed + 1)
+    bot_order = list(range(len(items_bot)))
+    _rnd.shuffle(bot_order)
+    bot_cards = [{"text": items_bot[i], "pid": i} for i in bot_order]
+
+    html   = _memory_game_html(top_cards, bot_cards, srcs_d, theme_color, mascot)
+    n_rows = ((len(top_cards) + 3) // 4) * 2   # два розділи
+    height = max(400, n_rows * 120 + 160)
+    components.html(html, height=height, scrolling=False)
+
+    if st.button("✅ Знайшов усі пари! Далі →",
+                 type="primary", use_container_width=True, key="mem_done"):
+        if not st.session_state.get("mem_stars_given"):
+            st.session_state["stars"] = st.session_state.get("stars", 0) + 2
+            st.session_state["mem_stars_given"] = True
+        return True
+    return False
+
 
 # ══════════════════════════════════════════════════════════════════════════
 # Крок 1: Слухай і повторюй
@@ -1057,9 +1310,9 @@ def do_step1() -> bool:
     paths = preload_audio(items, lang, type_, ck)
 
     st.markdown('<div class="kid-card">'
-                '<div style="font-size:2rem">🎧 Послухай і повтори!</div>'
+                '<div style="font-size:2rem">🎧 Listen & repeat!</div>'
                 '<div style="color:#888;font-size:1rem;margin-top:6px">'
-                'Натисни ▶ Грати, слухай кожен звук і повторюй вголос</div>'
+                'Press ▶ Play · listen · repeat aloud 🗣</div>'
                 '</div>', unsafe_allow_html=True)
 
     theme_name = st.session_state.get("theme", "bugs")
@@ -1069,7 +1322,7 @@ def do_step1() -> bool:
                     height=height, scrolling=not themed)
 
     st.markdown('<div style="height:8px"></div>', unsafe_allow_html=True)
-    if st.button("✅ Я повторив! Далі →",type="primary",use_container_width=True,key="s1_done"):
+    if st.button("✅ Done! Next →",type="primary",use_container_width=True,key="s1_done"):
         st.session_state["stars"] = st.session_state.get("stars",0)+1
         return True
     return False
@@ -1101,7 +1354,7 @@ def do_step2() -> bool:
         emoji = "🎉" if pct>=70 else "👍"
         st.markdown(f'<div class="kid-card celebrate">'
                     f'<div style="font-size:3rem">{emoji}</div>'
-                    f'<div style="font-size:2.5rem;font-weight:800">{score}/{len(queue)} правильно!</div>'
+                    f'<div style="font-size:2.5rem;font-weight:800">{score}/{len(queue)} correct!</div>'
                     f'<div style="font-size:1.5rem;color:{t["color"]};margin-top:6px">{pct}%</div>'
                     f'</div>', unsafe_allow_html=True)
         if not st.session_state.get("s2_bdone"):
@@ -1110,7 +1363,7 @@ def do_step2() -> bool:
             st.session_state["s2_bdone"] = True
         st.markdown(f'<div style="text-align:center;font-size:2rem">{"⭐"*st.session_state.get("stars",0)}</div>',
                     unsafe_allow_html=True)
-        if st.button("✅ Далі →",type="primary",use_container_width=True,key="s2_done"):
+        if st.button("✅ Next →",type="primary",use_container_width=True,key="s2_done"):
             return True
         return False
 
@@ -1133,14 +1386,14 @@ def do_step2() -> bool:
     path = st.session_state[ak]
 
     st.markdown(f'<div class="kid-card">'
-                f'<div style="font-size:1.5rem">🎯 Послухай і знайди!</div>'
+                f'<div style="font-size:1.5rem">🎯 Listen & find!</div>'
                 f'<div style="color:{t["color"]};font-size:1.2rem;font-weight:800;margin-top:4px">'
                 f'{ptr+1} / {len(queue)}</div></div>', unsafe_allow_html=True)
 
     if last:
         status,prev = last
-        if status=="correct": st.success(f"✓ Правильно! {t['win']}")
-        else: st.error(f"✗ Неправильно. Правильна: **{prev}**")
+        if status=="correct": st.success(f"✓ Correct! {t['win']}")
+        else: st.error(f"✗ Wrong. Answer: **{prev}**")
         st.session_state["s2_last"]=None
 
     theme_name = st.session_state.get("theme","bugs")
@@ -1150,7 +1403,6 @@ def do_step2() -> bool:
         # Minecraft: chest + диск-програвач
         components.html(_minecraft_step2_audio_html(path), height=640)
         _inject_minecraft_hotbar_css()
-        st.markdown('<div class="mc-hotbar">', unsafe_allow_html=True)
         cols = st.columns(len(choices))
         for i,ch in enumerate(choices):
             with cols[i]:
@@ -1160,7 +1412,6 @@ def do_step2() -> bool:
                     st.session_state["s2_ptr"]   = ptr+1
                     st.session_state["s2_last"]  = ("correct" if ok else "wrong", target)
                     st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
     elif theme_name == "bugs" and (ROOT/"themes"/"bugs_step2.html").exists():
         # Bugs: квітка + бджілка + стільникова кнопка
         components.html(_bugs_step2_audio_html(path), height=640)
@@ -1197,7 +1448,7 @@ def do_step2() -> bool:
                     st.session_state["s2_ptr"]   = ptr+1
                     st.session_state["s2_last"]  = ("correct" if ok else "wrong", target)
                     st.rerun()
-    elif theme_name == "dinosaurs" and (ROOT/"themes"/"dinosaurs_step2.html").exists():
+    elif theme_name == "dinosaurs" and (ROOT/"themes"/"reading_dino_step2_template_v2.html").exists():
         components.html(_dinosaurs_step2_audio_html(path), height=640)
         cols = st.columns(len(choices))
         for i,ch in enumerate(choices):
@@ -1288,7 +1539,7 @@ def do_step3_letters() -> bool:
             st.session_state["s3a_mc_shown"] = True
         pair_list = [[u, l] for u, l in pairs]
         components.html(_minecraft_step3a_html(pair_list), height=660, scrolling=False)
-        if st.button("✅ З'єднав усі пари! Далі →", type="primary",
+        if st.button("✅ Done! Next →", type="primary",
                      use_container_width=True, key="s3_done"):
             if not st.session_state.get("s3_bdone"):
                 st.session_state["stars"] = st.session_state.get("stars",0)+2
@@ -1299,7 +1550,7 @@ def do_step3_letters() -> bool:
     if theme_name == "bugs" and (ROOT/"themes"/"bugs_step3.html").exists():
         pair_list = [[u, l] for u, l in pairs]
         components.html(_bugs_step3a_html(pair_list), height=660, scrolling=False)
-        if st.button("✅ З'єднала всі пари! Далі →", type="primary",
+        if st.button("✅ Done! Next →", type="primary",
                      use_container_width=True, key="s3_done"):
             if not st.session_state.get("s3_bdone"):
                 st.session_state["stars"] = st.session_state.get("stars",0)+2
@@ -1329,7 +1580,7 @@ def do_step3_letters() -> bool:
             return True
         return False
 
-    if theme_name == "dinosaurs" and (ROOT/"themes"/"dinosaurs_step3a.html").exists():
+    if theme_name == "dinosaurs" and (ROOT/"themes"/"reading_dino_step3a_template_v2.html").exists():
         pair_list = [[u, l] for u, l in pairs]
         components.html(_dinosaurs_step3a_html(pair_list), height=660, scrolling=False)
         if st.button("✅ З'єднав усі пари! Далі →", type="primary",
@@ -1353,7 +1604,7 @@ def do_step3_letters() -> bool:
     if theme_name == "police" and (ROOT/"themes"/"police_step3a.html").exists():
         pair_list = [[u, l] for u, l in pairs]
         components.html(_police_step3a_html(pair_list), height=660, scrolling=False)
-        if st.button("✅ Впізнав усіх! Далі →", type="primary",
+        if st.button("✅ Done! Next →", type="primary",
                      use_container_width=True, key="s3_done"):
             if not st.session_state.get("s3_bdone"):
                 st.session_state["stars"] = st.session_state.get("stars",0)+2
@@ -1364,14 +1615,14 @@ def do_step3_letters() -> bool:
     if len(matched)>=len(pairs):
         st.markdown('<div class="kid-card celebrate">'
                     '<div style="font-size:3.5rem">🎉</div>'
-                    '<div style="font-size:2.5rem;font-weight:800">Всі пари знайдено!</div>'
+                    '<div style="font-size:2.5rem;font-weight:800">All pairs matched!</div>'
                     '</div>', unsafe_allow_html=True)
         if not st.session_state.get("s3_bdone"):
             st.session_state["stars"]=st.session_state.get("stars",0)+2
             st.session_state["s3_bdone"]=True
         st.markdown(f'<div style="text-align:center;font-size:2rem">{"⭐"*st.session_state.get("stars",0)}</div>',
                     unsafe_allow_html=True)
-        if st.button("✅ Далі →",type="primary",use_container_width=True,key="s3_done"):
+        if st.button("✅ Next →",type="primary",use_container_width=True,key="s3_done"):
             return True
         return False
 
@@ -1387,9 +1638,9 @@ def do_step3_letters() -> bool:
     pair_map = {up:lo for up,lo in pairs}
 
     st.markdown('<div class="kid-card">'
-                '<div style="font-size:1.5rem">🔗 З\'єднай пари!</div>'
+                '<div style="font-size:1.5rem">🔗 Match pairs!</div>'
                 '<div style="color:#888;font-size:1rem;margin-top:4px">'
-                'Натисни велику літеру, потім маленьку</div>'
+                'Tap uppercase, then tap lowercase</div>'
                 '</div>', unsafe_allow_html=True)
 
     if matched:
@@ -1403,9 +1654,9 @@ def do_step3_letters() -> bool:
     rem_up = [u for u in uppers if u not in matched]
     rem_lo = [l for l in lowers if l not in matched.values()]
 
-    if selected: st.info(f"Обрано: **{selected}** → тепер натисни маленьку!")
+    if selected: st.info(f"Selected: **{selected}** → tap lowercase!")
 
-    st.markdown("**🔠 Великі:**")
+    st.markdown("**🔠 Uppercase:**")
     n=len(rem_up)
     if n:
         cols=st.columns(min(n,6))
@@ -1416,7 +1667,7 @@ def do_step3_letters() -> bool:
                              type="primary" if is_sel else "secondary"):
                     st.session_state["s3_sel"]=None if is_sel else up; st.rerun()
 
-    st.markdown("**🔡 Маленькі:**")
+    st.markdown("**🔡 Lowercase:**")
     m=len(rem_lo)
     if m:
         cols=st.columns(min(m,6))
@@ -1424,7 +1675,7 @@ def do_step3_letters() -> bool:
             with cols[i%min(m,6)]:
                 if st.button(lo,key=f"s3l_{lo}",use_container_width=True):
                     if not selected:
-                        st.warning("Спочатку натисни велику літеру!")
+                        st.warning("Tap an uppercase letter first!")
                     elif lo==pair_map.get(selected):
                         matched[selected]=lo
                         st.session_state["s3_matched"]=matched
@@ -1435,7 +1686,7 @@ def do_step3_letters() -> bool:
                         time.sleep(0.4)
                     else:
                         st.session_state.pop("s3_sel",None)
-                        st.error("✗ Спробуй ще!")
+                        st.error("✗ Try again!")
                         time.sleep(0.4)
                     st.rerun()
 
@@ -1623,7 +1874,7 @@ def do_step3_read() -> bool:
     elif theme_name == "fairies" and (ROOT/"themes"/"fairies_step3b.html").exists():
         # Fairies: фея збирає зорі
         components.html(_fairies_step3b_html(items, paths), height=640, scrolling=False)
-    elif theme_name == "dinosaurs" and (ROOT/"themes"/"dinosaurs_step3b.html").exists():
+    elif theme_name == "dinosaurs" and (ROOT/"themes"/"reading_dino_step3b_template_v2.html").exists():
         components.html(_dinosaurs_step3b_html(items, paths), height=640, scrolling=False)
     elif theme_name == "space" and (ROOT/"themes"/"space_step3b.html").exists():
         components.html(_space_step3b_html(items, paths), height=640, scrolling=False)
@@ -1633,16 +1884,16 @@ def do_step3_read() -> bool:
         # Стандартний CSS-грід
         st.markdown(
             f'<div class="kid-card">'
-            f'<div style="font-size:1.5rem">📖 Прочитай сам!</div>'
+            f'<div style="font-size:1.5rem">📖 Read aloud!</div>'
             f'<div style="color:#888;font-size:1rem;margin-top:4px">'
-            f'Натисни картку — почуєш звук. Прочитай вголос!</div>'
+            f'Tap a card to hear the sound. Read aloud!</div>'
             f'</div>',
             unsafe_allow_html=True,
         )
         height = min(160 + (len(items) // 4 + 1) * 130, 500)
         components.html(_step3_grid_html(items, paths, t), height=height, scrolling=False)
 
-    if st.button("✅ Прочитав всі! Далі →", type="primary",
+    if st.button("✅ Done! Next →", type="primary",
                  use_container_width=True, key="s3_done"):
         if not st.session_state.get("s3_bdone"):
             st.session_state["stars"] = st.session_state.get("stars",0)+2
@@ -1650,12 +1901,66 @@ def do_step3_read() -> bool:
         return True
     return False
 
+
+# ══════════════════════════════════════════════════════════════════════════
+# Крок 5: Гра «Зупини слово» (Ticker)
+# ══════════════════════════════════════════════════════════════════════════
+
+def _ticker_game_html(items: list, srcs: list,
+                      theme_color: str, theme_mascot: str) -> str:
+    """Рендерить шаблон ticker_game.html."""
+    tmpl_path = ROOT / "themes" / "ticker_game.html"
+    tmpl = tmpl_path.read_text(encoding="utf-8")
+    tmpl = tmpl.replace("{{", "{").replace("}}", "}")
+    theme_name = st.session_state.get("theme", "bugs")
+    bg_src     = _get_theme_bg_src(theme_name)
+    tmpl = tmpl.replace("{items_js}",     json.dumps(items, ensure_ascii=False))
+    tmpl = tmpl.replace("{srcs_js}",      json.dumps(srcs))
+    tmpl = tmpl.replace("{n_items}",      str(len(items)))
+    tmpl = tmpl.replace("{theme_color}",  theme_color)
+    tmpl = tmpl.replace("{theme_mascot}", theme_mascot)
+    tmpl = tmpl.replace("{bg_src}",       bg_src)
+    return tmpl
+
+
+def do_ticker_game() -> bool:
+    """Крок 5: Ticker-гра. Повертає True після натискання «Далі»."""
+    lang  = st.session_state["lang"]
+    type_ = st.session_state["type"]
+    rows  = st.session_state["lesson_rows"]
+
+    td          = THEMES.get(st.session_state.get("theme", "bugs"), THEMES["bugs"])
+    theme_color = td.get("color", "#1565C0")
+    mascot      = td.get("mascot", "🎮")
+
+    items = get_items(rows, lang, type_)[:10]
+    if not items:
+        return True
+
+    ck    = f"tg_audio_{lang}_{type_}_{''.join(items[:3])}"
+    paths = preload_audio(items, lang, type_, ck)
+    srcs  = _build_srcs(paths)
+
+    html   = _ticker_game_html(items, srcs, theme_color, mascot)
+    height = 420
+    components.html(html, height=height, scrolling=False)
+
+    if st.button("✅ Знайшов усі слова! Далі →",
+                 type="primary", use_container_width=True, key="tg_done"):
+        if not st.session_state.get("tg_stars_given"):
+            st.session_state["stars"] = st.session_state.get("stars", 0) + 2
+            st.session_state["tg_stars_given"] = True
+        return True
+    return False
+
+
 def do_step3() -> bool:
     return do_step3_letters() if st.session_state.get("type")=="letters" else do_step3_read()
 
 
+
 # ══════════════════════════════════════════════════════════════════════════
-# Екран: Урок (кроки 1-3 + фініш)
+# Екран: Урок (5 кроків + фініш)
 # ══════════════════════════════════════════════════════════════════════════
 
 def screen_lesson():
@@ -1669,81 +1974,90 @@ def screen_lesson():
     inject_css()
 
     # ── header ──────────────────────────────────────────────────────────
-    type_label = {"letters": "Букви", "syllables": "Склади", "words": "Слова"}.get(type_, "")
+    type_label = {"letters":"Букви","syllables":"Склади","words":"Слова"}.get(type_,"")
     st.markdown(
         f'<div style="display:flex;align-items:center;justify-content:space-between;'
         f'padding:4px 0 10px">'
-        f'<span style="font-size:1.5rem">{t["mascot"]} Урок {lid} · {type_label}</span>'
-        f'<span style="font-size:1.5rem">{"⭐"*stars}</span>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+        f'<span style="font-size:1.3rem">{T()["mascot"]} Урок {lid} · {type_label}</span>'
+        f'<span style="font-size:1.3rem">{"⭐"*stars}</span>'
+        f'</div>', unsafe_allow_html=True)
 
-    step_labels = {1: "1. Слухай і повторюй", 2: "2. Послухай і знайди", 3: "3. З'єднай / Прочитай"}
+    TOTAL = 5
+    step_labels = {
+        1: "1. Слухай і повторюй",
+        2: "2. Слухай і знайди",
+        3: "3. З'єднай / Читай",
+        4: "4. Знайди пари (Memory)",
+        5: "5. Зупини слово",
+    }
     st.markdown(
         f'<div class="kid-card" style="margin-bottom:8px">'
-        f'<b style="font-size:1.2rem">{step_labels.get(step,"")}</b>'
-        f'<span style="float:right;color:#888;font-size:.9rem">Крок {step}/3</span>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+        f'<b style="font-size:1.1rem">{step_labels.get(step,"")}</b>'
+        f'<span style="float:right;color:#888;font-size:.85rem">Крок {min(step,TOTAL)} / {TOTAL}</span>'
+        f'</div>', unsafe_allow_html=True)
 
     # ── steps ────────────────────────────────────────────────────────────
     if step == 1:
         if do_step1():
-            st.session_state["step"] = 2
             for k in list(st.session_state.keys()):
-                if k.startswith("s2_"):
-                    del st.session_state[k]
-            st.rerun()
+                if k.startswith(("s1_","s2_")): del st.session_state[k]
+            st.session_state["step"] = 2; st.rerun()
 
     elif step == 2:
         if do_step2():
-            st.session_state["step"] = 3
             for k in list(st.session_state.keys()):
-                if k.startswith("s3_"):
-                    del st.session_state[k]
-            st.rerun()
+                if k.startswith(("s3_","s3a_")): del st.session_state[k]
+            st.session_state["step"] = 3; st.rerun()
 
     elif step == 3:
         if do_step3():
-            st.session_state["step"] = 4
+            for k in list(st.session_state.keys()):
+                if k.startswith(("mem_","mem_seed_")): del st.session_state[k]
+            st.session_state["step"] = 4; st.rerun()
+
+    elif step == 4:
+        if do_memory_game():
+            for k in list(st.session_state.keys()):
+                if k.startswith(("tg_",)): del st.session_state[k]
+            st.session_state["step"] = 5; st.rerun()
+
+    elif step == 5:
+        if do_ticker_game():
             completed = st.session_state.get("completed_lessons", set())
             completed.add(lid)
             st.session_state["completed_lessons"] = completed
-            st.rerun()
+            st.session_state["step"] = 6; st.rerun()
 
-    elif step == 4:
-        # ── finish screen ────────────────────────────────────────────────
+    elif step >= 6:
+        # ── finish ───────────────────────────────────────────────────────
         final_stars = st.session_state.get("stars", 0)
+        t2 = T()
         st.markdown(
-            f'<div class="kid-card celebrate" style="text-align:center;padding:30px">'
-            f'<div style="font-size:4rem">{t["win"]}</div>'
+            f'<div class="kid-card" style="text-align:center;padding:30px">'
+            f'<div style="font-size:4rem">{t2["win"]}</div>'
             f'<h2 style="margin:8px 0">Урок завершено!</h2>'
-            f'<div style="font-size:2rem">{"⭐" * final_stars}</div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-        cols = st.columns(2)
-        with cols[0]:
-            if st.button("🔄 Ще раз", use_container_width=True):
+            f'<div style="font-size:2rem">{"⭐"*final_stars}</div>'
+            f'</div>', unsafe_allow_html=True)
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("🔄 Ще раз", use_container_width=True, key="fin_again"):
                 for k in list(st.session_state.keys()):
-                    if k.startswith(("s1_","s2_","s3_")):
+                    if k.startswith(("s1_","s2_","s3_","s3a_","mem_","tg_","apl_")):
                         del st.session_state[k]
-                st.session_state.update({"step": 1, "stars": 0})
-                st.rerun()
-        with cols[1]:
-            if st.button("📚 Вибрати урок", use_container_width=True, type="primary"):
-                st.session_state["screen"] = "picker"
-                st.rerun()
+                # Скидаємо прапорці зірок — щоб можна було заробити знову
+                for flag in ("s2_bdone","s3_bdone","mem_stars_given","tg_stars_given"):
+                    st.session_state.pop(flag, None)
+                st.session_state.update({"step":1,"stars":0}); st.rerun()
+        with c2:
+            if st.button("📚 До уроків", use_container_width=True,
+                         type="primary", key="fin_picker"):
+                st.session_state["screen"] = "picker"; st.rerun()
 
-    # ── back button ──────────────────────────────────────────────────────
-    if step <= 3:
+    # ── back ─────────────────────────────────────────────────────────────
+    if step <= 5:
         st.markdown("---")
         if st.button("← Назад до уроків", key="lesson_back"):
-            st.session_state["screen"] = "picker"
-            st.rerun()
-
+            st.session_state["screen"] = "picker"; st.rerun()
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -1751,20 +2065,18 @@ def screen_lesson():
 # ══════════════════════════════════════════════════════════════════════════
 
 def main():
-    st.set_page_config(page_title="Читаємо разом!", page_icon="📖", layout="centered")
-    inject_css()
-
-    if "screen" not in st.session_state:  st.session_state["screen"] = "home"
-    if "lang"   not in st.session_state:  st.session_state["lang"]   = "ru"
-    if "theme"  not in st.session_state:  st.session_state["theme"]  = "bugs"
-    if "type"   not in st.session_state:  st.session_state["type"]   = "syllables"
-
-    screen = st.session_state["screen"]
-    if   screen == "home":   screen_home()
-    elif screen == "picker": screen_picker()
-    elif screen == "lesson": screen_lesson()
+    screen = st.session_state.get("screen", "home")
+    if screen == "home":
+        screen_lang()
+    elif screen == "setup":
+        screen_setup()
+    elif screen == "picker":
+        screen_picker()
+    elif screen == "lesson":
+        screen_lesson()
     else:
-        st.session_state["screen"] = "home"; st.rerun()
+        screen_lang()
+
 
 if __name__ == "__main__":
     main()

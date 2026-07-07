@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Феї — Крок 3А «З'єднай пару»</title>
+<!-- INTEGRATION VARS: pairs_js, fairies_js -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#160029; }}
+
+  .fa3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    padding: 30px 26px;
+    overflow: hidden;
+    font-family: 'Nunito', -apple-system, system-ui, sans-serif;
+    user-select: none;
+  }}
+  .fa3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/fairies_garden.jpg"); background-size:cover; background-position:center; }}
+  .fa3-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      radial-gradient(120% 80% at 50% 46%, rgba(22,0,41,.30) 30%, rgba(22,0,41,.66) 100%),
+      linear-gradient(180deg, rgba(22,0,41,.55) 0%, rgba(22,0,41,.30) 40%, rgba(22,0,41,.60) 100%); }}
+
+  .fa3-corner {{ position:absolute; z-index:2; color:#FFE08A; opacity:.85; font-size:1.5rem; pointer-events:none; text-shadow:0 0 10px rgba(255,213,79,.7); }}
+  .fa3-corner.tl {{ left:22px; top:18px; }} .fa3-corner.tr {{ right:22px; top:18px; }}
+  .fa3-corner.bl {{ left:22px; bottom:18px; }} .fa3-corner.br {{ right:22px; bottom:18px; }}
+
+  .fa3-title {{ position:relative; z-index:3; text-align:center; margin:0 auto 22px; width:max-content; max-width:90%;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.25rem; letter-spacing:.5px; color:#FFE08A;
+    background:rgba(45,0,96,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    padding:9px 22px; border-radius:999px; border:2px solid rgba(206,147,216,.6); box-shadow:0 8px 24px rgba(0,0,0,.5); text-shadow:0 2px 6px rgba(0,0,0,.5); }}
+
+  .fa3-lines {{ position:absolute; inset:0; z-index:2; pointer-events:none; }}
+
+  .fa3-cols {{ position:relative; z-index:3; display:flex; justify-content:space-between; gap:40px; max-width:680px; margin:0 auto; }}
+  .fa3-col {{ display:flex; flex-direction:column; gap:18px; }}
+  .fa3-colhd {{ text-align:center; font-family:'Fredoka',sans-serif; font-size:.95rem; letter-spacing:1px; font-weight:600; color:#F3E5F5; margin-bottom:2px; text-shadow:0 2px 6px rgba(0,0,0,.6); }}
+
+  /* ---- crystal ---- */
+  .fa3-crys {{
+    position:relative; width:108px; height:100px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:#fff; font-family:'Fredoka',sans-serif; font-weight:600; font-size:2.6rem; line-height:1;
+    background: linear-gradient(158deg, #F39BFF 0%, #C158E8 44%, #7E22B4 100%);
+    clip-path: polygon(50% 0%, 100% 27%, 100% 73%, 50% 100%, 0% 73%, 0% 27%);
+    box-shadow: inset 0 3px 10px rgba(255,255,255,.5), inset 0 -12px 20px rgba(60,0,90,.45);
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(224,64,251,.4));
+    text-shadow:0 2px 7px rgba(74,20,140,.6);
+    transition: transform .12s, filter .2s, opacity .25s;
+  }}
+  .fa3-crys::before {{ content:""; position:absolute; left:0; right:0; top:0; height:48%;
+    background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events:none; }}
+  .fa3-crys .lt {{ position:relative; z-index:1; }}
+  .fa3-crys .ico {{ position:absolute; z-index:1; top:22px; right:24px; font-size:.8rem; opacity:.9; }}
+  .fa3-crys:hover:not(.matched) {{ transform: translateY(-2px); filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(224,64,251,.6)); }}
+  .fa3-crys.selected {{ animation: fa3-crack .45s ease; filter: drop-shadow(0 0 16px rgba(240,91,255,.9)) brightness(1.12); }}
+  @keyframes fa3-crack {{ 0%,100%{{transform:translateX(0)}} 25%{{transform:translateX(-5px) rotate(-2deg)}} 50%{{transform:translateX(5px) rotate(2deg)}} 75%{{transform:translateX(-3px)}} }}
+  .fa3-crys.shake {{ animation: fa3-shake .42s ease; }}
+  @keyframes fa3-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-9px)}} 40%{{transform:translateX(9px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .fa3-crys.matched {{ cursor:default; animation: fa3-break .55s ease forwards; }}
+  @keyframes fa3-break {{ 0%{{ transform:scale(1); opacity:1;}} 35%{{ transform:scale(1.2) rotate(-4deg);}} 60%{{ transform:scale(.9) rotate(4deg);}} 100%{{ transform:scale(1) rotate(0); opacity:.45; filter:grayscale(.4) drop-shadow(0 4px 10px rgba(0,0,0,.4));}} }}
+
+  /* ---- fairy card ---- */
+  .fa3-fairy {{
+    position:relative; width:134px; height:92px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    cursor:pointer; color:#6A1B9A; font-family:'Fredoka',sans-serif; font-weight:600; font-size:2.6rem; line-height:1;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFE6C0 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,.7), 0 6px 16px rgba(0,0,0,.4), 0 0 0 3px rgba(255,213,79,.55);
+    transition: transform .12s, box-shadow .15s, background .15s;
+  }}
+  .fa3-fairy .ico {{ font-size:1.8rem; }}
+  .fa3-fairy:hover:not(.matched) {{ transform: translateY(-3px); box-shadow: inset 0 2px 6px rgba(255,255,255,.7), 0 9px 18px rgba(0,0,0,.42), 0 0 0 3px rgba(255,213,79,.8); }}
+  .fa3-fairy.hide {{ animation: fa3-hide .32s ease; }}
+  @keyframes fa3-hide {{ 0%{{ transform:scale(.8);}} 100%{{ transform:scale(1);}} }}
+  .fa3-fairy.awake {{
+    background: linear-gradient(180deg,#FFFFFF,#FFEFFB); color:#C027E0;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,.8), 0 0 26px rgba(224,64,251,.8), 0 0 0 3px rgba(224,64,251,.7);
+    animation: fa3-bounce .55s cubic-bezier(.2,1.5,.4,1);
+  }}
+  @keyframes fa3-bounce {{ 0%{{transform:scale(.7)}} 55%{{transform:scale(1.12)}} 100%{{transform:scale(1)}} }}
+  .fa3-fairy .tick {{ position:absolute; top:-10px; right:-7px; width:27px; height:27px; border-radius:50%;
+    background:#E040FB; color:#fff; font-size:1rem; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 3px 0 #9C27B0, 0 4px 8px rgba(0,0,0,.35); }}
+  .fa3-fairy.matched {{ cursor:default; }}
+  .fa3-fairy.matched .tick {{ display:flex; }}
+
+  /* confetti + banner */
+  .fa3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .fa3-conf {{ position:absolute; top:-30px; font-size:1.7rem; will-change:transform; }}
+  .fa3-banner {{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#7B1FA2; font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.9rem; letter-spacing:.5px;
+    background:#fffdf5f2; padding:18px 34px; border-radius:40px; border:3px solid #FFD54F; white-space:nowrap;
+    box-shadow:0 0 34px rgba(224,64,251,.5), 0 10px 26px rgba(0,0,0,.4);
+  }}
+  .fa3-banner.show {{ animation: fa3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes fa3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="fa3" class="fa3">
+  <div class="fa3-bg"></div>
+  <div class="fa3-scrim"></div>
+
+  <div class="fa3-corner tl">&#10047;</div>
+  <div class="fa3-corner tr">&#10047;</div>
+  <div class="fa3-corner bl">&#10047;</div>
+  <div class="fa3-corner br">&#10047;</div>
+
+  <div class="fa3-title">&#10024; З'єднай кристал &#8594; фею</div>
+
+  <svg class="fa3-lines" preserveAspectRatio="none">
+    <line class="fa3-drag" stroke="#F8BBD0" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" style="display:none" />
+  </svg>
+
+  <div class="fa3-cols">
+    <div class="fa3-col fa3-crystals"><div class="fa3-colhd">&#128142; Кристали</div></div>
+    <div class="fa3-col fa3-fairies"><div class="fa3-colhd">&#129498; Феї</div></div>
+  </div>
+
+  <div class="fa3-fw"></div>
+  <div class="fa3-banner">&#10024; Всі феї розбуджені!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const pairs   = {pairs_js};
+  const fairies = {fairies_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('fa3');
+  if(!root) return;
+  const crysCol = root.querySelector('.fa3-crystals');
+  const fairCol = root.querySelector('.fa3-fairies');
+  const svg     = root.querySelector('.fa3-lines');
+  const dragLn  = root.querySelector('.fa3-drag');
+  const fwLayer = root.querySelector('.fa3-fw');
+  const banner  = root.querySelector('.fa3-banner');
+
+  function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+
+  const crysEls = {{}};
+  pairs.forEach(function(p){{
+    const e = document.createElement('div');
+    e.className = 'fa3-crys'; e.dataset.low = p[1];
+    e.innerHTML = '<span class="lt">' + p[0] + '</span><span class="ico">&#128142;</span>';
+    crysCol.appendChild(e); crysEls[p[1]] = e;
+  }});
+
+  const order = shuffle(pairs.map(function(_,i){{ return i; }}));
+  order.forEach(function(idx){{
+    const low = pairs[idx][1];
+    const emoji = (fairies && fairies[idx]) ? fairies[idx] : '';
+    const m = document.createElement('div');
+    m.className = 'fa3-fairy'; m.dataset.low = low;
+    m.innerHTML = '<span class="lt">' + low + '</span>' + (emoji ? '<span class="ico">' + emoji + '</span>' : '') + '<span class="tick">&#10003;</span>';
+    fairCol.appendChild(m);
+  }});
+
+  let selected = null, matched = 0;
+  const total = pairs.length;
+
+  function sizeSvg(){{ svg.setAttribute('width', root.clientWidth); svg.setAttribute('height', root.clientHeight); svg.setAttribute('viewBox','0 0 '+root.clientWidth+' '+root.clientHeight); }}
+  function centerOf(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return {{ x:r.left-s.left+r.width/2, y:r.top-s.top+r.height/2 }}; }}
+  function clearSelection(){{ if(selected){{ selected.classList.remove('selected'); selected=null; }} dragLn.style.display='none'; }}
+
+  function drawSolid(crys, fairy){{
+    const a=centerOf(crys), b=centerOf(fairy);
+    const ns='http://www.w3.org/2000/svg';
+    const ln=document.createElementNS(ns,'line');
+    ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y);
+    ln.setAttribute('stroke','#E040FB'); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round');
+    ln.setAttribute('stroke-dasharray','10 8'); ln.setAttribute('class','fa3-solid'); ln.dataset.low=crys.dataset.low;
+    const len=Math.hypot(b.x-a.x,b.y-a.y); ln.setAttribute('stroke-dashoffset',len);
+    svg.insertBefore(ln, dragLn);
+    ln.animate([{{strokeDashoffset:len}},{{strokeDashoffset:0}}],{{duration:420,easing:'ease-out',fill:'forwards'}});
+    setTimeout(function(){{ ln.setAttribute('stroke-dasharray','none'); }}, 440);
+  }}
+
+  function confetti(){{
+    const glyphs=['\u2728','\uD83E\uDDDA','\uD83D\uDCAB','\uD83C\uDF38','\uD83D\uDC8E'].concat(fairies||[]);
+    for(let i=0;i<32;i++){{
+      const c=document.createElement('div'); c.className='fa3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1700+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{ banner.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  crysCol.addEventListener('click', function(ev){{
+    const crys = ev.target.closest('.fa3-crys');
+    if(!crys || crys.classList.contains('matched')) return;
+    if(selected === crys){{ clearSelection(); return; }}
+    if(selected){{ selected.classList.remove('selected'); }}
+    selected = crys;
+    crys.classList.remove('selected'); void crys.offsetWidth; crys.classList.add('selected');
+    const a=centerOf(crys);
+    dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y);
+    dragLn.setAttribute('x2',a.x); dragLn.setAttribute('y2',a.y);
+    dragLn.style.display='';
+  }});
+
+  fairCol.addEventListener('click', function(ev){{
+    const fairy = ev.target.closest('.fa3-fairy');
+    if(!fairy || fairy.classList.contains('matched')) return;
+    if(!selected){{ fairy.classList.remove('hide'); void fairy.offsetWidth; fairy.classList.add('hide'); return; }}
+    if(fairy.dataset.low === selected.dataset.low){{
+      const crys = selected;
+      crys.classList.add('matched');
+      fairy.classList.add('matched','awake');
+      drawSolid(crys, fairy);
+      clearSelection(); matched++;
+      if(matched === total){{ setTimeout(finish, 520); }}
+    }} else {{
+      selected.classList.remove('shake'); void selected.offsetWidth; selected.classList.add('shake');
+      fairy.classList.remove('hide'); void fairy.offsetWidth; fairy.classList.add('hide');
+      clearSelection();
+    }}
+  }});
+
+  root.addEventListener('pointermove', function(ev){{
+    if(!selected) return;
+    const s=root.getBoundingClientRect();
+    dragLn.setAttribute('x2', ev.clientX - s.left);
+    dragLn.setAttribute('y2', ev.clientY - s.top);
+  }});
+
+  function relayout(){{
+    sizeSvg();
+    svg.querySelectorAll('.fa3-solid').forEach(function(ln){{
+      const crys=crysEls[ln.dataset.low];
+      const fairy=fairCol.querySelector('.fa3-fairy[data-low="'+CSS.escape(ln.dataset.low)+'"]');
+      if(crys && fairy){{ const a=centerOf(crys), b=centerOf(fairy); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); }}
+    }});
+    if(selected){{ const a=centerOf(selected); dragLn.setAttribute('x1',a.x); dragLn.setAttribute('y1',a.y); }}
+  }}
+  function init(){{ sizeSvg(); }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+  let rt=null; window.addEventListener('resize', function(){{ if(rt) clearTimeout(rt); rt=setTimeout(relayout,120); }});
+
+  let dash=0; setInterval(function(){{ if(dragLn.style.display!=='none'){{ dash-=1.2; dragLn.setAttribute('stroke-dashoffset',dash); }} }}, 40);
+}})();
+</script>
+</body>
+</html>

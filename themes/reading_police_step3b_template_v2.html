@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поліція — Крок 3Б «Прочитай сам»</title>
+<!-- INTEGRATION VARS: items_js, srcs_js -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .pb3 {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: 'Nunito', -apple-system, system-ui, sans-serif;
+    user-select: none;
+  }}
+  .pb3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/police_bg.jpg"); background-size:cover; background-position:center 36%; }}
+  .pb3-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background: linear-gradient(180deg, rgba(13,27,42,.32) 0%, rgba(13,27,42,0) 26%, rgba(13,27,42,.12) 58%, rgba(13,27,42,.46) 86%, rgba(13,27,42,.7) 100%); }}
+
+  /* road */
+  .pb3-road {{ position:absolute; left:0; right:0; bottom:0; height:74px; z-index:2; background:#263238; box-shadow: inset 0 6px 12px rgba(0,0,0,.5); }}
+  .pb3-road::before {{ content:""; position:absolute; left:0; right:0; top:34px; height:4px;
+    background: repeating-linear-gradient(90deg, #FFD54F 0 26px, transparent 26px 52px);
+    animation: pb3-road 1s linear infinite; }}
+  @keyframes pb3-road {{ to {{ background-position:-52px 0; }} }}
+
+  /* HUD */
+  .pb3-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(13,27,42,.6); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    padding:9px 22px; border-radius:999px; border:2px solid rgba(255,213,79,.6);
+    color:#FFD54F; font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.45rem; letter-spacing:1px; box-shadow:0 8px 24px rgba(0,0,0,.5); text-shadow:0 2px 6px rgba(0,0,0,.6); }}
+
+  /* sign field */
+  .pb3-field {{ position:absolute; left:0; right:0; top:74px; bottom:150px; z-index:3;
+    display:flex; flex-wrap:wrap; gap:20px 24px; align-content:center; justify-content:center; padding:0 46px; }}
+  .pb3-sign {{
+    position:relative; width:112px; height:120px;
+    display:flex; align-items:flex-start; justify-content:center;
+    cursor:pointer; transition: transform .15s; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5));
+  }}
+  .pb3-sign svg {{ position:absolute; inset:0; width:100%; height:100%; }}
+  .pb3-sign .lt {{ position:relative; z-index:2; margin-top:20px; color:#1A237E; font-family:'Fredoka',sans-serif; font-weight:700; font-size:2rem; line-height:1; }}
+  .pb3-sign:hover:not(.done) {{ transform: scale(1.06); }}
+  .pb3-sign.active .signplate {{ stroke:#1565C0; filter: drop-shadow(0 0 8px #42A5F5); }}
+  .pb3-sign.done .signplate {{ stroke:#4CAF50; fill:#E8F5E9; }}
+  .pb3-sign.done .lt {{ color:#1B5E20; }}
+  .pb3-sign .tick {{ position:absolute; top:16px; right:16px; z-index:3; color:#4CAF50; font-size:1.3rem; font-weight:900; opacity:0; }}
+  .pb3-sign.done .tick {{ opacity:1; }}
+
+  /* police car */
+  .pb3-car {{ position:absolute; bottom:42px; left:0; z-index:5; width:152px; height:74px;
+    transition: transform .6s cubic-bezier(.4,0,.3,1); transform: translateX(10px); filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }}
+  .pb3-beam {{ animation: pb3-flash .5s steps(1,end) infinite; }}
+  .pb3-beam.b {{ animation-delay:.25s; }}
+  @keyframes pb3-flash {{ 0%,49%{{ opacity:1;}} 50%,100%{{ opacity:.2;}} }}
+  .pb3-wheel {{ transform-origin:center; transform-box: fill-box; }}
+  .pb3-car.move .pb3-wheel {{ animation: pb3-spin .4s linear infinite; }}
+  @keyframes pb3-spin {{ to {{ transform: rotate(360deg); }} }}
+
+  /* station (finish) */
+  .pb3-station {{ position:absolute; right:8px; bottom:42px; z-index:4; width:130px; height:120px; opacity:0; visibility:hidden; transition: opacity .5s; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }}
+  .pb3-station.show {{ visibility:visible; opacity:1; }}
+
+  .pb3-fw {{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }}
+  .pb3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
+  .pb3-banner {{
+    position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) scale(0);
+    z-index:9; color:#0D1B2A; font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.55rem; letter-spacing:.5px; text-align:center;
+    background:#FFF9C4; padding:16px 28px; border-radius:14px; border:3px solid #FFD54F; white-space:nowrap;
+    box-shadow:0 0 30px rgba(255,213,79,.5), 0 10px 24px rgba(0,0,0,.5);
+  }}
+  .pb3-banner.show {{ animation: pb3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
+  @keyframes pb3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
+</style>
+</head>
+<body>
+
+<div id="pb3" class="pb3">
+  <div class="pb3-bg"></div>
+  <div class="pb3-scrim"></div>
+
+  <div class="pb3-hud"><span class="pb3-prog">&#128660; 0 / 0</span></div>
+
+  <div class="pb3-field"></div>
+
+  <div class="pb3-road"></div>
+
+  <svg class="pb3-car" viewBox="0 0 150 74" aria-hidden="true">
+    <defs>
+      <linearGradient id="pb3body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1976D2"/><stop offset="100%" stop-color="#1565C0"/></linearGradient>
+      <radialGradient id="pb3win" cx="40%" cy="30%" r="80%"><stop offset="0%" stop-color="#B3E5FC"/><stop offset="100%" stop-color="#0D47A1"/></radialGradient>
+      <radialGradient id="pb3wh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#90A4AE"/><stop offset="55%" stop-color="#37474F"/><stop offset="100%" stop-color="#101418"/></radialGradient>
+    </defs>
+    <rect class="pb3-beam"   x="58" y="6"  width="14" height="9" rx="2" fill="#F44336"/>
+    <rect class="pb3-beam b" x="74" y="6"  width="14" height="9" rx="2" fill="#2196F3"/>
+    <rect x="58" y="13" width="30" height="4" rx="1" fill="#263238"/>
+    <path d="M34 44 L48 22 L104 22 L120 44 Z" fill="url(#pb3body)"/>
+    <path d="M52 26 L80 26 L80 42 L42 42 Z" fill="url(#pb3win)"/>
+    <path d="M84 26 L102 26 L114 42 L84 42 Z" fill="url(#pb3win)"/>
+    <rect x="10" y="40" width="130" height="22" rx="8" fill="url(#pb3body)"/>
+    <rect x="10" y="49" width="130" height="6" fill="#fff"/>
+    <path d="M75 44 l2 4 l5 0 l-4 3 l1.5 5 l-4.5 -3 l-4.5 3 l1.5 -5 l-4 -3 l5 0 Z" fill="#FFD54F"/>
+    <circle class="pb3-wheel" cx="44" cy="62" r="11" fill="url(#pb3wh)"/><circle cx="44" cy="62" r="4" fill="#546E7A"/>
+    <circle class="pb3-wheel" cx="110" cy="62" r="11" fill="url(#pb3wh)"/><circle cx="110" cy="62" r="4" fill="#546E7A"/>
+    <circle cx="138" cy="48" r="4" fill="#FFF9C4"/>
+  </svg>
+
+  <svg class="pb3-station" viewBox="0 0 130 120" aria-hidden="true">
+    <defs><linearGradient id="pb3stn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#37474F"/><stop offset="100%" stop-color="#263238"/></linearGradient></defs>
+    <rect x="14" y="44" width="102" height="72" rx="3" fill="url(#pb3stn)" stroke="#546E7A"/>
+    <rect x="50" y="80" width="30" height="36" fill="#0D1B2A"/>
+    <rect x="24" y="56" width="18" height="16" fill="#FFD54F" opacity="0.8"/>
+    <rect x="88" y="56" width="18" height="16" fill="#FFD54F" opacity="0.8"/>
+    <rect x="14" y="36" width="102" height="10" fill="#1565C0"/>
+    <text x="65" y="44" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold" font-family="sans-serif">ПОЛІЦІЯ</text>
+    <line x1="65" y1="36" x2="65" y2="10" stroke="#90A4AE" stroke-width="2"/>
+    <path d="M65 10 L90 16 L65 22 Z" fill="#F44336"/>
+  </svg>
+
+  <div class="pb3-fw"></div>
+  <div class="pb3-banner">&#127941; Патруль завершено!<br>Місто в безпеці!</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const items = {items_js};
+  const srcs  = {srcs_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('pb3');
+  if(!root) return;
+  const field = root.querySelector('.pb3-field');
+  const car   = root.querySelector('.pb3-car');
+  const station = root.querySelector('.pb3-station');
+  const prog  = root.querySelector('.pb3-prog');
+  const banner= root.querySelector('.pb3-banner');
+  const fwLayer = root.querySelector('.pb3-fw');
+  const audio = new Audio();
+
+  function signSVG(){{
+    return '<svg viewBox="0 0 110 118" preserveAspectRatio="xMidYMid meet">' +
+      '<rect x="52" y="60" width="6" height="56" fill="#607D8B"/>' +
+      '<ellipse cx="55" cy="116" rx="16" ry="4" fill="#37474F"/>' +
+      '<rect class="signplate" x="12" y="10" width="86" height="56" rx="8" fill="#ffffff" stroke="#F44336" stroke-width="3"/>' +
+      '</svg>';
+  }}
+
+  const signs = items.map(function(w,i){{
+    const el = document.createElement('div');
+    el.className = 'pb3-sign'; el.dataset.idx = i;
+    el.innerHTML = signSVG() + '<span class="lt">' + w + '</span><span class="tick">&#10003;</span>';
+    field.appendChild(el);
+    return el;
+  }});
+
+  let doneCount = 0, busy = false;
+  const CAR_W = 150;
+  let curX = 10;
+
+  function setProg(){{ prog.innerHTML = '\uD83D\uDE94 ' + doneCount + ' / ' + items.length; }}
+  function signX(el){{ const r=el.getBoundingClientRect(), s=root.getBoundingClientRect(); return (r.left-s.left)+r.width/2 - CAR_W/2; }}
+
+  function moveTo(x, cb){{
+    car.classList.add('move');
+    curX = x;
+    car.style.transform = 'translateX(' + x + 'px)';
+    setTimeout(function(){{ car.classList.remove('move'); cb(); }}, 620);
+  }}
+
+  function confetti(){{
+    const glyphs=['\uD83D\uDE94','\uD83C\uDFC5','\u2B50','\uD83D\uDEA8','\uD83D\uDC6E'];
+    for(let i=0;i<30;i++){{
+      const c=document.createElement('div'); c.className='pb3-conf';
+      c.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; fwLayer.appendChild(c);
+      const dur=1800+Math.random()*1400, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*700,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+800);
+    }}
+  }}
+
+  function finish(){{
+    station.classList.add('show');
+    car.classList.add('move');
+    car.style.transform = 'translateX(' + (root.clientWidth - 150) + 'px)';
+    setTimeout(function(){{ car.classList.remove('move'); banner.classList.add('show'); confetti(); }}, 700);
+  }}
+
+  signs.forEach(function(el){{
+    el.addEventListener('click', function(){{
+      if(busy || el.classList.contains('done')) return;
+      busy = true;
+      const i = +el.dataset.idx;
+      el.classList.add('active');
+      moveTo(signX(el), function(){{
+        const src = srcs[i];
+        if(src){{ try {{ audio.src = src; audio.currentTime = 0; const p = audio.play(); if(p&&p.catch)p.catch(function(){{}}); }} catch(e){{}} }}
+        el.classList.remove('active');
+        el.classList.add('done');
+        doneCount++; setProg();
+        busy = false;
+        if(doneCount === items.length){{ busy = true; setTimeout(finish, 400); }}
+      }});
+    }});
+  }});
+
+  function init(){{ setProg(); curX = 10; car.style.transform = 'translateX(10px)'; }}
+  if(document.readyState === 'complete'){{ init(); }} else {{ window.addEventListener('load', init); }}
+}})();
+</script>
+</body>
+</html>

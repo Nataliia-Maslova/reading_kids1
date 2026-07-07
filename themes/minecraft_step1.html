@@ -6,11 +6,11 @@
 <title>Крок 1 — Слухай і повторюй</title>
 <!-- VARS: srcs_js, items_js, uid, pause_ms -->
 <style>
-  :root { color-scheme: dark; }
-  html,body { margin:0; padding:0; background:#0e0e0e; }
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0e0e0e; }}
 
   /* ===== component shell ===== */
-  .rkc {
+  .rkc {{
     position: relative;
     box-sizing: border-box;
     width: 100%;
@@ -20,136 +20,149 @@
     flex-direction: column;
     overflow: hidden;
     font-family: 'Courier New', ui-monospace, monospace;
-    background-color: #1a1a1a;
-    background-image:
-      radial-gradient(circle at 50% 42%, #FF8C0015, transparent 62%),
-      conic-gradient(#2a2a2a 0 90deg, #1a1a1a 90deg 180deg, #2a2a2a 180deg 270deg, #1a1a1a 270deg);
-    background-size: 100% 100%, 16px 16px;
-    image-rendering: pixelated;
-    box-shadow: inset 0 0 120px rgba(0,0,0,.85);
+    background:
+      radial-gradient(circle at 50% 46%, #FF8C0022 0%, transparent 52%),
+      linear-gradient(#1c1712 0%, #14110d 55%, #0d0b08 100%);
     user-select: none;
-  }
+    box-shadow: inset 0 0 140px rgba(0,0,0,.9);
+  }}
+  .rkc-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
 
   /* ===== top HUD: controls + progress ===== */
-  .rkc-hud {
+  .rkc-hud {{
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 18px;
-    z-index: 3;
-  }
-  .rkc-btn {
+    z-index: 5;
+  }}
+  .rkc-btn {{
     width: 56px; height: 56px;
     display: flex; align-items: center; justify-content: center;
     background: #4E342E;
     border: 3px solid #8B6914;
-    border-radius: 2px;
+    border-radius: 3px;
     color: #FFD54F;
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     line-height: 1;
     cursor: pointer;
-    image-rendering: pixelated;
-    box-shadow: inset -3px -3px 0 #00000055, inset 3px 3px 0 #ffffff14;
+    box-shadow: inset -3px -3px 0 #00000055, inset 3px 3px 0 #ffffff1f, 0 4px 0 #2c1c12;
     transition: background .12s, box-shadow .12s, transform .06s;
-  }
-  .rkc-btn:hover { background:#6D4C41; box-shadow: 0 0 10px #FF8C00, inset -3px -3px 0 #00000055; }
-  .rkc-btn:active { transform: translateY(2px); }
-  .rkc-status {
+  }}
+  .rkc-btn:hover {{ background:#6D4C41; box-shadow: 0 0 12px #FF8C00, inset -3px -3px 0 #00000055, 0 4px 0 #2c1c12; }}
+  .rkc-btn:active {{ transform: translateY(3px); box-shadow: inset -3px -3px 0 #00000055; }}
+  .rkc-status {{
     min-width: 86px;
     text-align: center;
     color: #FFD54F;
     font-weight: bold;
     font-size: 1.7rem;
     letter-spacing: 2px;
-    text-shadow: 0 0 8px #FF8C0066;
-  }
-  .rkc-status.done { color:#8BC34A; font-size: 2rem; text-shadow: 0 0 12px #8BC34A66; }
+    text-shadow: 0 0 8px #FF8C0088;
+  }}
+  .rkc-status.done {{ color:#8BC34A; font-size: 2rem; text-shadow: 0 0 12px #8BC34A88; }}
 
   /* ===== stage: torches flanking the word grid ===== */
-  .rkc-stage {
+  .rkc-stage {{
+    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 22px;
-    z-index: 2;
-    padding: 14px 0;
-  }
-  .rkc-torch { flex: 0 0 auto; }
-  .rkc-torch .px { animation: rkc-flicker 1.1s steps(2,end) infinite; }
-  .rkc-torch-r .px { animation-delay: .35s; }
-  @keyframes rkc-flicker {
-    0%,100% { opacity:.78; filter: drop-shadow(0 0 7px #FF8C00); }
-    50%     { opacity:1;   filter: drop-shadow(0 0 15px #FF8C00); }
-  }
+    gap: 14px;
+    z-index: 4;
+    padding: 12px 0;
+  }}
+  .rkc-torch {{ flex: 0 0 auto; width: 56px; height: 150px; }}
+  .rkc-torch .flame {{ transform-origin: 28px 58px; animation: rkc-flicker 1.05s ease-in-out infinite; }}
+  .rkc-torch-r .flame {{ animation-delay: .4s; }}
+  @keyframes rkc-flicker {{
+    0%,100% {{ transform: scaleY(1) scaleX(1);   opacity:.9;  filter: drop-shadow(0 0 8px #FF8C00); }}
+    50%     {{ transform: scaleY(1.12) scaleX(.9); opacity:1; filter: drop-shadow(0 0 18px #FFB300); }}
+  }}
 
-  /* ===== word blocks ===== */
-  .rkc-grid {
+  /* ===== word blocks (Minecraft grass) ===== */
+  .rkc-grid {{
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
     justify-content: center;
     align-content: center;
-    max-width: 660px;
-  }
-  .rkc-card {
-    min-width: 132px;
-    padding: 16px 22px 18px;
+    max-width: 640px;
+  }}
+  .rkc-card {{
+    position: relative;
+    min-width: 130px;
+    padding: 20px 24px 18px;
     text-align: center;
-    color: #FFD54F;
+    color: #FFF1C4;
     font-weight: bold;
-    font-size: 2.8rem;
+    font-size: 2.6rem;
     line-height: 1;
     letter-spacing: 1px;
-    background: #3b2c15;
-    border-top: 4px solid #4CAF50;
-    border-left: 3px solid #6D4C41;
-    border-right: 3px solid #4E342E;
-    border-bottom: 3px solid #4E342E;
-    box-shadow: inset -4px -4px 0 #00000055, inset 4px 4px 0 #ffffff0d;
-    image-rendering: pixelated;
-    transition: background .15s, color .15s, border-color .15s;
-  }
-  .rkc-card.active {
-    background: #5D4037;
+    background-color: #4a2f15;
+    background-image: radial-gradient(#00000026 2px, transparent 2.5px);
+    background-size: 13px 13px;
+    border-top: 6px solid #5fae3a;
+    border-radius: 3px;
+    box-shadow: inset -4px -4px 0 #0000005e, inset 4px 4px 0 #ffffff10, 0 5px 0 #271a0e;
+    transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+  }}
+  .rkc-card.active {{
+    background-color: #5D4037;
     color: #FFF59D;
-    box-shadow: 0 0 22px #FFD700, inset -4px -4px 0 #00000055;
+    border-top-color: #FFD700;
+    box-shadow: 0 0 22px #FFD700, inset -4px -4px 0 #00000055, 0 5px 0 #271a0e;
     animation: rkc-pulse 1s ease-in-out infinite;
-  }
-  @keyframes rkc-pulse {
-    0%,100% { box-shadow: 0 0 10px #FFD700, inset -4px -4px 0 #00000055; }
-    50%     { box-shadow: 0 0 24px #FFD700, inset -4px -4px 0 #00000055; }
-  }
-  .rkc-card.done {
-    background: #33691E;
-    color: #CCFF90;
+  }}
+  @keyframes rkc-pulse {{
+    0%,100% {{ box-shadow: 0 0 10px #FFD700, inset -4px -4px 0 #00000055, 0 5px 0 #271a0e; }}
+    50%     {{ box-shadow: 0 0 26px #FFD700, inset -4px -4px 0 #00000055, 0 5px 0 #271a0e; }}
+  }}
+  .rkc-card.done {{
+    background-color: #3f7d1f;
+    color: #ECFFCB;
     border-top-color: #8BC34A;
-    border-left-color: #4E6E1E;
-    border-right-color: #2C5314;
-    border-bottom-color: #2C5314;
-    box-shadow: inset -4px -4px 0 #00000044, inset 4px 4px 0 #ffffff14;
-  }
+    text-shadow: 0 0 10px #8BC34A66;
+    box-shadow: inset -4px -4px 0 #00000044, inset 4px 4px 0 #b5ff7022, 0 5px 0 #1f4310;
+  }}
+  .rkc-card .tick {{ position:absolute; top:8px; right:11px; color:#CCFF90; font-size:1rem; opacity:0; }}
+  .rkc-card.done .tick {{ opacity:1; }}
 
-  /* ===== pixel explorer at the cave floor ===== */
-  .rkc-character {
-    align-self: center;
-    margin-top: 8px;
-    z-index: 2;
-    filter: drop-shadow(0 6px 0 #00000066);
-  }
-  .rkc-character .px { animation: rkc-bob 2.6s ease-in-out infinite; }
-  @keyframes rkc-bob {
-    0%,100% { transform: translateY(0); }
-    50%     { transform: translateY(-3px); }
-  }
-
-  .px-wrap { position: relative; }
-  .px { position: absolute; left: 0; top: 0; }
+  /* ===== blocky miner at the cave floor ===== */
+  .rkc-character {{ align-self: center; margin-top: 6px; z-index: 4; width: 124px; height: 152px; }}
+  .rkc-character .hero {{ animation: rkc-bob 2.6s ease-in-out infinite; transform-origin: bottom center; }}
+  @keyframes rkc-bob {{
+    0%,100% {{ transform: translateY(0) rotate(-1deg); }}
+    50%     {{ transform: translateY(-4px) rotate(1deg); }}
+  }}
 </style>
 </head>
 <body>
 
-<div id="comp_UIDPLACEHOLDER" class="rkc">
+<div id="comp_{uid}" class="rkc">
+  <svg class="rkc-bg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="rkcStone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2a221a"/><stop offset="100%" stop-color="#15110c"/>
+      </linearGradient>
+      <filter id="rkcSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    </defs>
+    <!-- stone block seams -->
+    <g stroke="#000000" stroke-opacity="0.28" stroke-width="2">
+      <line x1="0" y1="120" x2="900" y2="120"/>
+      <line x1="0" y1="240" x2="900" y2="240"/>
+      <line x1="0" y1="500" x2="900" y2="500"/>
+      <line x1="150" y1="0" x2="150" y2="120"/>
+      <line x1="380" y1="0" x2="380" y2="120"/>
+      <line x1="620" y1="120" x2="620" y2="240"/>
+      <line x1="300" y1="120" x2="300" y2="240"/>
+      <line x1="760" y1="0" x2="760" y2="120"/>
+    </g>
+    <g class="rkc-ores"></g>
+  </svg>
+
   <div class="rkc-hud">
     <button type="button" class="rkc-btn rkc-play" aria-label="play">&#9654;</button>
     <button type="button" class="rkc-btn rkc-stop" aria-label="stop">&#9632;</button>
@@ -157,106 +170,121 @@
   </div>
 
   <div class="rkc-stage">
-    <div class="rkc-torch rkc-torch-l"></div>
+    <div class="rkc-torch rkc-torch-l">
+      <svg viewBox="0 0 56 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="rkcStick" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7d5832"/><stop offset="55%" stop-color="#5e4126"/><stop offset="100%" stop-color="#4a3119"/>
+          </linearGradient>
+          <radialGradient id="rkcGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFB30055"/><stop offset="100%" stop-color="#FFB30000"/>
+          </radialGradient>
+        </defs>
+        <circle cx="28" cy="58" r="44" fill="url(#rkcGlow)"/>
+        <rect x="23" y="74" width="10" height="70" rx="2" fill="url(#rkcStick)"/>
+        <rect x="23" y="74" width="4" height="70" fill="#8a6238"/>
+        <g class="flame">
+          <ellipse cx="28" cy="60" rx="13" ry="20" fill="#FF6D00"/>
+          <ellipse cx="28" cy="58" rx="8.5" ry="14" fill="#FFC107"/>
+          <ellipse cx="28" cy="55" rx="4.5" ry="8" fill="#FFF176"/>
+        </g>
+      </svg>
+    </div>
     <div class="rkc-grid"></div>
-    <div class="rkc-torch rkc-torch-r"></div>
+    <div class="rkc-torch rkc-torch-r">
+      <svg viewBox="0 0 56 150" aria-hidden="true">
+        <circle cx="28" cy="58" r="44" fill="url(#rkcGlow)"/>
+        <rect x="23" y="74" width="10" height="70" rx="2" fill="url(#rkcStick)"/>
+        <rect x="23" y="74" width="4" height="70" fill="#8a6238"/>
+        <g class="flame">
+          <ellipse cx="28" cy="60" rx="13" ry="20" fill="#FF6D00"/>
+          <ellipse cx="28" cy="58" rx="8.5" ry="14" fill="#FFC107"/>
+          <ellipse cx="28" cy="55" rx="4.5" ry="8" fill="#FFF176"/>
+        </g>
+      </svg>
+    </div>
   </div>
 
-  <div class="rkc-character"></div>
+  <div class="rkc-character">
+    <svg viewBox="0 0 124 152" aria-hidden="true">
+      <defs>
+        <linearGradient id="rkcSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dcb083"/><stop offset="100%" stop-color="#c39a6a"/></linearGradient>
+        <linearGradient id="rkcShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2fa394"/><stop offset="100%" stop-color="#1d7468"/></linearGradient>
+        <linearGradient id="rkcPant" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b4f78"/><stop offset="100%" stop-color="#2b3a5a"/></linearGradient>
+      </defs>
+      <g class="hero">
+        <!-- shadow -->
+        <ellipse cx="62" cy="148" rx="34" ry="5" fill="#00000055"/>
+        <!-- legs -->
+        <rect x="44" y="120" width="16" height="28" rx="1" fill="url(#rkcPant)"/>
+        <rect x="64" y="120" width="16" height="28" rx="1" fill="#2b3a5a"/>
+        <!-- arms -->
+        <rect x="26" y="74" width="15" height="40" rx="2" fill="url(#rkcShirt)"/>
+        <rect x="83" y="74" width="15" height="40" rx="2" fill="url(#rkcShirt)"/>
+        <rect x="26" y="106" width="15" height="12" rx="1" fill="url(#rkcSkin)"/>
+        <rect x="83" y="106" width="15" height="12" rx="1" fill="url(#rkcSkin)"/>
+        <!-- body -->
+        <rect x="41" y="74" width="42" height="48" rx="2" fill="url(#rkcShirt)"/>
+        <rect x="60" y="74" width="4" height="48" fill="#15625822"/>
+        <rect x="48" y="92" width="28" height="6" rx="2" fill="#0e564c44"/>
+        <!-- head -->
+        <rect x="42" y="30" width="40" height="40" rx="3" fill="url(#rkcSkin)"/>
+        <!-- hair -->
+        <path d="M40 44 L40 32 Q40 24 62 24 Q84 24 84 32 L84 44 L78 44 L78 36 L46 36 L46 44 Z" fill="#5b3b22"/>
+        <!-- eyes + mouth -->
+        <rect x="51" y="46" width="6" height="8" fill="#33241a"/>
+        <rect x="67" y="46" width="6" height="8" fill="#33241a"/>
+        <rect x="55" y="60" width="14" height="3" rx="1.5" fill="#8a5a44"/>
+        <!-- pickaxe on shoulder -->
+        <g transform="rotate(20 96 70)">
+          <rect x="93" y="40" width="6" height="74" rx="2" fill="#6b4a2a"/>
+          <path d="M78 42 Q96 32 114 42 L110 50 Q96 42 82 50 Z" fill="#b0bcc4" stroke="#7a868d" stroke-width="1.5"/>
+        </g>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <script>
-(function(){
+(function(){{
   /* ===== VARS (replaced by Python f-string at render) ===== */
-  const srcs  = ["","","","","","","",""];
-  const items = ["КІТ","СОВА","ЛІС","РІЧКА","ДІМ","СОНЦЕ","ВОДА","ХЛІБ"];
-  const uid   = 'UIDPLACEHOLDER';
-  const ms    = 1300;
+  const srcs = {srcs_js};
+  const items = {items_js};
+  const uid = '{uid}';
+  const ms = {pause_ms};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('comp_' + uid);
   if(!root) return;
 
-  /* --- tiny pixel-art renderer (CSS box-shadow) --- */
-  function buildPixels(map, legend, scale){
-    const cols = Math.max.apply(null, map.map(function(r){ return r.length; }));
-    const wrap = document.createElement('div');
-    wrap.className = 'px-wrap';
-    wrap.style.width  = (cols * scale) + 'px';
-    wrap.style.height = (map.length * scale) + 'px';
-    const px = document.createElement('div');
-    px.className = 'px';
-    px.style.width  = scale + 'px';
-    px.style.height = scale + 'px';
-    const sh = [];
-    for(let y=0; y<map.length; y++){
-      const row = map[y];
-      for(let x=0; x<row.length; x++){
-        const c = legend[row[x]];
-        if(c) sh.push((x*scale) + 'px ' + (y*scale) + 'px 0 0 ' + c);
-      }
-    }
-    px.style.boxShadow = sh.join(',');
-    wrap.appendChild(px);
-    return wrap;
-  }
-
-  /* --- torch --- */
-  const torchMap = [
-    "   C   ",
-    "  YCY  ",
-    "  OYO  ",
-    " OYCYO ",
-    " OYYYO ",
-    "  OYO  ",
-    "  OOO  ",
-    "   O   ",
-    "   SD  ",
-    "   SD  ",
-    "   SD  ",
-    "   SD  ",
-    "   SD  ",
-    "  DSSD "
-  ];
-  const torchLegend = { O:'#FF8C00', Y:'#FFC107', C:'#FFEB3B', S:'#6D4C41', D:'#4E342E' };
-
-  /* --- original pixel explorer (not a branded character) --- */
-  const heroMap = [
-    "            ",
-    "   hhhhhh   ",
-    "  hhhhhhhh  ",
-    "  hssssssh  ",
-    "  hseesseh  ",
-    "  hssssssh  ",
-    "  hsmmmmsh  ",
-    "    ssss    ",
-    "  rrrrrrrr  ",
-    " rrrrrrrrrr ",
-    " rrrrrrrrrr ",
-    " rrrrrrrrrr ",
-    " srrrrrrrrs ",
-    "  pppppppp  ",
-    "  pp    pp  ",
-    "  bb    bb  "
-  ];
-  const heroLegend = {
-    h:'#2b1d12', s:'#d39b6e', e:'#262626', m:'#7a4636',
-    r:'#c75b28', p:'#37496b', b:'#222222'
-  };
-
-  root.querySelector('.rkc-torch-l').appendChild(buildPixels(torchMap, torchLegend, 7));
-  root.querySelector('.rkc-torch-r').appendChild(buildPixels(torchMap, torchLegend, 7));
-  root.querySelector('.rkc-character').appendChild(buildPixels(heroMap, heroLegend, 7));
+  /* --- cave ore decorations (atmospheric only) --- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const oreG = root.querySelector('.rkc-ores');
+  const ores = ['#3a3a3a','#3a3a3a','#c9a86a','#c9a86a','#FFD54F','#6fd3d6','#e25b4b','#5fae3a'];
+  const oreSpots = [[90,60],[210,170],[470,70],[700,180],[820,90],[120,300],[560,300],[330,60],[760,330],[40,180]];
+  oreSpots.forEach(function(pt, i){{
+    const base = ores[i % ores.length];
+    for(let k=0;k<4;k++){{
+      const r = document.createElementNS(NS,'rect');
+      const sz = 7 + Math.floor(Math.random()*4);
+      r.setAttribute('x', pt[0] + (k%2)*sz + Math.random()*3);
+      r.setAttribute('y', pt[1] + Math.floor(k/2)*sz + Math.random()*3);
+      r.setAttribute('width', sz); r.setAttribute('height', sz);
+      r.setAttribute('rx','1.5'); r.setAttribute('fill', base);
+      r.setAttribute('opacity', (0.5 + Math.random()*0.4).toFixed(2));
+      oreG.appendChild(r);
+    }}
+  }});
 
   /* --- word cards --- */
   const grid = root.querySelector('.rkc-grid');
-  const cards = items.map(function(w){
+  const cards = items.map(function(w){{
     const c = document.createElement('div');
     c.className = 'rkc-card';
-    c.textContent = w;
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10022;</span>';
     grid.appendChild(c);
     return c;
-  });
+  }});
 
   const statusEl = root.querySelector('.rkc-status');
   const playBtn  = root.querySelector('.rkc-play');
@@ -266,84 +294,84 @@
   let playing = false;
   let timer   = null;
 
-  function doneCount(){
+  function doneCount(){{
     let n = 0;
-    cards.forEach(function(c){ if(c.classList.contains('done')) n++; });
+    cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }});
     return n;
-  }
-  function refreshStatus(){
+  }}
+  function refreshStatus(){{
     statusEl.classList.remove('done');
     statusEl.textContent = doneCount() + ' / ' + items.length;
-  }
-  function reset(){
-    cards.forEach(function(c){ c.classList.remove('active','done'); });
+  }}
+  function reset(){{
+    cards.forEach(function(c){{ c.classList.remove('active','done'); }});
     refreshStatus();
-  }
-  function clearTimer(){ if(timer){ clearTimeout(timer); timer = null; } }
+  }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer = null; }} }}
 
-  function stop(){
+  function stop(){{
     playing = false;
     clearTimer();
     audio.onended = null;
-    try { audio.pause(); } catch(e){}
-    cards.forEach(function(c){ c.classList.remove('active'); });
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
     playBtn.innerHTML = '&#9654;';
-  }
+  }}
 
-  function finishAll(){
+  function finishAll(){{
     playing = false;
     clearTimer();
-    cards.forEach(function(c){ c.classList.remove('active'); c.classList.add('done'); });
-    statusEl.textContent = '\u2713';
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '✓';
     statusEl.classList.add('done');
     playBtn.innerHTML = '&#9654;';
-  }
+  }}
 
-  function playIdx(i){
+  function playIdx(i){{
     if(!playing) return;
-    if(i >= items.length){ finishAll(); return; }
+    if(i >= items.length){{ finishAll(); return; }}
 
-    cards.forEach(function(c){ c.classList.remove('active'); });
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
     cards[i].classList.add('active');
 
-    const afterWord = function(){
+    const afterWord = function(){{
       if(!playing) return;
       cards[i].classList.remove('active');
       cards[i].classList.add('done');
       refreshStatus();
-      timer = setTimeout(function(){ playIdx(i + 1); }, ms);
-    };
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
 
     const src = srcs[i];
     audio.onended = null;
-    if(src){
+    if(src){{
       audio.src = src;
       audio.onended = afterWord;
       const p = audio.play();
-      if(p && p.catch){ p.catch(function(){ timer = setTimeout(afterWord, 850); }); }
-    } else {
+      if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }}
+    }} else {{
       // no audio available (e.g. preview) — advance on a timer
       timer = setTimeout(afterWord, 850);
-    }
-  }
+    }}
+  }}
 
-  function start(){
+  function start(){{
     playing = true;
     reset();
     playBtn.innerHTML = '&#9632;';
     playIdx(0);
-  }
+  }}
 
-  function toggle(){ playing ? stop() : start(); }
+  function toggle(){{ playing ? stop() : start(); }}
 
   playBtn.addEventListener('click', toggle);
-  stopBtn.addEventListener('click', function(){ stop(); reset(); });
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
 
   // external control hook
   window['toggle_' + uid] = toggle;
 
   refreshStatus();
-})();
+}})();
 </script>
 </body>
 </html>

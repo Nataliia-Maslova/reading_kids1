@@ -16,31 +16,43 @@
     min-height: 620px;
     overflow: hidden;
     font-family: 'Courier New', ui-monospace, monospace;
-    image-rendering: pixelated;
     user-select: none;
-    background: linear-gradient(#0D1B2A 0%, #102438 62%, #0a1526 100%);
+    background:
+      radial-gradient(circle at 22% 26%, #6633cc1f, transparent 40%),
+      radial-gradient(circle at 80% 20%, #1565c022, transparent 42%),
+      linear-gradient(#0D1B2A 0%, #102438 62%, #0a1526 100%);
   }}
 
   /* stars */
   .rk3-stars {{ position:absolute; inset:0; z-index:0; pointer-events:none; }}
-  .rk3-star {{ position:absolute; width:2px; height:2px; background:#ffffff; image-rendering:pixelated; }}
-  .rk3-star.big {{ width:3px; height:3px; }}
+  .rk3-star {{ position:absolute; width:2px; height:2px; border-radius:50%; background:#ffffff; }}
+  .rk3-star.big {{ width:3px; height:3px; background:#cfe3ff; }}
   .rk3-star.tw {{ animation: rk3-tw 2.4s ease-in-out infinite; }}
   @keyframes rk3-tw {{ 0%,100%{{opacity:.25;}} 50%{{opacity:1;}} }}
 
   /* abyss + lava */
   .rk3-abyss {{
     position:absolute; left:0; right:0; bottom:0; height:64px; z-index:1;
-    background:#000;
-    box-shadow: inset 0 14px 22px #000;
+    background: linear-gradient(#0a0604 0%, #000 60%);
+    box-shadow: inset 0 16px 26px #000, inset 0 3px 0 #FF6D0033;
   }}
   .rk3-lava {{
-    position:absolute; left:0; right:0; bottom:0; height:14px;
-    background: repeating-linear-gradient(90deg,#FF6D00 0 10px,#FF8F00 10px 14px,#E65100 14px 22px);
-    box-shadow: 0 -3px 16px #FF6D0099, 0 0 30px #FF6D0066;
-    animation: rk3-lava 1.3s steps(3,end) infinite;
+    position:absolute; left:0; right:0; bottom:0; height:20px; z-index:1;
+    background: linear-gradient(#FFD54F 0%, #FF6D00 45%, #E65100 100%);
+    box-shadow: 0 -5px 22px #FF6D00cc, 0 0 44px #FF6D0077;
+    animation: rk3-lava 1.6s ease-in-out infinite;
   }}
-  @keyframes rk3-lava {{ 0%,100%{{opacity:.6;}} 50%{{opacity:1;}} }}
+  .rk3-lava::before {{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 18% 60%, #FFF59D 2.4px, transparent 3px),
+      radial-gradient(circle at 58% 35%, #FFF59D 2px, transparent 2.6px),
+      radial-gradient(circle at 86% 65%, #FFF59D 2.4px, transparent 3px);
+    background-size: 90px 20px, 130px 20px, 110px 20px;
+    animation: rk3-bub 2.2s linear infinite;
+  }}
+  @keyframes rk3-lava {{ 0%,100%{{ filter:brightness(.85);}} 50%{{ filter:brightness(1.18);}} }}
+  @keyframes rk3-bub {{ to {{ background-position: 90px 0, -130px 0, 110px 0; }} }}
 
   /* XP bar */
   .rk3-xp {{
@@ -78,34 +90,39 @@
     display:flex; align-items:center; justify-content:center;
     color:#FFD54F; font-weight:bold; font-size:2rem; line-height:1;
     cursor:pointer;
-    image-rendering:pixelated;
+    border-radius: 3px;
     box-shadow: inset -5px -5px 0 #00000055, inset 5px 5px 0 #ffffff12, 0 6px 0 #00000066;
     transition: filter .12s;
   }}
   .rk3-block:hover:not(.done):not(.pedestal) {{ filter: brightness(1.18); }}
   /* grass */
-  .rk3-block.t0 {{ background:#795548; border-top:6px solid #4CAF50; }}
+  .rk3-block.t0 {{
+    background-color:#795548;
+    background-image: radial-gradient(#00000022 2px, transparent 2.4px);
+    background-size: 13px 13px;
+    border-top:7px solid #4CAF50;
+  }}
   /* sandstone */
   .rk3-block.t1 {{
-    background:#F9A825;
+    background-color:#F9A825;
     background-image: repeating-linear-gradient(0deg, #00000000 0 14px, #00000022 14px 17px);
-    border-top:6px solid #FFCA52;
+    border-top:7px solid #FFCA52;
     color:#5D4037;
   }}
   /* stone */
   .rk3-block.t2 {{
-    background:#757575;
+    background-color:#757575;
     background-image:
       radial-gradient(#00000026 1.5px, transparent 1.6px),
       radial-gradient(#ffffff14 1.5px, transparent 1.6px);
     background-size: 16px 16px, 22px 22px;
     background-position: 0 0, 8px 11px;
-    border-top:6px solid #8d8d8d;
+    border-top:7px solid #8d8d8d;
   }}
   .rk3-block.done {{
-    background:#33691E !important;
+    background-color:#33691E !important;
     background-image:none !important;
-    border-top:6px solid #8BC34A;
+    border-top:7px solid #8BC34A;
     color:#CCFF90;
     cursor:default;
     box-shadow: inset -5px -5px 0 #00000044, inset 5px 5px 0 #b5ff7022, 0 6px 0 #1a3a0e;
@@ -118,7 +135,7 @@
 
   /* pedestal (start) */
   .rk3-block.pedestal {{
-    background:#5d5d5d; border-top:6px solid #707070; cursor:default;
+    background:#5d5d5d; border-top:7px solid #707070; cursor:default;
     color:transparent;
   }}
 
@@ -127,12 +144,12 @@
     position:absolute; left:0; top:0; z-index:4;
     transform: translate(-200px,-200px);
     will-change: transform;
+    filter: drop-shadow(0 4px 6px #0007);
   }}
   .rk3-steve .px-wrap {{ transition: transform .1s; }}
   .rk3-steve.left .px-wrap {{ transform: scaleX(-1); }}
-
-  .px-wrap {{ position:relative; }}
-  .px {{ position:absolute; left:0; top:0; }}
+  .px-wrap {{ position:relative; width:64px; height:88px; }}
+  .px-wrap svg {{ display:block; width:64px; height:88px; }}
 
   /* level up */
   .rk3-levelup {{
@@ -167,7 +184,41 @@
 
   <div class="rk3-field"></div>
 
-  <div class="rk3-steve"></div>
+  <div class="rk3-steve">
+    <div class="px-wrap">
+      <svg viewBox="0 0 64 88" aria-hidden="true">
+        <defs>
+          <linearGradient id="rk3skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dcb083"/><stop offset="100%" stop-color="#c39a6a"/></linearGradient>
+          <linearGradient id="rk3shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2fa394"/><stop offset="100%" stop-color="#1d7468"/></linearGradient>
+          <linearGradient id="rk3pant" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b4f78"/><stop offset="100%" stop-color="#2b3a5a"/></linearGradient>
+        </defs>
+        <!-- legs -->
+        <rect x="20" y="68" width="11" height="20" rx="1" fill="url(#rk3pant)"/>
+        <rect x="34" y="68" width="11" height="20" rx="1" fill="#2b3a5a"/>
+        <!-- arms -->
+        <rect x="9" y="40" width="9" height="26" rx="2" fill="url(#rk3shirt)"/>
+        <rect x="46" y="40" width="9" height="26" rx="2" fill="url(#rk3shirt)"/>
+        <rect x="9" y="58" width="9" height="9" rx="1" fill="url(#rk3skin)"/>
+        <rect x="46" y="58" width="9" height="9" rx="1" fill="url(#rk3skin)"/>
+        <!-- body -->
+        <rect x="18" y="40" width="28" height="30" rx="2" fill="url(#rk3shirt)"/>
+        <rect x="30" y="40" width="3" height="30" fill="#15625822"/>
+        <!-- head -->
+        <rect x="20" y="13" width="24" height="25" rx="3" fill="url(#rk3skin)"/>
+        <!-- hair -->
+        <path d="M18 24 L18 16 Q18 9 32 9 Q46 9 46 16 L46 24 L42 24 L42 19 L22 19 L22 24 Z" fill="#5b3b22"/>
+        <!-- eyes + mouth -->
+        <rect x="26" y="24" width="4" height="5" fill="#33241a"/>
+        <rect x="34" y="24" width="4" height="5" fill="#33241a"/>
+        <rect x="29" y="33" width="8" height="2" rx="1" fill="#8a5a44"/>
+        <!-- pickaxe -->
+        <g transform="rotate(20 52 40)">
+          <rect x="50" y="22" width="4" height="42" rx="1.5" fill="#6b4a2a"/>
+          <path d="M42 24 Q52 18 62 24 L60 29 Q52 24 44 29 Z" fill="#b0bcc4" stroke="#7a868d" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>
+  </div>
 
   <div class="rk3-abyss"></div>
   <div class="rk3-lava"></div>
@@ -205,45 +256,8 @@
     starLayer.appendChild(s);
   }}
 
-  /* --- pixel hero --- */
-  function buildPixels(map, legend, scale){{
-    const cols = Math.max.apply(null, map.map(function(r){{ return r.length; }}));
-    const wrap = document.createElement('div');
-    wrap.className = 'px-wrap';
-    wrap.style.width  = (cols * scale) + 'px';
-    wrap.style.height = (map.length * scale) + 'px';
-    const px = document.createElement('div');
-    px.className = 'px';
-    px.style.width = scale + 'px'; px.style.height = scale + 'px';
-    const sh = [];
-    for(let y=0;y<map.length;y++){{ const row=map[y];
-      for(let x=0;x<row.length;x++){{ const c=legend[row[x]]; if(c) sh.push((x*scale)+'px '+(y*scale)+'px 0 0 '+c); }} }}
-    px.style.boxShadow = sh.join(',');
-    wrap.appendChild(px);
-    return wrap;
-  }}
-  const heroMap = [
-    "            ",
-    "   hhhhhh   ",
-    "  hhhhhhhh  ",
-    "  hssssssh  ",
-    "  hseesseh  ",
-    "  hssssssh  ",
-    "  hsmmmmsh  ",
-    "    ssss    ",
-    "  rrrrrrrr  ",
-    " rrrrrrrrrr ",
-    " rrrrrrrrrr ",
-    " rrrrrrrrrr ",
-    " srrrrrrrrs ",
-    "  pppppppp  ",
-    "  pp    pp  ",
-    "  bb    bb  "
-  ];
-  const heroLegend = {{ h:'#2b1d12', s:'#d39b6e', e:'#262626', m:'#7a4636', r:'#c75b28', p:'#37496b', b:'#222222' }};
-  const HSCALE = 5;
-  steve.appendChild(buildPixels(heroMap, heroLegend, HSCALE));
-  const steveW = 12 * HSCALE, steveH = 16 * HSCALE;
+  /* --- hero (detailed SVG, sized to match jump math) --- */
+  const steveW = 64, steveH = 88;
 
   /* --- build blocks (pedestal + words) --- */
   const pedestal = document.createElement('div');
@@ -278,7 +292,7 @@
   }}
 
   function setXP(){{
-    xptxt.innerHTML = '\u26cf\ufe0f ' + doneCount + ' / ' + items.length;
+    xptxt.innerHTML = '⛏️ ' + doneCount + ' / ' + items.length;
     xpfill.style.width = (items.length ? (doneCount/items.length*100) : 0) + '%';
   }}
 
@@ -297,7 +311,6 @@
       ], {{ duration:DUR, easing:'cubic-bezier(.4,0,.5,1)' }});
     }} catch(e){{}}
     curTx = t.tx; curTy = t.ty;
-    // drive landing via a guaranteed timer (robust even if WAAPI is throttled)
     setTimeout(function(){{
       steve.style.transform = 'translate(' + curTx + 'px,' + curTy + 'px)';
       jumping = false;
@@ -314,10 +327,8 @@
       if(jumping || b.classList.contains('done')) return;
       const i = +b.dataset.idx;
       jumpTo(b, function(){{
-        // audio for this block
         const src = srcs[i];
         if(src){{ try {{ audio.src = src; audio.currentTime = 0; const p = audio.play(); if(p&&p.catch)p.catch(function(){{}}); }} catch(e){{}} }}
-        // landing bounce + done
         b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce');
         b.classList.add('done');
         doneCount++;
@@ -331,12 +342,10 @@
   function init(){{ placeOn(pedestal); setXP(); }}
   if(document.readyState === 'complete'){{ init(); }}
   else {{ window.addEventListener('load', init); }}
-  // re-place on resize so Steve stays on his block
   let rt = null;
   window.addEventListener('resize', function(){{
     if(rt) clearTimeout(rt);
     rt = setTimeout(function(){{
-      // keep Steve on the last done block (or pedestal)
       let target = pedestal;
       for(let k=blocks.length-1;k>=0;k--){{ if(blocks[k].classList.contains('done')){{ target = blocks[k]; break; }} }}
       placeOn(target);

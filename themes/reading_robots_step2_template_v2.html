@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Роботи — Крок 2 «Послухай і знайди»</title>
+<!-- INTEGRATION VARS: audio_b64_src, choices_js, target, bg_src -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .rob2 {{
+    position: relative; box-sizing: border-box; width: 100%; min-height: 560px;
+    overflow: hidden; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:22px;
+    font-family: 'Nunito', -apple-system, system-ui, sans-serif; user-select: none; color:#fff;
+  }}
+  .rob2-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/robots_workshop.png"); background-size:cover; background-position:center 18%; }}
+  .rob2-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background: linear-gradient(180deg, rgba(8,18,32,.12) 0%, rgba(8,18,32,0) 26%, rgba(8,18,32,.32) 52%, rgba(8,18,32,.80) 100%); }}
+
+  .rob2-top {{ position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8;
+    display:flex; align-items:center; gap:10px;
+    background:rgba(13,27,42,.66); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    padding:9px 20px; border-radius:999px; border:2px solid rgba(66,165,245,.6); box-shadow:0 6px 22px rgba(0,0,0,.45); }}
+  .rob2-title {{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.18rem; color:#FFE08A;
+    white-space:nowrap; text-shadow:0 2px 6px rgba(0,0,0,.5); }}
+
+  .rob2-panel {{ position:relative; z-index:5; display:flex; flex-direction:column; align-items:center; gap:12px;
+    width:min(86%,540px); padding:18px 22px 20px; margin-top:0;
+    border-radius:30px; background:rgba(10,22,38,.46); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    border:1.5px solid rgba(255,255,255,.14); box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }}
+
+  /* listen button */
+  .rob2-listen {{ position:relative; width:80px; height:80px; border:none; cursor:pointer; padding:0; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.9rem;
+    background: radial-gradient(circle at 38% 30%, #64B5F6, #1565C0 80%);
+    box-shadow: inset 0 4px 10px rgba(255,255,255,.30), inset 0 -6px 12px rgba(0,0,0,.30), 0 8px 20px rgba(0,0,0,.45);
+    transition: transform .1s, filter .15s; }}
+  .rob2-listen:hover {{ filter:brightness(1.1); }}
+  .rob2-listen:active {{ transform: scale(.93); }}
+  .rob2-listen .ring {{ position:absolute; inset:-6px; border-radius:50%; border:3px solid #BBDEFB; opacity:0; }}
+  .rob2-listen.playing .ring {{ animation: rob2-ring 1.4s ease-out infinite; }}
+  .rob2-listen.playing .ring.r2 {{ animation-delay:.5s; }}
+  @keyframes rob2-ring {{ 0%{{ transform:scale(1); opacity:.7;}} 100%{{ transform:scale(1.5); opacity:0;}} }}
+  .rob2-hint {{ font-family:'Fredoka',sans-serif; font-weight:500; font-size:1.05rem; color:#CFE8FF; text-shadow:0 2px 5px rgba(0,0,0,.5); margin:0; text-align:center; }}
+
+  /* choices */
+  .rob2-choices {{ display:grid; grid-template-columns:1fr 1fr; gap:16px 18px; width:100%; }}
+  .rob2-choice {{
+    position:relative; height:70px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:2.2rem; line-height:1; color:#143A66;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFEFC9 100%);
+    border-radius:20px; border:4px solid #FFC23C;
+    box-shadow: 0 6px 0 #C98A14, 0 12px 20px rgba(0,0,0,.35);
+    transition: transform .12s, box-shadow .14s, border-color .14s, background .14s, color .14s; }}
+  .rob2-choice:hover:not(.locked) {{ transform: translateY(-3px); }}
+  .rob2-choice:active:not(.locked) {{ transform: translateY(2px); box-shadow:0 3px 0 #C98A14, 0 6px 12px rgba(0,0,0,.3); }}
+  .rob2-choice.correct {{ border-color:#7CC97F; color:#1B5E20;
+    background: linear-gradient(180deg,#F2FBEF,#CDEFCB); box-shadow:0 6px 0 #6CAE6F, 0 0 0 6px rgba(124,201,127,.4), 0 12px 22px rgba(0,0,0,.35); }}
+  .rob2-choice.wrong {{ border-color:#EF9A9A; color:#B71C1C;
+    background: linear-gradient(180deg,#FFF0F0,#FFD6D6); box-shadow:0 6px 0 #C9534B, 0 12px 20px rgba(0,0,0,.35);
+    animation: rob2-shake .42s ease; }}
+  @keyframes rob2-shake {{ 0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-8px)}} 40%{{transform:translateX(8px)}} 60%{{transform:translateX(-6px)}} 80%{{transform:translateX(6px)}} }}
+  .rob2-choice.locked {{ cursor:default; }}
+  .rob2-choice .tick {{ position:absolute; top:-12px; right:-10px; width:30px; height:30px; border-radius:50%;
+    background:#43A047; color:#fff; font-size:.95rem; font-weight:900; display:none; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 #2E7D32, 0 4px 8px rgba(0,0,0,.35); }}
+  .rob2-choice.correct .tick {{ display:flex; }}
+
+  .rob2-star {{ position:absolute; z-index:9; pointer-events:none; transform:translate(-50%,-50%); opacity:0; }}
+  .rob2-star svg {{ width:54px; height:auto; display:block; }}
+</style>
+</head>
+<body>
+
+<div id="rob2" class="rob2">
+  <div class="rob2-bg"></div>
+  <div class="rob2-scrim"></div>
+
+  <div class="rob2-top">
+    <div class="rob2-title">🤖 Послухай і знайди букву</div>
+  </div>
+
+  <div class="rob2-panel">
+    <button type="button" class="rob2-listen" aria-label="play audio">
+      <span class="ring"></span><span class="ring r2"></span>
+      <span class="ic">🔊</span>
+    </button>
+    <div class="rob2-hint">Натисни 🔊 і знайди букву</div>
+    <div class="rob2-choices"></div>
+  </div>
+</div>
+
+<script>
+var SVG_ROBOT_STAR="<svg viewBox=\"0 0 120 120\" width=\"96\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"rb2Glow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#FFF59D\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#FFF59D\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"rb2Star\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFF176\"/><stop offset=\".5\" stop-color=\"#FFD54F\"/><stop offset=\"1\" stop-color=\"#FFA000\"/></linearGradient></defs><circle cx=\"60\" cy=\"60\" r=\"58\" fill=\"url(#rb2Glow)\"/><path d=\"M60 16 L71 45 L102 47 L78 67 L86 98 L60 80 L34 98 L42 67 L18 47 L49 45 Z\" fill=\"url(#rb2Star)\" stroke=\"#E08600\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><g fill=\"#3a2400\"><circle cx=\"51\" cy=\"56\" r=\"4\"/><circle cx=\"69\" cy=\"56\" r=\"4\"/></g><path d=\"M52 66 Q60 73 68 66\" fill=\"none\" stroke=\"#3a2400\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"45\" cy=\"64\" r=\"4\" fill=\"#FF8A80\" opacity=\".65\"/><circle cx=\"75\" cy=\"64\" r=\"4\" fill=\"#FF8A80\" opacity=\".65\"/></svg>";
+</script>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const audioSrc = '{audio_b64_src}';
+  const choices  = {choices_js};
+  const target   = '{target}';
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('rob2');
+  if(!root) return;
+
+  const listenBtn = root.querySelector('.rob2-listen');
+  const audio = new Audio();
+  if(audioSrc){{ audio.src = audioSrc; }}
+  audio.addEventListener('playing', function(){{ listenBtn.classList.add('playing'); }});
+  audio.addEventListener('ended',   function(){{ listenBtn.classList.remove('playing'); }});
+  audio.addEventListener('pause',   function(){{ listenBtn.classList.remove('playing'); }});
+  function playAudio(){{ try {{ audio.currentTime = 0; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{}}); }} }} catch(e){{}} }}
+  listenBtn.addEventListener('click', playAudio);
+
+  function starFrom(btn){{
+    const r = btn.getBoundingClientRect(), s = root.getBoundingClientRect();
+    const st = document.createElement('div'); st.className = 'rob2-star'; st.innerHTML = SVG_ROBOT_STAR;
+    st.style.left = (r.left - s.left + r.width/2) + 'px';
+    st.style.top  = (r.top  - s.top  + r.height/2) + 'px';
+    root.appendChild(st);
+    st.animate([
+      {{ transform:'translate(-50%,-50%) scale(.4) rotate(-20deg)', opacity:0 }},
+      {{ transform:'translate(-50%,-150%) scale(1.2) rotate(10deg)', opacity:1, offset:.5 }},
+      {{ transform:'translate(-50%,-280%) scale(1) rotate(-8deg)',   opacity:0 }}
+    ], {{ duration:1050, easing:'cubic-bezier(.3,.6,.4,1)' }});
+    setTimeout(function(){{ st.remove(); }}, 1150);
+  }}
+
+  const wrap = root.querySelector('.rob2-choices');
+  let answered = false;
+  choices.forEach(function(choice){{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rob2-choice';
+    b.innerHTML = '<span class="lt">' + choice + '</span><span class="tick">&#10003;</span>';
+    b.addEventListener('click', function(){{
+      if(answered) return;
+      if(choice === target){{
+        answered = true;
+        Array.prototype.forEach.call(wrap.children, function(c){{ c.classList.add('locked'); }});
+        b.classList.add('correct');
+        starFrom(b);
+        try {{ window.parent.postMessage({{ correct:true, answer:choice }}, '*'); }} catch(e){{}}
+      }} else {{
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(function(){{ b.classList.remove('wrong'); }}, 460);
+        try {{ window.parent.postMessage({{ correct:false, answer:choice }}, '*'); }} catch(e){{}}
+      }}
+    }});
+    wrap.appendChild(b);
+  }});
+
+  setTimeout(playAudio, 400);
+}})();
+</script>
+</body>
+</html>

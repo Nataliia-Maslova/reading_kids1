@@ -35,44 +35,28 @@
   }}
   /* side flowers */
   .bug2-side {{ position:absolute; z-index:1; pointer-events:none; }}
-  .bug2-petalflower {{ position:relative; width:46px; height:46px; }}
-  .bug2-petalflower .p {{
-    position:absolute; left:50%; top:50%; width:18px; height:24px; margin:-12px 0 0 -9px;
-    border-radius:50%; transform-origin:50% 100%; background:var(--c);
-    box-shadow: inset 0 -3px 0 #00000018;
-  }}
-  .bug2-petalflower .cc {{ position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px;
-    border-radius:50%; background:#FF8F00; box-shadow: inset 0 0 0 2px #ffb74d; z-index:2; }}
-  .bug2-petalflower .stm {{ position:absolute; left:50%; top:46px; width:3px; height:34px; background:#1B5E20; transform:translateX(-50%); }}
+  .bug2-petalflower {{ position:relative; display:flex; flex-direction:column; align-items:center; }}
+  .bug2-petalflower svg {{ width:50px; height:50px; display:block; filter: drop-shadow(0 2px 3px #00000022); }}
+  .bug2-petalflower .stm {{ width:3px; height:34px; background:#3f7a34; border-radius:2px; }}
 
   /* ===== big center flower ===== */
   .bug2-top {{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; }}
   .bug2-q {{
-    position:relative; z-index:4; font-size:2.4rem; line-height:1; margin-bottom:-6px;
+    position:relative; z-index:4; font-size:2.6rem; line-height:1; margin-bottom:-6px;
+    font-weight:900; color:#e08a3c; -webkit-text-stroke:1px #fff8;
+    text-shadow:0 2px 0 #00000022;
     filter: drop-shadow(0 3px 4px #0003);
     animation: bug2-qbounce 1.4s ease-in-out infinite;
   }}
   @keyframes bug2-qbounce {{ 0%,100%{{ transform:translateY(0) rotate(-5deg);}} 50%{{ transform:translateY(-12px) rotate(5deg);}} }}
   .bug2-flower {{ position:relative; width:150px; height:150px; }}
-  .bug2-flower .fp {{
-    position:absolute; left:50%; top:50%; width:42px; height:62px; margin:-31px 0 0 -21px;
-    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
-    transform-origin:50% 100%;
-    background: radial-gradient(circle at 50% 30%, #FFF9C4 0%, #F8BBD0 78%);
-    box-shadow: inset 0 -6px 0 #00000010;
-  }}
-  .bug2-flower .fc {{
-    position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px;
-    border-radius:50%; background:radial-gradient(circle at 40% 35%, #FFB74D, #FF8F00 70%);
-    box-shadow: inset 0 0 0 5px #FFA726, 0 0 0 3px #00000010; z-index:2;
-    background-image: radial-gradient(#00000022 2px, transparent 2.4px);
-    background-size: 12px 12px;
-  }}
+  .bug2-flower svg {{ width:150px; height:150px; display:block; filter: drop-shadow(0 4px 5px #00000022); }}
 
   /* bee */
-  .bug2-bee {{ position:absolute; z-index:5; left:50%; top:64px; margin-left:-16px; animation: bug2-fig8 7s ease-in-out infinite; }}
+  .bug2-bee {{ position:absolute; z-index:5; left:50%; top:58px; margin-left:-33px; animation: bug2-fig8 7s ease-in-out infinite; }}
   .bug2-bee.dance {{ animation-duration: 2.4s; }}
-  .bug2-bee-in {{ font-size:2rem; display:inline-block; filter: drop-shadow(0 3px 3px #0004); }}
+  .bug2-bee-in {{ display:inline-block; filter: drop-shadow(0 3px 3px #0004); }}
+  .bug2-bee-in svg {{ width:66px; height:auto; display:block; }}
   .bug2-bee.dart .bug2-bee-in {{ animation: bug2-dart 1.1s ease; }}
   @keyframes bug2-fig8 {{
     0%{{ transform:translate(0,0);}} 12.5%{{ transform:translate(46px,-26px);}} 25%{{ transform:translate(66px,0);}}
@@ -128,9 +112,10 @@
   .bug2-choice.locked {{ cursor:default; }}
 
   .bug2-fly {{
-    position:absolute; z-index:7; font-size:1.9rem; pointer-events:none;
+    position:absolute; z-index:7; pointer-events:none;
     transform: translate(-50%,-50%); opacity:0;
   }}
+  .bug2-fly svg {{ width:50px; height:auto; display:block; }}
 </style>
 </head>
 <body>
@@ -139,7 +124,7 @@
   <div class="bug2-grass"></div>
 
   <div class="bug2-top">
-    <div class="bug2-q">&#10067;</div>
+    <div class="bug2-q">?</div>
     <div class="bug2-flower"></div>
     <div class="bug2-bee"><span class="bug2-bee-in">&#128029;</span></div>
   </div>
@@ -148,6 +133,12 @@
 
   <div class="bug2-choices"></div>
 </div>
+
+<script>
+var SVG_FLOWERS = ["<svg viewBox=\"0 0 70 70\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"flp0\" cx=\".5\" cy=\".2\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff7e6\"/><stop offset=\".55\" stop-color=\"#e79aa6\"/><stop offset=\"1\" stop-color=\"#cf6e7e\"/></radialGradient></defs><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(0 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(51.42857142857143 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(102.85714285714286 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(154.28571428571428 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(205.71428571428572 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(257.14285714285717 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp0)\" stroke=\"#cf6e7e\" stroke-width=\"1.2\" transform=\"rotate(308.57142857142856 35 35)\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"#e7b24e\" stroke=\"#b9802a\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"none\" stroke=\"#00000018\" stroke-width=\"3\"/><g fill=\"#b9802a\"><circle cx=\"31\" cy=\"32\" r=\"1.6\"/><circle cx=\"39\" cy=\"32\" r=\"1.6\"/><circle cx=\"35\" cy=\"38\" r=\"1.6\"/><circle cx=\"31\" cy=\"38\" r=\"1.4\"/><circle cx=\"39\" cy=\"38\" r=\"1.4\"/></g></svg>","<svg viewBox=\"0 0 70 70\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"flp1\" cx=\".5\" cy=\".2\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff7e6\"/><stop offset=\".55\" stop-color=\"#f2d27a\"/><stop offset=\"1\" stop-color=\"#dcae44\"/></radialGradient></defs><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(0 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(51.42857142857143 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(102.85714285714286 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(154.28571428571428 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(205.71428571428572 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(257.14285714285717 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp1)\" stroke=\"#dcae44\" stroke-width=\"1.2\" transform=\"rotate(308.57142857142856 35 35)\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"#d98f37\" stroke=\"#a8651f\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"none\" stroke=\"#00000018\" stroke-width=\"3\"/><g fill=\"#a8651f\"><circle cx=\"31\" cy=\"32\" r=\"1.6\"/><circle cx=\"39\" cy=\"32\" r=\"1.6\"/><circle cx=\"35\" cy=\"38\" r=\"1.6\"/><circle cx=\"31\" cy=\"38\" r=\"1.4\"/><circle cx=\"39\" cy=\"38\" r=\"1.4\"/></g></svg>","<svg viewBox=\"0 0 70 70\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"flp2\" cx=\".5\" cy=\".2\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff7e6\"/><stop offset=\".55\" stop-color=\"#c3aede\"/><stop offset=\"1\" stop-color=\"#9d82c4\"/></radialGradient></defs><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(0 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(51.42857142857143 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(102.85714285714286 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(154.28571428571428 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(205.71428571428572 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(257.14285714285717 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp2)\" stroke=\"#9d82c4\" stroke-width=\"1.2\" transform=\"rotate(308.57142857142856 35 35)\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"#e7b24e\" stroke=\"#b9802a\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"none\" stroke=\"#00000018\" stroke-width=\"3\"/><g fill=\"#b9802a\"><circle cx=\"31\" cy=\"32\" r=\"1.6\"/><circle cx=\"39\" cy=\"32\" r=\"1.6\"/><circle cx=\"35\" cy=\"38\" r=\"1.6\"/><circle cx=\"31\" cy=\"38\" r=\"1.4\"/><circle cx=\"39\" cy=\"38\" r=\"1.4\"/></g></svg>","<svg viewBox=\"0 0 70 70\" width=\"58\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"flp3\" cx=\".5\" cy=\".2\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff7e6\"/><stop offset=\".55\" stop-color=\"#fbf3da\"/><stop offset=\"1\" stop-color=\"#e6d49e\"/></radialGradient></defs><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(0 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(51.42857142857143 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(102.85714285714286 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(154.28571428571428 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(205.71428571428572 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(257.14285714285717 35 35)\"/><ellipse cx=\"35\" cy=\"13\" rx=\"9\" ry=\"13\" fill=\"url(#flp3)\" stroke=\"#e6d49e\" stroke-width=\"1.2\" transform=\"rotate(308.57142857142856 35 35)\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"#e7a23e\" stroke=\"#b9802a\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"35\" r=\"12\" fill=\"none\" stroke=\"#00000018\" stroke-width=\"3\"/><g fill=\"#b9802a\"><circle cx=\"31\" cy=\"32\" r=\"1.6\"/><circle cx=\"39\" cy=\"32\" r=\"1.6\"/><circle cx=\"35\" cy=\"38\" r=\"1.6\"/><circle cx=\"31\" cy=\"38\" r=\"1.4\"/><circle cx=\"39\" cy=\"38\" r=\"1.4\"/></g></svg>"];
+var SVG_BEE = "<svg class=\"bee-svg\" viewBox=\"0 0 110 90\" width=\"74\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><linearGradient id=\"beeB\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f4c54e\"/><stop offset=\"1\" stop-color=\"#e0a01f\"/></linearGradient><radialGradient id=\"beeW\" cx=\".4\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#cfe3f2\" stop-opacity=\".55\"/></radialGradient></defs><ellipse cx=\"44\" cy=\"26\" rx=\"20\" ry=\"13\" fill=\"url(#beeW)\" stroke=\"#9bb2c4\" stroke-width=\"1.5\" transform=\"rotate(-18 44 26)\"/><ellipse cx=\"64\" cy=\"26\" rx=\"17\" ry=\"11\" fill=\"url(#beeW)\" stroke=\"#9bb2c4\" stroke-width=\"1.5\" transform=\"rotate(16 64 26)\"/><g stroke=\"#3a2a12\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M40 62 l-6 12\"/><path d=\"M52 64 l-2 13\"/><path d=\"M64 62 l5 12\"/></g><ellipse cx=\"54\" cy=\"52\" rx=\"30\" ry=\"22\" fill=\"url(#beeB)\" stroke=\"#7a5410\" stroke-width=\"2.2\"/><path d=\"M50 31 a30 22 0 0 1 9 2 l-6 38 a30 22 0 0 1-9-1 Z\" fill=\"#4a3416\"/><path d=\"M64 34 a30 22 0 0 1 13 12 l-12 14 a30 22 0 0 0 -7 -9 Z\" fill=\"#4a3416\"/><path d=\"M27 46 a30 22 0 0 1 8 -9 l4 9 a30 22 0 0 0 -6 8 Z\" fill=\"#4a3416\"/><circle cx=\"82\" cy=\"50\" r=\"14\" fill=\"#3a2a12\"/><circle cx=\"86\" cy=\"46\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"87\" cy=\"46.5\" r=\"1.5\" fill=\"#1a1208\"/><circle cx=\"78\" cy=\"47\" r=\"3\" fill=\"#fff\"/><circle cx=\"79\" cy=\"47.5\" r=\"1.4\" fill=\"#1a1208\"/><path d=\"M80 38 q-3 -10 -9 -12\" fill=\"none\" stroke=\"#3a2a12\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M86 38 q1 -11 7 -13\" fill=\"none\" stroke=\"#3a2a12\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"71\" cy=\"26\" r=\"2.4\" fill=\"#3a2a12\"/><circle cx=\"93\" cy=\"25\" r=\"2.4\" fill=\"#3a2a12\"/><path d=\"M25 56 l-9 4 9 3 Z\" fill=\"#3a2a12\"/></svg>";
+var SVG_BUTTERFLY = "<svg class=\"bf-svg\" viewBox=\"0 0 120 110\" width=\"96\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><linearGradient id=\"bfUp\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0a268\"/><stop offset=\"1\" stop-color=\"#e07d3c\"/></linearGradient><linearGradient id=\"bfLo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8b06a\"/><stop offset=\"1\" stop-color=\"#d98c3e\"/></linearGradient></defs><g><path d=\"M60 52 C30 8 4 14 8 40 C2 56 22 60 60 56 Z\" fill=\"url(#bfUp)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><path d=\"M60 56 C28 60 8 70 14 86 C22 102 50 92 60 70 Z\" fill=\"url(#bfLo)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"32\" r=\"5.5\" fill=\"#fdf1d8\"/><circle cx=\"30\" cy=\"78\" r=\"4\" fill=\"#fdf1d8\"/><path d=\"M16 40 q14 6 30 8\" fill=\"none\" stroke=\"#7a3d1855\" stroke-width=\"2\"/></g><g transform=\"translate(120,0) scale(-1,1)\"><path d=\"M60 52 C30 8 4 14 8 40 C2 56 22 60 60 56 Z\" fill=\"url(#bfUp)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><path d=\"M60 56 C28 60 8 70 14 86 C22 102 50 92 60 70 Z\" fill=\"url(#bfLo)\" stroke=\"#7a3d18\" stroke-width=\"2.2\"/><circle cx=\"24\" cy=\"32\" r=\"5.5\" fill=\"#fdf1d8\"/><circle cx=\"30\" cy=\"78\" r=\"4\" fill=\"#fdf1d8\"/><path d=\"M16 40 q14 6 30 8\" fill=\"none\" stroke=\"#7a3d1855\" stroke-width=\"2\"/></g><ellipse cx=\"60\" cy=\"56\" rx=\"6\" ry=\"26\" fill=\"#4a2f1c\"/><ellipse cx=\"60\" cy=\"40\" rx=\"6.5\" ry=\"8\" fill=\"#3a2415\"/><path d=\"M57 33 Q49 16 44 14\" fill=\"none\" stroke=\"#3a2415\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M63 33 Q71 16 76 14\" fill=\"none\" stroke=\"#3a2415\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"44\" cy=\"14\" r=\"2.6\" fill=\"#3a2415\"/><circle cx=\"76\" cy=\"14\" r=\"2.6\" fill=\"#3a2415\"/></svg>";
+</script>
 
 <script>
 (function(){{
@@ -160,35 +151,22 @@
   const root = document.getElementById('bug2');
   if(!root) return;
 
-  /* big flower petals */
-  const flower = root.querySelector('.bug2-flower');
-  for(let i=0;i<8;i++){{
-    const p = document.createElement('div'); p.className = 'fp';
-    p.style.transform = 'rotate(' + (i*45) + 'deg) translateY(-44px)';
-    flower.appendChild(p);
-  }}
-  const fc = document.createElement('div'); fc.className = 'fc'; flower.appendChild(fc);
+  /* big flower (SVG) + bee */
+  root.querySelector('.bug2-flower').innerHTML = SVG_FLOWERS[1];
+  root.querySelector('.bug2-bee-in').innerHTML = SVG_BEE;
 
   /* side flowers */
   const sides = [
-    {{left:'5%',  top:'30%', cols:['#E91E63']}},
-    {{left:'12%', top:'62%', cols:['#9C27B0']}},
-    {{left:'88%', top:'34%', cols:['#FFEB3B']}},
-    {{left:'92%', top:'66%', cols:['#F44336']}}
+    {{left:'5%',  top:'30%', fi:0}},
+    {{left:'12%', top:'62%', fi:2}},
+    {{left:'88%', top:'34%', fi:1}},
+    {{left:'92%', top:'66%', fi:0}}
   ];
   sides.forEach(function(s){{
     const wrap = document.createElement('div'); wrap.className = 'bug2-side';
     wrap.style.left = s.left; wrap.style.top = s.top;
-    const fl = document.createElement('div'); fl.className = 'bug2-petalflower';
-    const stm = document.createElement('div'); stm.className = 'stm'; fl.appendChild(stm);
-    for(let i=0;i<6;i++){{
-      const pe = document.createElement('div'); pe.className = 'p';
-      pe.style.setProperty('--c', s.cols[0]);
-      pe.style.transform = 'rotate(' + (i*60) + 'deg) translateY(-13px)';
-      fl.appendChild(pe);
-    }}
-    const cc = document.createElement('div'); cc.className = 'cc'; fl.appendChild(cc);
-    wrap.appendChild(fl); root.appendChild(wrap);
+    wrap.innerHTML = '<div class="bug2-petalflower">' + SVG_FLOWERS[s.fi] + '<div class="stm"></div></div>';
+    root.appendChild(wrap);
   }});
 
   /* audio + bee */
@@ -207,7 +185,7 @@
   function butterflyFrom(btn){{
     const r = btn.getBoundingClientRect();
     const s = root.getBoundingClientRect();
-    const f = document.createElement('div'); f.className = 'bug2-fly'; f.textContent = '\uD83E\uDD8B';
+    const f = document.createElement('div'); f.className = 'bug2-fly'; f.innerHTML = SVG_BUTTERFLY;
     f.style.left = (r.left - s.left + r.width/2) + 'px';
     f.style.top  = (r.top  - s.top  + r.height/2) + 'px';
     root.appendChild(f);
@@ -242,8 +220,8 @@
     wrap.appendChild(b);
   }});
 
-  /* first listen automatic */
-  setTimeout(playAudio, 400);
+  /* first listen automatic — single trigger to avoid double play */
+  setTimeout(playAudio, 300);
 }})();
 </script>
 </body>

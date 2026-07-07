@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Крок 3А — З'єднай пару</title>
-<!-- VARS: pairs_js, mobs_js -->
+<!-- VARS: pairs_js, mobs_js, srcs_js -->
 <style>
   :root {{ color-scheme: dark; }}
   html,body {{ margin:0; padding:0; background:#0c0518; }}
@@ -17,7 +17,6 @@
     padding: 34px 30px;
     overflow: hidden;
     font-family: 'Courier New', ui-monospace, monospace;
-    image-rendering: pixelated;
     user-select: none;
     background:
       radial-gradient(circle at 22% 30%, #4A148C44, transparent 45%),
@@ -34,6 +33,12 @@
     animation: rk3a-fog 14s ease-in-out infinite alternate;
   }}
   @keyframes rk3a-fog {{ 0%{{transform:translate(0,0)}} 100%{{transform:translate(28px,-22px)}} }}
+
+  /* floating end particles */
+  .rk3a-particles {{ position:absolute; inset:0; z-index:1; pointer-events:none; }}
+  .rk3a-pt {{ position:absolute; width:4px; height:4px; border-radius:50%; background:#CE93D8;
+    box-shadow:0 0 6px #CE93D8; animation: rk3a-rise linear infinite; }}
+  @keyframes rk3a-rise {{ 0%{{ transform:translateY(0); opacity:0;}} 15%{{opacity:.8;}} 85%{{opacity:.8;}} 100%{{ transform:translateY(-120px); opacity:0;}} }}
 
   .rk3a-title {{
     position:relative; z-index:2; text-align:center;
@@ -54,40 +59,27 @@
     color:#9575CD; margin-bottom:2px;
   }}
 
-  /* ---- spawn egg ---- */
+  /* ---- spawn egg (detailed SVG) ---- */
   .rk3a-egg {{
     position:relative;
-    width:92px; height:92px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:84px; height:98px;
+    display:flex; align-items:center; justify-content:center;
     cursor:pointer;
-    color:#FFD700; font-weight:bold; font-size:2.5rem; line-height:1;
-    border-radius:46% 46% 50% 50% / 56% 56% 44% 44%;
-    background:#7B1FA2;
-    background-image:
-      radial-gradient(#BA68C8 2px, transparent 2.4px),
-      radial-gradient(#4A148C 2px, transparent 2.4px);
-    background-size: 18px 18px, 24px 24px;
-    background-position: 3px 4px, 12px 13px;
-    box-shadow: inset -6px -8px 0 #00000044, inset 5px 6px 0 #ffffff22, 0 6px 0 #3a0a55;
-    text-shadow: 0 2px 0 #00000088;
-    transition: transform .12s, box-shadow .12s, filter .12s;
+    color:#FFD700; font-weight:bold; font-size:2.4rem; line-height:1;
+    text-shadow:0 2px 3px #000a, 0 0 6px #00000099;
+    transition: transform .12s, filter .12s;
   }}
-  .rk3a-egg .em {{ font-size:.95rem; margin-top:2px; -webkit-text-stroke:0; }}
-  .rk3a-egg:hover:not(.matched) {{ transform: translateY(-2px); }}
-  .rk3a-egg.selected {{
-    box-shadow: 0 0 0 3px #FFD700, 0 0 22px #FFD70088, inset -6px -8px 0 #00000044;
-    transform: translateY(-2px) scale(1.04);
-  }}
+  .rk3a-egg .eggart {{ position:absolute; inset:0; width:100%; height:100%; }}
+  .rk3a-egg .lt {{ position:relative; z-index:2; }}
+  .rk3a-egg:hover:not(.matched) {{ transform: translateY(-2px); filter: drop-shadow(0 5px 5px #0007); }}
+  .rk3a-egg.selected {{ transform: translateY(-2px) scale(1.05); filter: drop-shadow(0 0 9px #FFD700) drop-shadow(0 0 20px #FFD70088); }}
   .rk3a-egg.shake {{ animation: rk3a-shake .42s ease; }}
-  .rk3a-egg.matched {{
-    cursor:default; opacity:.5; filter:grayscale(.4);
-    animation: rk3a-hatch .6s ease;
-  }}
+  .rk3a-egg.matched {{ cursor:default; animation: rk3a-hatch .6s ease forwards; }}
   @keyframes rk3a-hatch {{
-    0%{{ transform:rotate(0) scale(1); opacity:1; filter:grayscale(0);}}
+    0%{{ transform:rotate(0) scale(1); opacity:1; filter:none;}}
     35%{{ transform:rotate(-12deg) scale(1.12);}}
     65%{{ transform:rotate(11deg) scale(1.14);}}
-    100%{{ transform:rotate(0) scale(.78); opacity:.5;}}
+    100%{{ transform:rotate(0) scale(.78); opacity:.5; filter:grayscale(.4);}}
   }}
   @keyframes rk3a-shake {{
     0%,100%{{transform:translateX(0)}} 20%{{transform:translateX(-8px)}}
@@ -100,18 +92,19 @@
     width:128px; height:84px;
     display:flex; align-items:center; justify-content:center; gap:8px;
     cursor:pointer;
-    background:#1B5E20;
+    background: linear-gradient(#2e7d32, #1B5E20);
     border-top:5px solid #43A047;
+    border-radius:8px;
     color:#A5D6A7; font-weight:bold; font-size:2.5rem; line-height:1;
     box-shadow: inset -5px -5px 0 #00000044, inset 5px 5px 0 #ffffff14, 0 6px 0 #0d3010;
     transition: transform .12s, box-shadow .12s, background .12s, color .12s;
   }}
-  .rk3a-mob .em {{ font-size:1.9rem; }}
+  .rk3a-mob .em {{ font-size:2rem; filter: drop-shadow(0 2px 2px #0006); }}
   .rk3a-mob .hp {{
     position:absolute; left:8px; right:8px; bottom:6px; height:6px;
     display:flex; gap:2px;
   }}
-  .rk3a-mob .hp i {{ flex:1; background:#43A047; box-shadow: inset 0 0 0 1px #0d3010; }}
+  .rk3a-mob .hp i {{ flex:1; background:#9CCC65; border-radius:1px; box-shadow: inset 0 0 0 1px #0d3010; }}
   .rk3a-mob:hover:not(.matched) {{ transform: translateY(-2px); }}
   .rk3a-mob.flash {{ animation: rk3a-flash .5s ease; }}
   @keyframes rk3a-flash {{
@@ -119,7 +112,7 @@
     30%,70%{{ background:#B71C1C; color:#fff; box-shadow: inset -5px -5px 0 #00000044, 0 0 18px #ff5252aa;}}
   }}
   .rk3a-mob.spawned {{
-    background:#2E7D32; color:#E8F5E9;
+    background: linear-gradient(#43A047,#2E7D32); color:#E8F5E9;
     box-shadow: 0 0 0 3px #8BC34A, 0 0 20px #8BC34A88, inset 5px 5px 0 #ffffff22;
     animation: rk3a-bounce .55s cubic-bezier(.2,1.5,.4,1);
   }}
@@ -151,6 +144,7 @@
 <body>
 
 <div id="rk3a" class="rk3a">
+  <div class="rk3a-particles"></div>
   <div class="rk3a-title">З'єднай пару: яйце призиву &#8594; моб</div>
 
   <svg class="rk3a-lines" preserveAspectRatio="none">
@@ -176,6 +170,7 @@
   /* ===== VARS (replaced by Python f-string at render) ===== */
   const pairs = {pairs_js};
   const mobs = {mobs_js};
+  const srcs = {srcs_js};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('rk3a');
@@ -187,7 +182,34 @@
   const fwLayer = root.querySelector('.rk3a-fw');
   const banner  = root.querySelector('.rk3a-banner');
 
+  /* --- floating end particles (atmosphere only) --- */
+  const ptLayer = root.querySelector('.rk3a-particles');
+  for(let i=0;i<16;i++){{
+    const p = document.createElement('div');
+    p.className = 'rk3a-pt';
+    p.style.left = (Math.random()*100) + '%';
+    p.style.top  = (40 + Math.random()*60) + '%';
+    p.style.animationDuration = (5 + Math.random()*5) + 's';
+    p.style.animationDelay = (Math.random()*6) + 's';
+    p.style.opacity = (0.4 + Math.random()*0.5).toFixed(2);
+    ptLayer.appendChild(p);
+  }}
+
+  /* --- spawn-egg SVG art (flat fills, no shared ids) --- */
+  const eggArt =
+    '<svg class="eggart" viewBox="0 0 76 92" aria-hidden="true">' +
+    '<ellipse cx="38" cy="50" rx="32" ry="40" fill="#7B1FA2"/>' +
+    '<ellipse cx="26" cy="40" rx="6" ry="8" fill="#4A148C"/>' +
+    '<ellipse cx="48" cy="58" rx="7" ry="9" fill="#4A148C"/>' +
+    '<ellipse cx="41" cy="30" rx="4" ry="6" fill="#4A148C"/>' +
+    '<ellipse cx="30" cy="68" rx="5" ry="6" fill="#4A148C"/>' +
+    '<ellipse cx="52" cy="42" rx="4" ry="5" fill="#4A148C"/>' +
+    '<ellipse cx="38" cy="50" rx="32" ry="40" fill="none" stroke="#CE93D8" stroke-width="2" opacity="0.5"/>' +
+    '<ellipse cx="27" cy="31" rx="7" ry="11" fill="#ffffff3a"/>' +
+    '</svg>';
+
   function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+  function playEgg(low){{ const idx=pairs.findIndex(function(p){{return p[1]===low;}}); if(idx<0||!srcs[idx]) return; try{{new Audio(srcs[idx]).play().catch(function(){{}});}}catch(e){{}} }}
 
   /* --- build eggs (left, in order) --- */
   const eggEls = {{}};
@@ -196,7 +218,7 @@
     const e = document.createElement('div');
     e.className = 'rk3a-egg';
     e.dataset.low = low;
-    e.innerHTML = '<span class="lt">' + up + '</span><span class="em">&#129370;</span>';
+    e.innerHTML = eggArt + '<span class="lt">' + up + '</span>';
     eggsCol.appendChild(e);
     eggEls[low] = e;
   }});
@@ -217,7 +239,7 @@
     mobsCol.appendChild(m);
   }});
 
-  let selected = null;       // selected egg element
+  let selected = null;
   let matched = 0;
   const total = pairs.length;
 
@@ -252,7 +274,7 @@
   }}
 
   function confetti(){{
-    const glyphs = ['\uD83C\uDF86','\uD83C\uDF87','\u2728','\uD83C\uDF1F','\uD83D\uDFE3'].concat(mobs||[]);
+    const glyphs = ['🎆','🎇','✨','🌟','🟣'].concat(mobs||[]);
     for(let i=0;i<34;i++){{
       const c = document.createElement('div');
       c.className = 'rk3a-conf';
@@ -280,6 +302,7 @@
   eggsCol.addEventListener('click', function(ev){{
     const egg = ev.target.closest('.rk3a-egg');
     if(!egg || egg.classList.contains('matched')) return;
+    playEgg(egg.dataset.low);
     if(selected === egg){{ clearSelection(); return; }}
     if(selected){{ selected.classList.remove('selected'); }}
     selected = egg;
@@ -295,7 +318,6 @@
     const mob = ev.target.closest('.rk3a-mob');
     if(!mob || mob.classList.contains('matched')) return;
     if(!selected){{
-      // nudge: flash the mob softly to hint "pick an egg first"
       mob.classList.remove('flash'); void mob.offsetWidth; mob.classList.add('flash');
       return;
     }}

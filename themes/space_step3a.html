@@ -106,6 +106,7 @@
   /* ===== VARS (replaced by Python f-string at render) ===== */
   const pairs = {pairs_js};
   const ships = {ships_js};
+  const srcs = {srcs_js};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('sa3');
@@ -119,6 +120,7 @@
   const NS = 'http://www.w3.org/2000/svg';
 
   function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+  function playEgg(low){{ const idx=pairs.findIndex(function(p){{return p[1]===low;}}); if(idx<0||!srcs[idx]) return; try{{new Audio(srcs[idx]).play().catch(function(){{}});}}catch(e){{}} }}
 
   /* stars */
   const starG = root.querySelector('.sa3-stars'); const scol=['#ffffff','#ffffee','#aaddff'];
@@ -212,6 +214,7 @@
   stnsCol.addEventListener('click', function(ev){{
     const stn = ev.target.closest('.sa3-stn');
     if(!stn || stn.classList.contains('matched')) return;
+    playEgg(stn.dataset.low);
     if(selected === stn){{ clearSelection(); return; }}
     if(selected){{ selected.classList.remove('selected'); }}
     selected = stn; stn.classList.add('selected');

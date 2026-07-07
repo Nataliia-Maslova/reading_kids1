@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поліція — Крок 1 «Слухай і повторюй»</title>
+<!-- INTEGRATION VARS: srcs_js, items_js, uid, pause_ms -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#0D1B2A; }}
+
+  .pol {{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 620px;
+    overflow: hidden;
+    font-family: 'Nunito', -apple-system, system-ui, sans-serif;
+    user-select: none;
+    background:#0D1B2A;
+  }}
+  .pol-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/police_k9.jpg"); background-size:cover; background-position:center 38%; }}
+  .pol-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      radial-gradient(120% 78% at 50% 44%, rgba(13,27,42,0) 40%, rgba(13,27,42,.42) 100%),
+      linear-gradient(180deg, rgba(13,27,42,.5) 0%, rgba(13,27,42,0) 22%, rgba(13,27,42,.10) 58%, rgba(13,27,42,.66) 100%); }}
+
+  /* HUD */
+  .pol-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
+    display:flex; align-items:center; gap:14px;
+    background:rgba(13,27,42,.6); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    padding:9px 20px; border-radius:999px; border:2px solid rgba(255,213,79,.6); box-shadow:0 8px 26px rgba(0,0,0,.5); }}
+  .pol-btn {{
+    width:58px; height:58px; border-radius:50%; border:2px solid #FFD54F; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 38% 30%, #2196F3, #1565C0 82%); color:#FFD54F; font-size:1.4rem; line-height:1;
+    box-shadow: inset 0 3px 8px rgba(255,255,255,.3), 0 6px 14px rgba(0,0,0,.45); transition: filter .12s, transform .08s;
+  }}
+  .pol-btn:hover {{ filter:brightness(1.12); }}
+  .pol-btn:active {{ transform: scale(.92); }}
+  .pol-status {{ min-width:78px; text-align:center; color:#FFD54F; font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.6rem; letter-spacing:1px; text-shadow:0 2px 6px rgba(0,0,0,.6); }}
+  .pol-status.done {{ color:#69F0AE; font-size:2rem; }}
+
+  /* badge cards */
+  .pol-grid {{ position:absolute; left:0; right:0; z-index:4; top:96px; bottom:60px;
+    display:flex; flex-wrap:wrap; gap:18px 20px; align-content:center; justify-content:center; padding:0 40px; }}
+  .pol-card {{
+    position:relative; min-width:124px; padding:26px 26px;
+    display:flex; align-items:center; justify-content:center;
+    color:#FFD54F; font-family:'Fredoka',sans-serif; font-weight:600; font-size:2.1rem; line-height:1; letter-spacing:1px;
+    background: linear-gradient(160deg, #303F9F 0%, #1A237E 60%, #121858 100%);
+    clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+    box-shadow: inset 0 0 0 3px rgba(255,213,79,.7), inset 0 2px 8px rgba(255,255,255,.15);
+    filter: drop-shadow(0 7px 16px rgba(0,0,0,.55));
+    text-shadow:0 2px 6px rgba(0,0,0,.6);
+    transition: filter .15s;
+  }}
+  .pol-card .lt {{ position:relative; z-index:1; }}
+  .pol-card .tick {{ position:absolute; z-index:2; top:24px; right:28px; color:#69F0AE; font-size:1rem; font-weight:900; opacity:0; text-shadow:0 0 8px rgba(105,240,174,.7); }}
+  .pol-card.active {{
+    background: linear-gradient(160deg, #5C6BC0 0%, #303F9F 60%, #283593 100%); color:#fff;
+    box-shadow: inset 0 0 0 3px #FFF176, inset 0 2px 8px rgba(255,255,255,.2);
+    filter: drop-shadow(0 7px 16px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,213,79,.85));
+    animation: pol-pulse .9s ease-in-out infinite;
+  }}
+  @keyframes pol-pulse {{ 0%,100%{{ transform:scale(1);}} 50%{{ transform:scale(1.06);}} }}
+  .pol-card.done {{ background: linear-gradient(160deg, #2E7D32 0%, #1B5E20 65%, #124016 100%); color:#C8E6C9;
+    box-shadow: inset 0 0 0 3px rgba(105,240,174,.8); filter: drop-shadow(0 5px 12px rgba(0,0,0,.5)); }}
+  .pol-card.done .tick {{ opacity:1; }}
+
+  /* finish medal */
+  .pol-fin {{ position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); z-index:8; font-size:3.4rem; opacity:0; visibility:hidden; filter: drop-shadow(0 0 16px rgba(255,213,79,.7)); }}
+  .pol-fin.show {{ visibility:visible; animation: pol-fin .9s cubic-bezier(.2,1.5,.4,1) forwards, pol-twinkle 2s ease-in-out .9s infinite; }}
+  @keyframes pol-fin {{ 0%{{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-30deg);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+  @keyframes pol-twinkle {{ 0%,100%{{ filter: drop-shadow(0 0 12px rgba(255,213,79,.6));}} 50%{{ filter: drop-shadow(0 0 28px rgba(255,213,79,.95));}} }}
+</style>
+</head>
+<body>
+
+<div id="pol_{uid}" class="pol">
+  <div class="pol-bg"></div>
+  <div class="pol-scrim"></div>
+
+  <div class="pol-hud">
+    <button type="button" class="pol-btn pol-play" aria-label="play">&#9654;</button>
+    <button type="button" class="pol-btn pol-stop" aria-label="stop">&#9632;</button>
+    <div class="pol-status">0 / 0</div>
+  </div>
+
+  <div class="pol-grid"></div>
+
+  <div class="pol-fin">&#127941;</div>
+</div>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const srcs  = {srcs_js};
+  const items = {items_js};
+  const uid   = '{uid}';
+  const ms    = {pause_ms};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('pol_' + uid);
+  if(!root) return;
+
+  /* cards */
+  const grid = root.querySelector('.pol-grid');
+  const cards = items.map(function(w){{
+    const c = document.createElement('div');
+    c.className = 'pol-card';
+    c.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10003;</span>';
+    grid.appendChild(c);
+    return c;
+  }});
+
+  const statusEl = root.querySelector('.pol-status');
+  const playBtn  = root.querySelector('.pol-play');
+  const stopBtn  = root.querySelector('.pol-stop');
+  const fin      = root.querySelector('.pol-fin');
+  const audio    = new Audio();
+
+  let playing = false, timer = null;
+
+  function doneCount(){{ let n=0; cards.forEach(function(c){{ if(c.classList.contains('done')) n++; }}); return n; }}
+  function refreshStatus(){{ statusEl.classList.remove('done'); statusEl.textContent = doneCount() + ' / ' + items.length; }}
+  function reset(){{ cards.forEach(function(c){{ c.classList.remove('active','done'); }}); fin.classList.remove('show'); refreshStatus(); }}
+  function clearTimer(){{ if(timer){{ clearTimeout(timer); timer=null; }} }}
+
+  function stop(){{
+    playing = false; clearTimer(); audio.onended = null;
+    try {{ audio.pause(); }} catch(e){{}}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function finishAll(){{
+    playing = false; clearTimer();
+    cards.forEach(function(c){{ c.classList.remove('active'); c.classList.add('done'); }});
+    statusEl.textContent = '\u2713'; statusEl.classList.add('done');
+    fin.classList.add('show');
+    playBtn.innerHTML = '&#9654;';
+  }}
+  function playIdx(i){{
+    if(!playing) return;
+    if(i >= items.length){{ finishAll(); return; }}
+    cards.forEach(function(c){{ c.classList.remove('active'); }});
+    cards[i].classList.add('active');
+    const afterWord = function(){{
+      if(!playing) return;
+      cards[i].classList.remove('active');
+      cards[i].classList.add('done');
+      refreshStatus();
+      timer = setTimeout(function(){{ playIdx(i + 1); }}, ms);
+    }};
+    const src = srcs[i];
+    audio.onended = null;
+    if(src){{ audio.src = src; audio.onended = afterWord; const p = audio.play(); if(p && p.catch){{ p.catch(function(){{ timer = setTimeout(afterWord, 850); }}); }} }}
+    else {{ timer = setTimeout(afterWord, 850); }}
+  }}
+  function start(){{ playing = true; reset(); playBtn.innerHTML = '&#9632;'; playIdx(0); }}
+  function toggle(){{ playing ? stop() : start(); }}
+
+  playBtn.addEventListener('click', toggle);
+  stopBtn.addEventListener('click', function(){{ stop(); reset(); }});
+  window['toggle_' + uid] = toggle;
+
+  refreshStatus();
+}})();
+</script>
+</body>
+</html>

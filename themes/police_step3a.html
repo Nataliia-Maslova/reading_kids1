@@ -123,6 +123,7 @@
   /* ===== VARS (replaced by Python f-string at render) ===== */
   const pairs = {pairs_js};
   const badges = {badges_js};
+  const srcs = {srcs_js};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('pa3');
@@ -136,6 +137,7 @@
   const NS = 'http://www.w3.org/2000/svg';
 
   function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+  function playEgg(low){{ const idx=pairs.findIndex(function(p){{return p[1]===low;}}); if(idx<0||!srcs[idx]) return; try{{new Audio(srcs[idx]).play().catch(function(){{}});}}catch(e){{}} }}
 
   function pad(n){{ return ('00' + n).slice(-3); }}
 
@@ -196,6 +198,7 @@
   filesCol.addEventListener('click', function(ev){{
     const file = ev.target.closest('.pa3-file');
     if(!file || file.classList.contains('matched')) return;
+    playEgg(file.dataset.low);
     if(selected === file){{ clearSelection(); return; }}
     if(selected){{ selected.classList.remove('selected'); }}
     selected = file; file.classList.add('selected');

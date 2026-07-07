@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зупини слово</title>
+<style>
+  *{{ box-sizing:border-box; margin:0; padding:0; }}
+  html,body{{
+    height:100%; font-family:'Nunito','Segoe UI',sans-serif;
+    background:#111 url("{bg_src}") center/cover no-repeat;
+    overflow-x:hidden;
+  }}
+  body::before{{
+    content:''; position:fixed; inset:0; z-index:0;
+    background:linear-gradient(180deg,
+      rgba(0,0,0,.30) 0%,
+      rgba(0,0,0,.12) 40%,
+      rgba(0,0,0,.55) 100%);
+    pointer-events:none;
+  }}
+
+  .tg{{
+    position:relative; z-index:1;
+    padding:14px 12px 20px; max-width:540px; margin:0 auto;
+    user-select:none;
+  }}
+
+  /* Score bar — glass */
+  .tg-scorebar{{
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(0,0,0,.45);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:18px; padding:8px 16px; margin-bottom:14px;
+  }}
+  .tg-score-label{{ font-size:.82rem; color:rgba(255,255,255,.7); font-weight:700; }}
+  .tg-score-val  {{ font-size:1.4rem; font-weight:900; color:#fff;
+    text-shadow:0 0 10px {theme_color}; }}
+  .tg-prog-wrap  {{ flex:1; margin:0 12px; height:8px;
+    background:rgba(255,255,255,.2); border-radius:4px; overflow:hidden; }}
+  .tg-prog-bar   {{ height:100%; background:{theme_color}; border-radius:4px;
+    width:0%; transition:width .35s; box-shadow:0 0 8px {theme_color}; }}
+
+  /* Target box — glass */
+  .tg-target-box{{
+    text-align:center;
+    background:rgba(0,0,0,.40);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:18px; padding:12px 16px; margin-bottom:14px;
+  }}
+  .tg-target-hint{{ font-size:.82rem; color:rgba(255,255,255,.7);
+    font-weight:700; margin-bottom:4px; }}
+  .tg-target-word{{ font-size:2.4rem; font-weight:900; color:#fff;
+    text-shadow:0 0 16px {theme_color}, 0 2px 6px rgba(0,0,0,.5);
+    line-height:1.1; }}
+
+  /* Arena */
+  .tg-arena{{
+    position:relative; height:110px; margin:0 auto 14px;
+    overflow:hidden;
+    background:rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    border-radius:55px;
+    border:2px solid rgba(255,255,255,.18);
+    box-shadow:inset 0 2px 12px rgba(0,0,0,.3), 0 4px 20px rgba(0,0,0,.25);
+  }}
+
+  /* Circle */
+  .tg-circle{{
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:106px; height:106px; border-radius:50%;
+    border:3.5px solid {theme_color};
+    background:rgba(255,255,255,.06);
+    pointer-events:none; z-index:3;
+    box-shadow:0 0 18px {theme_color}66, inset 0 0 12px {theme_color}22;
+  }}
+  .tg-circle::after{{
+    content:''; position:absolute; inset:-8px; border-radius:50%;
+    border:2px solid {theme_color}; opacity:.35;
+    animation:tg-pulse 1.8s ease-in-out infinite;
+  }}
+  @keyframes tg-pulse{{
+    0%,100%{{transform:scale(1);opacity:.35}}
+    50%{{transform:scale(1.1);opacity:.1}}
+  }}
+
+  /* Chips */
+  .tg-chip{{
+    position:absolute; top:50%; transform:translateY(-50%);
+    white-space:nowrap; font-weight:900; font-size:1.7rem;
+    color:#fff;
+    background:rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    padding:8px 16px; border-radius:16px;
+    border:2px solid rgba(255,255,255,.3);
+    pointer-events:none; z-index:1;
+    will-change:left;
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+    text-shadow:0 1px 4px rgba(0,0,0,.5);
+  }}
+  .tg-chip.hit-ok{{
+    background:{theme_color}!important; color:#fff!important;
+    border-color:{theme_color}!important; z-index:4;
+    box-shadow:0 0 20px {theme_color}!important;
+    animation:tg-hit .45s cubic-bezier(.2,1.5,.4,1);
+  }}
+  @keyframes tg-hit{{
+    0%{{transform:translateY(-50%) scale(1)}}
+    40%{{transform:translateY(-50%) scale(1.4)}}
+    100%{{transform:translateY(-50%) scale(1)}}
+  }}
+  .tg-chip.hit-err{{
+    border-color:#E53935!important; color:#FF8A80!important;
+    animation:tg-err .4s ease;
+  }}
+  @keyframes tg-err{{
+    0%,100%{{transform:translateY(-50%)}}
+    25%{{transform:translateY(-50%) translateX(-6px)}}
+    75%{{transform:translateY(-50%) translateX(6px)}}
+  }}
+
+  /* Arena fade edges */
+  .tg-arena::before,.tg-arena::after{{
+    content:''; position:absolute; top:0; bottom:0; width:55px; z-index:2; pointer-events:none;
+  }}
+  .tg-arena::before{{ left:0;  background:linear-gradient(to right,rgba(0,0,0,.5),transparent); }}
+  .tg-arena::after {{ right:0; background:linear-gradient(to left, rgba(0,0,0,.5),transparent); }}
+
+  /* Tap button */
+  .tg-tap{{
+    display:block; width:100%; padding:18px;
+    font-family:'Nunito',sans-serif; font-size:1.35rem; font-weight:900;
+    background:{theme_color}; color:white; border:none; border-radius:20px;
+    cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.35), 0 0 16px {theme_color}55;
+    transition:transform .1s, box-shadow .1s;
+    -webkit-tap-highlight-color:transparent;
+    text-shadow:0 1px 4px rgba(0,0,0,.3);
+  }}
+  .tg-tap:active{{
+    transform:scale(.97);
+    box-shadow:0 2px 8px rgba(0,0,0,.3);
+  }}
+
+  /* Feedback */
+  .tg-feedback{{
+    text-align:center; font-size:1.3rem; font-weight:800;
+    min-height:2rem; margin:10px 0 6px;
+    text-shadow:0 1px 4px rgba(0,0,0,.5);
+  }}
+  .tg-feedback.ok {{ color:#69F0AE; }}
+  .tg-feedback.err{{ color:#FF5252; }}
+
+  /* Banner */
+  .tg-banner{{
+    display:none; text-align:center; margin-top:16px; padding:22px 16px;
+    background:rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+    border:2px solid {theme_color};
+    border-radius:24px; font-size:1.5rem; font-weight:900;
+    color:#fff; text-shadow:0 0 16px {theme_color};
+    box-shadow:0 8px 32px rgba(0,0,0,.4), 0 0 24px {theme_color}55;
+  }}
+  .tg-banner.show{{ display:block; animation:tg-appear .5s cubic-bezier(.2,1.5,.4,1); }}
+  @keyframes tg-appear{{ from{{transform:scale(0);opacity:0}} to{{transform:scale(1);opacity:1}} }}
+</style>
+</head>
+<body>
+<div class="tg">
+
+  <div class="tg-scorebar">
+    <div>
+      <div class="tg-score-label">Знайдено</div>
+      <div class="tg-score-val">
+        <span id="tg-found">0</span>
+        <span style="font-size:.9rem;color:rgba(255,255,255,.5)"> / {n_items}</span>
+      </div>
+    </div>
+    <div class="tg-prog-wrap"><div class="tg-prog-bar" id="tg-bar"></div></div>
+    <div style="font-size:1.4rem">{theme_mascot}</div>
+  </div>
+
+  <div class="tg-target-box">
+    <div class="tg-target-hint">🎧 Знайди на стрічці:</div>
+    <div class="tg-target-word" id="tg-word">…</div>
+  </div>
+
+  <div class="tg-arena" id="tg-arena">
+    <div class="tg-circle"></div>
+  </div>
+
+  <div class="tg-feedback" id="tg-fb"></div>
+  <button class="tg-tap" id="tg-tap">👆 Натисни, коли слово в колі!</button>
+  <div class="tg-banner" id="tg-banner">{theme_mascot} Всі слова знайдено! 🎉</div>
+
+</div>
+<script>
+(function(){
+  const items  = {items_js};
+  const srcs   = {srcs_js};
+
+  const arena   = document.getElementById('tg-arena');
+  const tapBtn  = document.getElementById('tg-tap');
+  const wordEl  = document.getElementById('tg-word');
+  const fbEl    = document.getElementById('tg-fb');
+  const foundEl = document.getElementById('tg-found');
+  const barEl   = document.getElementById('tg-bar');
+  const banner  = document.getElementById('tg-banner');
+
+  const N       = items.length;
+  const SPEED   = 1.6;
+  const CIRCLE_R = 53;
+
+  let arenaW   = 520;
+  let centerX  = 260;
+  let remaining = items.map(function(_,i){ return i; });
+  let targetIdx = -1;
+  let audioTimer = null;
+  let gameOver  = false;
+  let chips     = [];
+  let trackW    = 0;
+
+  function buildChips() {
+    chips = [];
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < N; i++) {
+        var el = document.createElement('div');
+        el.className = 'tg-chip';
+        el.textContent = items[i];
+        el.dataset.idx = i;
+        arena.appendChild(el);
+        chips.push({ el: el, idx: i, x: 0 });
+      }
+    }
+  }
+
+  function layoutChips() {
+    arenaW  = arena.offsetWidth;
+    centerX = arenaW / 2;
+    var GAP  = 44;
+    var maxW = 0;
+    chips.forEach(function(c){ if(c.el.offsetWidth > maxW) maxW = c.el.offsetWidth; });
+    var slotW = maxW + GAP;
+    trackW = slotW * N;
+    chips.forEach(function(c, i) {
+      var localIdx = i % N;
+      var pass     = Math.floor(i / N);
+      c.x = arenaW + pass * trackW + localIdx * slotW;
+      c.el.style.left = Math.round(c.x) + 'px';
+    });
+  }
+
+  function tick() {
+    if (gameOver) return;
+    chips.forEach(function(c) {
+      c.x -= SPEED;
+      if (c.x + c.el.offsetWidth < 0) { c.x += trackW * 2; }
+      c.el.style.left = Math.round(c.x) + 'px';
+    });
+    requestAnimationFrame(tick);
+  }
+
+  function pickTarget() {
+    if (remaining.length === 0) { finish(); return; }
+    var ri    = Math.floor(Math.random() * remaining.length);
+    targetIdx = remaining[ri];
+    wordEl.textContent = items[targetIdx];
+    updateScore();
+    scheduleAudio();
+  }
+
+  function scheduleAudio() {
+    clearTimeout(audioTimer);
+    if (gameOver) return;
+    playTarget();
+    audioTimer = setTimeout(scheduleAudio, 1800);
+  }
+
+  function playTarget() {
+    var src = srcs[targetIdx];
+    if (!src) return;
+    try { new Audio(src).play().catch(function(){}); } catch(e) {}
+  }
+
+  function onTap() {
+    if (gameOver || remaining.length === 0) return;
+    if (targetIdx < 0) return;
+    var hit = false;
+    chips.forEach(function(c) {
+      if (c.idx !== targetIdx) return;
+      var chipCenter = c.x + c.el.offsetWidth / 2;
+      if (Math.abs(chipCenter - centerX) <= CIRCLE_R + c.el.offsetWidth * 0.25) {
+        hit = true;
+        c.el.classList.add('hit-ok');
+        setTimeout(function(){ c.el.classList.remove('hit-ok'); }, 500);
+      }
+    });
+    clearFb();
+    if (hit) {
+      clearTimeout(audioTimer);
+      fbEl.textContent = '✓ Молодець!'; fbEl.className = 'tg-feedback ok';
+      remaining = remaining.filter(function(i){ return i !== targetIdx; });
+      setTimeout(function() { clearFb(); pickTarget(); }, 900);
+    } else {
+      chips.forEach(function(c) {
+        if (c.idx !== targetIdx) return;
+        c.el.classList.add('hit-err');
+        setTimeout(function(){ c.el.classList.remove('hit-err'); }, 450);
+      });
+      fbEl.textContent = '✗ Ще раз!'; fbEl.className = 'tg-feedback err';
+      setTimeout(clearFb, 700);
+    }
+  }
+
+  function clearFb() { fbEl.textContent = ''; fbEl.className = 'tg-feedback'; }
+
+  function updateScore() {
+    var found = N - remaining.length;
+    foundEl.textContent = found;
+    barEl.style.width = (found / N * 100) + '%';
+  }
+
+  function finish() {
+    gameOver = true; clearTimeout(audioTimer);
+    wordEl.textContent = '🎉'; tapBtn.style.display = 'none';
+    updateScore(); banner.classList.add('show');
+    setTimeout(function() {
+      try { window.parent.postMessage({ done:true, stars:2 }, '*'); } catch(e) {}
+    }, 600);
+  }
+
+  tapBtn.addEventListener('click', onTap);
+  arena.addEventListener('click', onTap);
+
+  buildChips();
+  requestAnimationFrame(function() {
+    layoutChips();
+    pickTarget();
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+</body>
+</html>

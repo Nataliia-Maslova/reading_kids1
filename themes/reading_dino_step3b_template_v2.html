@@ -4,10 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Динозаври — Крок 3Б «Прочитай сам»</title>
-<!-- INTEGRATION VARS: items_js, srcs_js -->
+<!-- INTEGRATION VARS: items_js, srcs_js, bg_src -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {{ color-scheme: dark; }}
-  html,body {{ margin:0; padding:0; background:#33691E; }}
+  html,body {{ margin:0; padding:0; background:#1B3314; }}
 
   .db3 {{
     position: relative;
@@ -15,38 +18,39 @@
     width: 100%;
     min-height: 620px;
     overflow: hidden;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: 'Nunito', -apple-system, system-ui, sans-serif;
     user-select: none;
-    background: linear-gradient(#E65100 0%, #EF6C00 16%, #4CAF50 36%, #33691E 100%);
+    background: #2E4A1A url("img/dino_bg.png") center 30%/cover no-repeat;
   }}
-  .db3-sun {{ position:absolute; right:16%; top:5%; width:48px; height:48px; border-radius:50%;
-    background: radial-gradient(circle at 40% 38%, #FFE0B2, #FF8F00 70%); box-shadow:0 0 36px #FF8F00aa; z-index:0; }}
+  .db3::before {{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background: linear-gradient(180deg, rgba(20,32,12,.22) 0%, rgba(20,32,12,.06) 34%, rgba(20,32,12,.30) 66%, rgba(20,32,12,.66) 100%); }}
   .db3-fern {{ position:absolute; bottom:0; z-index:2; border-radius:50% 50% 50% 50% / 80% 80% 20% 20%; background:#1A3D10; }}
 
   /* HUD */
   .db3-hud {{ position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:7;
     display:flex; align-items:center; gap:8px;
-    background:#3e271bcc; padding:8px 18px; border-radius:14px; border:1px solid #8D6E63;
-    color:#FFF9C4; font-weight:bold; font-size:1.4rem; letter-spacing:1px; box-shadow:0 4px 14px #0007; }}
+    background:rgba(24,44,20,.7); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    padding:10px 20px; border-radius:18px; border:2px solid rgba(124,179,66,.6); box-shadow:0 6px 22px rgba(0,0,0,.45);
+    font-family:'Fredoka',sans-serif; color:#FFE7A8; font-weight:700; font-size:1.3rem; letter-spacing:1px; text-shadow:0 2px 5px rgba(0,0,0,.5); }}
 
   /* tablet field */
-  .db3-field {{ position:absolute; left:0; right:0; top:70px; bottom:150px; z-index:3;
+  .db3-field {{ position:absolute; left:0; right:0; top:78px; bottom:150px; z-index:3;
     display:flex; flex-wrap:wrap; gap:16px 18px; align-content:center; justify-content:center; padding:0 44px; }}
   .db3-tab {{
-    position:relative; width:118px; height:84px;
+    position:relative; width:120px; height:84px;
     display:flex; align-items:center; justify-content:center;
-    cursor:pointer; color:#FFF9C4; font-weight:bold; font-size:2.2rem; line-height:1; letter-spacing:1px;
-    background-image: radial-gradient(#00000018 2px, transparent 2.4px); background-size: 14px 14px;
-    border-radius: 14px 6px 16px 8px;
-    box-shadow: inset 0 0 0 2px #8D6E63, inset 0 -5px 10px #00000033, 0 5px 0 #3e271b;
-    transition: transform .12s, box-shadow .12s, filter .12s;
+    cursor:pointer; font-family:'Fredoka',sans-serif; color:#2E5016; font-weight:700; font-size:2.1rem; line-height:1; letter-spacing:1px;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFF1C9 100%);
+    border-radius:18px; border:4px solid #7CB342;
+    box-shadow: 0 6px 0 #4C7A1E, 0 10px 18px rgba(0,0,0,.4);
+    transition: transform .12s, box-shadow .12s, filter .12s, border-color .12s;
   }}
-  .db3-c0 {{ background-color:#5D4037; }} .db3-c1 {{ background-color:#6D4C41; }} .db3-c2 {{ background-color:#4E342E; }}
-  .db3-tab:hover:not(.done):not(.active) {{ filter: brightness(1.15); transform: translateY(-3px); }}
-  .db3-tab.active {{ box-shadow: inset 0 0 0 2px #FF8F00, 0 0 12px #FF6D0066, 0 5px 0 #3e271b; }}
+  .db3-tab:hover:not(.done):not(.active) {{ transform: translateY(-3px); }}
+  .db3-tab.active {{ border-color:#FF9F45; color:#7A3B0E;
+    box-shadow: 0 6px 0 #C96B17, 0 0 0 6px rgba(255,159,69,.3), 0 12px 22px rgba(0,0,0,.4); }}
   .db3-tab.done {{ animation: db3-crumble .35s ease forwards; pointer-events:none; }}
   @keyframes db3-crumble {{ 0%{{ transform:scale(1) rotate(0); opacity:1;}} 60%{{ transform:scale(.5) rotate(8deg); opacity:.6;}} 100%{{ transform:scale(0) rotate(-6deg); opacity:0;}} }}
-  .db3-paw {{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#FF8F00; font-size:1.8rem; opacity:0; pointer-events:none; z-index:3; }}
+  .db3-paw {{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#558B2F; font-size:1.8rem; opacity:0; pointer-events:none; z-index:3; }}
 
   /* Rex */
   .db3-rex {{ position:absolute; bottom:60px; left:0; z-index:5;
@@ -55,8 +59,8 @@
   .db3-rexin {{ position:relative; width:120px; height:96px; transition: transform .2s; }}
   .db3-rex.run .db3-rexin {{ animation: db3-run .3s ease-in-out infinite; }}
   @keyframes db3-run {{ 0%,100%{{ transform:scaleX(var(--sx,1)) translateY(0);}} 50%{{ transform:scaleX(var(--sx,1)) translateY(-5px);}} }}
-  .db3-rex .body {{ position:absolute; bottom:6px; left:14px; width:84px; height:50px; background:#558B2F; border-radius:54% 60% 50% 50% / 70% 70% 40% 40%; box-shadow: inset -6px -6px 0 #00000022, inset 6px 6px 0 #ffffff14; }}
-  .db3-rex .spike {{ position:absolute; top:-7px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:11px solid #33691E; }}
+  .db3-rex .body {{ position:absolute; bottom:6px; left:14px; width:84px; height:50px; background:#558B2F; border-radius:54% 60% 50% 50% / 70% 70% 40% 40%; box-shadow: inset -6px -6px 0 #00000022, inset 6px 6px 0 #ffffff22, 0 4px 10px #0006; }}
+  .db3-rex .spike {{ position:absolute; top:-7px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:11px solid #FF7043; }}
   .db3-rex .head {{ position:absolute; top:8px; left:0; width:44px; height:36px; background:#558B2F; border-radius:50% 44% 40% 50% / 60% 60% 40% 40%; box-shadow: inset -4px -4px 0 #00000022; }}
   .db3-rex .head .eye {{ position:absolute; top:9px; left:9px; width:8px; height:8px; border-radius:50%; background:#FFF9C4; box-shadow: inset 0 0 0 2px #1b1b1b; }}
   .db3-rex .head .jaw {{ position:absolute; bottom:5px; left:2px; width:28px; height:6px; background:#3e5e1f; border-radius:4px; }}
@@ -76,9 +80,9 @@
   .db3-conf {{ position:absolute; top:-30px; font-size:1.6rem; will-change:transform; }}
   .db3-banner {{
     position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) scale(0);
-    z-index:9; color:#5D4037; font-weight:bold; font-size:1.5rem; letter-spacing:.5px; text-align:center;
-    background:#fffdf5ee; padding:16px 28px; border-radius:14px; border:2px solid #8D6E63; white-space:nowrap;
-    box-shadow:0 8px 0 #8d6e6333, 0 4px 20px #0006;
+    z-index:9; font-family:'Fredoka',sans-serif; color:#fff; font-weight:700; font-size:1.5rem; letter-spacing:.5px; text-align:center;
+    background:linear-gradient(180deg,#43A047,#1B5E20); padding:16px 30px; border-radius:18px; border:3px solid #FFD54F; white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
   }}
   .db3-banner.show {{ animation: db3-pin .7s cubic-bezier(.2,1.5,.4,1) forwards; }}
   @keyframes db3-pin {{ to {{ transform:translate(-50%,-50%) scale(1);}} }}
@@ -87,8 +91,6 @@
 <body>
 
 <div id="db3" class="db3">
-  <div class="db3-sun"></div>
-
   <div class="db3-hud"><span class="db3-prog">&#129429; 0 / 0</span></div>
 
   <div class="db3-field"></div>
@@ -130,11 +132,11 @@
 
   /* ferns */
   const fernCols = ['#1A3D10','#173610','#1d4513'];
-  for(let i=0;i<14;i++){{
+  for(let i=0;i<12;i++){{
     const f = document.createElement('div'); f.className = 'db3-fern';
-    f.style.width = (30+Math.random()*44)+'px'; f.style.height = (34+Math.random()*64)+'px';
-    f.style.left = (i*7.4 - 2) + '%'; f.style.background = fernCols[i % 3];
-    f.style.opacity = (0.55+Math.random()*0.4).toFixed(2);
+    f.style.width = (30+Math.random()*44)+'px'; f.style.height = (30+Math.random()*54)+'px';
+    f.style.left = (i*8.6 - 2) + '%'; f.style.background = fernCols[i % 3];
+    f.style.opacity = (0.5+Math.random()*0.35).toFixed(2);
     root.appendChild(f);
   }}
   /* rex spikes */
@@ -144,7 +146,7 @@
   /* tablets */
   const tabs = items.map(function(w,i){{
     const t = document.createElement('div');
-    t.className = 'db3-tab db3-c' + (i % 3); t.dataset.idx = i;
+    t.className = 'db3-tab'; t.dataset.idx = i;
     t.innerHTML = '<span class="lt">' + w + '</span><span class="db3-paw">&#129714;</span>';
     field.appendChild(t);
     return t;
@@ -187,6 +189,7 @@
     setTimeout(function(){{ egg.classList.add('show'); }}, 500);
     setTimeout(function(){{ banner.classList.add('show'); confetti(); }}, 900);
     setTimeout(function(){{ rex.classList.remove('win'); }}, 1100);
+    try {{ window.parent.postMessage({{ done:true, stars:3 }}, '*'); }} catch(e){{}}
   }}
 
   tabs.forEach(function(t){{

@@ -118,6 +118,7 @@
   /* ===== VARS (replaced by Python f-string at render) ===== */
   const pairs = {pairs_js};
   const fairies = {fairies_js};
+  const srcs = {srcs_js};
   /* ===== /VARS ===== */
 
   const root = document.getElementById('fa3');
@@ -130,6 +131,7 @@
   const banner  = root.querySelector('.fa3-banner');
 
   function shuffle(a){{ a=a.slice(); for(let i=a.length-1;i>0;i--){{ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }} return a; }}
+  function playEgg(low){{ const idx=pairs.findIndex(function(p){{return p[1]===low;}}); if(idx<0||!srcs[idx]) return; try{{new Audio(srcs[idx]).play().catch(function(){{}});}}catch(e){{}} }}
 
   const crysEls = {{}};
   pairs.forEach(function(p){{
@@ -188,6 +190,7 @@
   crysCol.addEventListener('click', function(ev){{
     const crys = ev.target.closest('.fa3-crys');
     if(!crys || crys.classList.contains('matched')) return;
+    playEgg(crys.dataset.low);
     if(selected === crys){{ clearSelection(); return; }}
     if(selected){{ selected.classList.remove('selected'); }}
     selected = crys;

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Майнкрафт — Крок 3Б «Прочитай сам»</title>
+<!-- INTEGRATION VARS: items_js, srcs_js, bg_src -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {{ color-scheme: dark; }}
+  html,body {{ margin:0; padding:0; background:#10141C; }}
+
+  .sb3 {{
+    position: relative; box-sizing: border-box; width: 100%; min-height: 620px;
+    overflow: hidden; font-family: 'Nunito', -apple-system, system-ui, sans-serif; user-select: none; color:#fff;
+  }}
+  .sb3-bg {{ position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("img/mc_village.jpg"); background-size:cover; background-position:center 46%; }}
+  .sb3-scrim {{ position:absolute; inset:0; z-index:1; pointer-events:none;
+    background: radial-gradient(120% 90% at 50% 50%, rgba(16,20,28,0) 30%, rgba(16,20,28,.50) 100%),
+      linear-gradient(180deg, rgba(16,20,28,.28) 0%, rgba(16,20,28,0) 24%, rgba(16,20,28,0) 60%, rgba(16,20,28,.42) 100%); }}
+
+  .sb3-top {{ position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8;
+    display:flex; align-items:center; gap:14px;
+    background:rgba(34,34,40,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    padding:9px 14px 9px 22px; border-radius:10px; border:2px solid rgba(120,120,128,.6); box-shadow:0 6px 22px rgba(0,0,0,.45); }}
+  .sb3-title {{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.18rem; color:#FFF3C4; white-space:nowrap; text-shadow:0 2px 6px rgba(0,0,0,.5); }}
+  .sb3-prog {{ font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.3rem; color:#BFF2F8; text-shadow:0 2px 5px rgba(0,0,0,.5); white-space:nowrap; }}
+
+  .sb3-panel {{ position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); z-index:5;
+    width:min(86%,720px); padding:28px 26px 30px;
+    border-radius:14px; background:rgba(20,24,32,.46); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    border:1.5px solid rgba(255,255,255,.12); box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10); }}
+  .sb3-hint {{ text-align:center; font-family:'Fredoka',sans-serif; font-weight:500; font-size:1.1rem; color:#E6F7FA; margin-bottom:18px; }}
+  .sb3-grid {{ display:flex; flex-wrap:wrap; gap:14px 16px; align-content:center; justify-content:center; }}
+
+  .sb3-syl {{
+    position:relative; min-width:96px; padding:16px 22px 18px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:2rem; line-height:1; color:#2E1C0E;
+    background: linear-gradient(180deg, #E2C295 0%, #C39657 100%);
+    border-radius:8px; border:4px solid #6E4A29; box-shadow:0 6px 0 #5A3D22, 0 11px 18px rgba(0,0,0,.32);
+    transition: transform .12s, box-shadow .14s, border-color .16s, filter .18s, background .16s; }}
+  .sb3-syl:hover:not(.done) {{ transform: translateY(-3px); }}
+  .sb3-syl:active:not(.done) {{ transform: translateY(2px); }}
+  .sb3-syl.active {{ border-color:#5BE0F0; box-shadow:0 6px 0 #1E88A0, 0 0 0 6px rgba(91,224,240,.30), 0 12px 20px rgba(0,0,0,.36); }}
+  .sb3-syl.done {{ border-color:#7CC97F; background: linear-gradient(180deg,#EAF6E4,#CFE9C8); color:#2E1C0E; box-shadow:0 5px 0 #6CAE6F, 0 8px 14px rgba(0,0,0,.22); filter:saturate(.95); }}
+  .sb3-syl .tick {{ position:absolute; top:-12px; right:-10px; width:28px; height:28px; border-radius:50%;
+    background:#43A047; color:#fff; font-size:.9rem; font-weight:900; display:none; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 #2E7D32, 0 4px 8px rgba(0,0,0,.35); }}
+  .sb3-syl.done .tick {{ display:flex; }}
+
+  .sb3-fin {{ position:absolute; left:50%; top:28%; transform:translate(-50%,-50%); z-index:9;
+    width:104px; opacity:0; visibility:hidden; filter: drop-shadow(0 0 16px rgba(77,208,225,.6)); }}
+  .sb3-fin.show {{ visibility:visible; opacity:1; transform:translate(-50%,-50%) scale(1); }}
+  @media (prefers-reduced-motion: no-preference){{ .sb3-fin.show {{ animation: sb3-pop .8s cubic-bezier(.2,1.5,.4,1); }} }}
+  @keyframes sb3-pop {{ 0%{{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-30deg);}} 100%{{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0);}} }}
+
+  .sb3-cheer {{ position:absolute; left:50%; bottom:24px; transform:translate(-50%,0) scale(.6); opacity:0; z-index:10;
+    font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.9rem; color:#fff;
+    background:linear-gradient(180deg,#66BB6A,#2E7D32); padding:12px 30px; border-radius:10px;
+    border:3px solid #FFC107; white-space:nowrap; box-shadow:0 10px 26px rgba(0,0,0,.5); text-align:center; }}
+  .sb3-cheer.show {{ opacity:1; transform:translate(-50%,0) scale(1); }}
+  @media (prefers-reduced-motion: no-preference){{ .sb3-cheer.show {{ animation: sb3-cheer .7s cubic-bezier(.2,1.4,.4,1); }} }}
+  @keyframes sb3-cheer {{ from {{ opacity:0; transform:translate(-50%,0) scale(.6);}} to {{ opacity:1; transform:translate(-50%,0) scale(1);}} }}
+
+  .sb3-conf {{ position:absolute; top:-30px; z-index:11; pointer-events:none; will-change:transform; }}
+  .sb3-conf svg {{ width:30px; height:auto; display:block; }}
+</style>
+</head>
+<body>
+
+<div id="sb3" class="sb3">
+  <div class="sb3-bg"></div>
+  <div class="sb3-scrim"></div>
+
+  <div class="sb3-top">
+    <div class="sb3-title">⛏️ Прочитай склади сам</div>
+    <div class="sb3-prog">💎 0 / 0</div>
+  </div>
+
+  <div class="sb3-panel">
+    <div class="sb3-hint">Натискай склади по черзі та читай уголос</div>
+    <div class="sb3-grid"></div>
+  </div>
+
+  <div class="sb3-fin"></div>
+  <div class="sb3-cheer">Усі склади прочитано! 💎</div>
+</div>
+
+<script>
+var SVG_SPACE_STAR="<svg viewBox=\"0 0 100 100\" width=\"92\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><radialGradient id=\"dmGlow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#B2EBF2\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#B2EBF2\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"dmG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#E0F7FA\"/><stop offset=\".5\" stop-color=\"#4DD0E1\"/><stop offset=\"1\" stop-color=\"#0097A7\"/></linearGradient></defs><circle cx=\"50\" cy=\"52\" r=\"48\" fill=\"url(#dmGlow)\"/><path d=\"M50 16 L72 34 L80 54 L50 88 L20 54 L28 34 Z\" fill=\"url(#dmG)\" stroke=\"#00626E\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M28 34 L50 46 L72 34\" fill=\"none\" stroke=\"#ffffffaa\" stroke-width=\"2.2\"/><path d=\"M50 46 L50 88\" stroke=\"#00626E66\" stroke-width=\"2.2\"/><path d=\"M20 54 L50 46 L80 54\" fill=\"none\" stroke=\"#00626E66\" stroke-width=\"2.2\"/><path d=\"M37 26 L47 40\" stroke=\"#ffffffdd\" stroke-width=\"3\" stroke-linecap=\"round\"/><g fill=\"#ffffff\"><path d=\"M14 22 l1.6 5 l5 1.6 l-5 1.6 l-1.6 5 l-1.6 -5 l-5 -1.6 l5 -1.6 Z\"/><path d=\"M86 30 l1.3 4 l4 1.3 l-4 1.3 l-1.3 4 l-1.3 -4 l-4 -1.3 l4 -1.3 Z\"/></g></svg>";
+var SVG_SPACE_PLANET="<svg viewBox=\"0 0 60 60\" width=\"42\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><rect x=\"7\" y=\"9\" width=\"46\" height=\"44\" fill=\"#8d5a2e\" stroke=\"#3e2a16\" stroke-width=\"3\"/><rect x=\"7\" y=\"9\" width=\"46\" height=\"15\" fill=\"#6abe30\"/><rect x=\"7\" y=\"9\" width=\"46\" height=\"4\" fill=\"#8ed94e\"/><g fill=\"#5aa028\"><rect x=\"14\" y=\"15\" width=\"6\" height=\"6\"/><rect x=\"30\" y=\"13\" width=\"6\" height=\"6\"/><rect x=\"40\" y=\"16\" width=\"6\" height=\"5\"/></g><g fill=\"#754b25\"><rect x=\"13\" y=\"30\" width=\"7\" height=\"7\"/><rect x=\"34\" y=\"34\" width=\"7\" height=\"7\"/></g></svg>";
+</script>
+
+<script>
+(function(){{
+  /* ===== VARS (replaced by Python f-string at render) ===== */
+  const items = {items_js};
+  const srcs  = {srcs_js};
+  /* ===== /VARS ===== */
+
+  const root = document.getElementById('sb3');
+  if(!root) return;
+  const grid  = root.querySelector('.sb3-grid');
+  const prog  = root.querySelector('.sb3-prog');
+  const fin   = root.querySelector('.sb3-fin');
+  const cheer = root.querySelector('.sb3-cheer');
+  const audio = new Audio();
+  fin.innerHTML = SVG_SPACE_STAR;
+
+  const syls = items.map(function(w,i){{
+    const el = document.createElement('div');
+    el.className = 'sb3-syl'; el.dataset.idx = i;
+    el.innerHTML = '<span class="lt">' + w + '</span><span class="tick">&#10003;</span>';
+    grid.appendChild(el);
+    return el;
+  }});
+
+  let doneCount = 0;
+  function setProg(){{ prog.innerHTML = '\uD83D\uDC8E ' + doneCount + ' / ' + items.length; }}
+  setProg();
+
+  function confetti(){{
+    const glyphs=[SVG_SPACE_STAR, SVG_SPACE_PLANET];
+    for(let i=0;i<28;i++){{
+      const c=document.createElement('div'); c.className='sb3-conf';
+      c.innerHTML=glyphs[Math.floor(Math.random()*glyphs.length)];
+      c.style.left=(Math.random()*100)+'%'; root.appendChild(c);
+      const dur=1700+Math.random()*1300, drift=(Math.random()*120-60);
+      c.animate([{{transform:'translate(0,-10px) rotate(0)',opacity:1}},
+        {{transform:'translate('+drift+'px,'+(root.clientHeight+60)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:.9}}],
+        {{duration:dur,delay:Math.random()*600,easing:'cubic-bezier(.3,.4,.5,1)'}});
+      setTimeout(function(){{ c.remove(); }}, dur+700);
+    }}
+  }}
+  function finish(){{ fin.classList.add('show'); cheer.classList.add('show'); confetti(); try {{ window.parent.postMessage({{ done:true, stars:2 }}, '*'); }} catch(e){{}} }}
+
+  syls.forEach(function(el){{
+    el.addEventListener('click', function(){{
+      if(el.classList.contains('done')) return;
+      const i = +el.dataset.idx;
+      const src = srcs[i];
+      if(src){{ try {{ audio.src = src; audio.currentTime = 0; const p = audio.play(); if(p&&p.catch)p.catch(function(){{}}); }} catch(e){{}} }}
+      el.classList.add('active');
+      setTimeout(function(){{ el.classList.remove('active'); el.classList.add('done'); doneCount++; setProg();
+        if(doneCount === items.length){{ setTimeout(finish, 350); }} }}, 480);
+    }});
+  }});
+}})();
+</script>
+</body>
+</html>
